@@ -84,3 +84,16 @@ Each public attempt reserves its slot and content in `history/production` before
 Each scheduled slot has a backup trigger at minute 19 for a missing or failed start. It uses the original slot key and skips any slot with an upload reservation, including an ambiguous attempt. A delayed GitHub trigger can use the original Calgary slot for up to 12 hours after its scheduled time. An explicit YouTube daily quota error pauses scheduled uploads until midnight Pacific time. Rendering and artifact downloads stay available during the pause. The health report counts a primary and its backup as one slot and shows how many public uploads were verified.
 
 If neither GitHub cron starts, an external scheduler can request the original slot using the production workflow's `recovery_slot` input. The request must come from the repository owner on `main`, 30 to 119 minutes after the Calgary slot, with the matching format and the private canary option off. It uses the same render checks, ledger, quota pause, and upload gates. Ordinary manual runs are previews or private canaries.
+
+### Animated Short preview
+
+The eight-format render check runs without upload credentials. It uses a reusable
+Three.js scene for the five original story formats. The shot planner maps the reviewed
+story to known sets, camera movements, props, and effects. Blender remains the
+production fallback. Set `SHORTS_ANIMATION_ENABLED=true` after reviewing the
+render-check artifacts to enable the new renderer for the five formats.
+
+The scheduled production and render-check workflows try CPU speech recognition
+for captions when the narrating voice does not provide timestamps. The captions
+keep the authored spelling. If recognition or the free model download fails,
+the renderer uses evenly spaced captions.
