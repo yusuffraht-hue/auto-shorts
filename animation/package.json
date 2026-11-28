@@ -1,0 +1,9 @@
+{
+  "name": "auto-shorts-animation",
+  "private": true,
+  "dependencies": {
+    "@sparticuz/chromium": "158.0.0",
+    "playwright": "1.60.0",
+    "three": "0.187.0"
+  }
+}

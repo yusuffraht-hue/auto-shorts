@@ -207,6 +207,8 @@ def demo(app, url, sha, chromium=None, sample=None):
     from playwright.sync_api import expect, sync_playwright
 
     errors = []
+    result_image = OUT / "verified-result.png"
+    result_image.unlink(missing_ok=True)
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(executable_path=chromium)
         context = browser.new_context(
@@ -274,6 +276,7 @@ def demo(app, url, sha, chromium=None, sample=None):
                 page.get_by_role("button", name=label, exact=True).click(timeout=4000)
                 page.wait_for_timeout(900)
             expect(result).to_be_visible(timeout=4000)
+        page.screenshot(path=result_image, animations="disabled")
         page.wait_for_timeout(6500)
         context.close()
         raw = video.path()
@@ -316,8 +319,18 @@ def render(app, raw, details=None):
         asyncio.run(tts_words(narration, audio))
     else:
         local_voice(narration, audio)
-    run("ffmpeg", "-loglevel", "error", "-y", "-filter_threads", "2", "-i", str(raw), "-i", str(audio),
-        "-vf", ",".join(overlays), "-af", "loudnorm=I=-16:TP=-1.5:LRA=11,apad",
+    inputs = ["-i", str(raw), "-i", str(audio)]
+    effects = ["-vf", ",".join(overlays)]
+    result_image = OUT / "verified-result.png"
+    if result_image.is_file():
+        inputs += ["-loop", "1", "-framerate", "30", "-t", "1.4", "-i", str(result_image)]
+        effects = ["-filter_complex_threads", "2", "-filter_complex",
+                   "[2:v]scale=432:720,setsar=1,format=yuv420p[result];"
+                   "[0:v]fps=30,setsar=1,format=yuv420p[demo];"
+                   f"[result][demo]concat=n=2:v=1:a=0,{','.join(overlays)}[picture]",
+                   "-map", "[picture]", "-map", "1:a"]
+    run("ffmpeg", "-loglevel", "error", "-y", "-filter_threads", "2", *inputs,
+        *effects, "-af", "loudnorm=I=-16:TP=-1.5:LRA=11,alimiter=limit=0.82:level=0,apad",
         "-t", "24", "-c:a", "aac", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(final))
     probe = json.loads(run("ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", str(final)))
     stream = probe["streams"][0]

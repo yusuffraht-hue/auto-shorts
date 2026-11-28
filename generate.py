@@ -254,28 +254,42 @@ def caption_font_size(text):
     return max(24, min(76, int(available_width / (estimated_width_per_character * length))))
 
 
-def make_clip(i, scene, hero, seed, style, *, denoise=8):
-    img, aud, clip = OUT / f"s{i}.jpg", OUT / f"s{i}.mp3", OUT / f"s{i}.mp4"
-    prompt = f"{scene['image_prompt']}. Composition: {SHOT_COMPOSITIONS[i % len(SHOT_COMPOSITIONS)]}. Visual anchor: {hero}. {style}"
-    shot = OUT / f"shot_{i}.png"
-    if shot.exists():
-        img, pre = shot, f"nlmeans=s={denoise}:p=7:r=15,"
-    else:
-        if os.environ.get("LOCAL_MEDIA_ONLY") == "1":
-            raise RuntimeError(f"Missing local illustration for scene {i + 1}")
-        get_image(prompt, img, seed)
-        pre = ""  # preserve provider attribution
-    words = asyncio.run(tts_words(scene["line"], aud))
-    dur = duration(aud) + 0.35
+def scene_audio(i, scene):
+    path = OUT / f"s{i}.mp3"
+    words = asyncio.run(tts_words(scene["line"], path))
+    spoken = duration(path)
+    if not words and os.environ.get("SHORTS_CAPTION_ALIGNMENT") == "1":
+        from caption_timing import timings
+
+        words = timings(path, scene["line"], spoken)
     if not words:
-        words = even_words(scene["line"], dur - 0.35)
+        words = even_words(scene["line"], spoken)
+    return path, spoken + .35, words
+
+
+def make_clip(i, scene, hero, seed, style, *, denoise=8, audio=None, animated=False):
+    img, clip = OUT / f"s{i}.jpg", OUT / f"s{i}.mp4"
+    aud, dur, words = audio or scene_audio(i, scene)
     caps = chunks(words, dur)
-    frames = max(2, int(dur * 25))
-    # Ease the camera in and out over the length of each shot.
-    motion = f"(1-cos(PI*on/{frames - 1}))/2"
-    zoom = f"1.01+0.09*{motion}" if i % 2 == 0 else f"1.10-0.09*{motion}"
-    vf = (pre + "scale=1620:2880:force_original_aspect_ratio=increase,crop=1620:2880,"
-          f"zoompan=z='{zoom}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={frames}:s=1080x1920:fps=25")
+    frames = max(2, round(dur * 25))
+    if animated:
+        img = OUT / f"motion_{i}.mp4"
+        vf = "scale=1080:1920:flags=lanczos,setsar=1"
+    else:
+        prompt = (f"{scene['image_prompt']}. Composition: {SHOT_COMPOSITIONS[i % len(SHOT_COMPOSITIONS)]}. "
+                  f"Visual anchor: {hero}. {style}")
+        shot = OUT / f"shot_{i}.png"
+        if shot.exists():
+            img, pre = shot, f"nlmeans=s={denoise}:p=7:r=15,"
+        else:
+            if os.environ.get("LOCAL_MEDIA_ONLY") == "1":
+                raise RuntimeError(f"Missing local illustration for scene {i + 1}")
+            get_image(prompt, img, seed)
+            pre = ""
+        motion = f"(1-cos(PI*on/{frames - 1}))/2"
+        zoom = f"1.01+0.09*{motion}" if i % 2 == 0 else f"1.10-0.09*{motion}"
+        vf = (pre + "scale=1620:2880:force_original_aspect_ratio=increase,crop=1620:2880,"
+              f"zoompan=z='{zoom}':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d={frames}:s=1080x1920:fps=25")
     for k, (s, e, txt) in enumerate(caps):
         cf = OUT / f"c{i}_{k}.txt"
         cf.write_text(txt.upper())
@@ -283,9 +297,19 @@ def make_clip(i, scene, hero, seed, style, *, denoise=8):
                f"fontsize={caption_font_size(txt)}:box=1:boxcolor=0x10141d@0.84:boxborderw=14:"
                f"x=(w-text_w)/2-36:y=h*0.71-text_h/2:"
                f"enable='gte(t,{s:.4f})*lt(t,{e:.4f})'")
+    inputs = ["-i", str(img), "-i", str(aud)]
+    audio_filter = ["-af", "loudnorm=I=-16:TP=-1.5:LRA=11,alimiter=limit=0.82:level=0,apad"]
+    if animated and i == 0:
+        inputs += ["-f", "lavfi", "-i", "sine=frequency=260:sample_rate=44100:duration=0.23"]
+        audio_filter = ["-filter_complex",
+                        "[1:a]loudnorm=I=-16:TP=-1.5:LRA=11,apad[voice];"
+                        "[2:a]volume=0.21,afade=t=out:st=0.035:d=0.195[cue];"
+                        "[voice][cue]amix=inputs=2:duration=first:normalize=0,"
+                        "alimiter=limit=0.75:level=0[audio]", "-map", "0:v", "-map", "[audio]"]
     subprocess.run(
-        ["ffmpeg", "-y", "-filter_threads", "2", "-i", str(img), "-i", str(aud), "-vf", vf, "-af", "loudnorm=I=-16:TP=-1.5:LRA=11,apad",
-         "-t", f"{dur:.2f}", "-c:v", "libx264", "-crf", "20", "-preset", "veryfast", "-threads", "2", "-pix_fmt", "yuv420p", "-c:a", "aac",
+        ["ffmpeg", "-y", "-filter_threads", "2", "-filter_complex_threads", "2",
+         *inputs, "-vf", vf, *audio_filter,
+         "-t", f"{frames / 25:.2f}", "-c:v", "libx264", "-crf", "20", "-preset", "veryfast", "-threads", "2", "-pix_fmt", "yuv420p", "-c:a", "aac",
          "-ar", "44100", str(clip)],
         check=True, capture_output=True)
     return clip
@@ -312,11 +336,43 @@ def blender_stills(data):
         print("blender stills failed, using AI images:", repr(e)[:200])
 
 
-def build_video(data, *, denoise=8):
+def animate_town(data, audio):
+    import shots
+
+    spec = shots.plan(data, animation=True)
+    preview = os.environ.get("RENDER_CHECK") == "1"
+    spec.update(width=360 if preview else 540, height=640 if preview else 960)
+    story = " ".join(scene["line"] for scene in data["scenes"]).casefold()
+    spec["colorStory"] = ("clock" in story and "color" in story and "orb" in story
+                          and spec["shots"][-1]["setting"] == "street")
+    for shot, (_, duration, _) in zip(spec["shots"], audio, strict=True):
+        shot["frames"] = max(2, round(duration * 25))
+    if sum(shot["frames"] for shot in spec["shots"]) > 1800:
+        raise ValueError("Animation exceeds the episode frame budget")
+    path = OUT / "animation-spec.json"
+    path.write_text(json.dumps(spec))
+    subprocess.run(["node", str(pathlib.Path(__file__).parent / "animation/render.mjs"), str(path), str(OUT)],
+                   check=True, timeout=900)
+    if not all((OUT / f"motion_{i}.mp4").stat().st_size > 1024 for i in range(len(audio))):
+        raise ValueError("Animation produced an incomplete clip")
+
+
+def build_video(data, *, denoise=8, animate=False):
     hero = data.get("hero") or "a friendly blocky toy character with a bright jacket"
     seed = random.randint(1, 10**6)  # one seed for the whole video keeps the look consistent
-    clips = [make_clip(i, s, hero, seed, data["style"], denoise=denoise)
-             for i, s in enumerate(data["scenes"])]
+    audio = [scene_audio(i, scene) for i, scene in enumerate(data["scenes"])] if animate else None
+    if animate:
+        try:
+            animate_town(data, audio)
+        except (OSError, ValueError, subprocess.SubprocessError) as error:
+            print(f"Animation failed ({type(error).__name__})")
+            if os.environ.get("RENDER_CHECK") == "1":
+                raise
+            blender_stills(data)
+            animate = False
+    clips = [make_clip(i, scene, hero, seed, data["style"], denoise=denoise,
+                       audio=audio[i] if audio else None, animated=animate)
+             for i, scene in enumerate(data["scenes"])]
     lst = OUT / "list.txt"
     lst.write_text("".join(f"file '{c.name}'\n" for c in clips))
     final = OUT / "final.mp4"
@@ -404,12 +460,15 @@ if __name__ == "__main__":
     if os.environ.get("LOCAL_MEDIA_ONLY") == "1" and SERIES == "anime":
         from trend_video import illustrate
         for index, scene in enumerate(data["scenes"]):
-            illustrate(OUT / f"shot_{index}.png", "ANIME & NOVEL STORIES",
-                       data["title"], scene["line"], index)
+            illustrate(OUT / f"shot_{index}.png", ("QUESTION" if index == 0 else
+                       "TAKEAWAY" if index + 1 == len(data["scenes"]) else "ANIME & NOVEL STORIES"),
+                       data["title"], scene["line"], index, visual="analysis")
         video = build_video(data)
     else:
-        blender_stills(data)
-        video = build_video(data, denoise=24)
+        animate = SERIES == "town" and os.environ.get("SHORTS_ANIMATION") == "1"
+        if not animate:
+            blender_stills(data)
+        video = build_video(data, denoise=24, animate=animate)
     dry_run = os.environ.get("DRY_RUN", "false").lower() == "true"
     if dry_run:
         print("DRY RUN: video generated but not uploaded; history was not changed.")

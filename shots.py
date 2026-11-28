@@ -1,5 +1,6 @@
 """Turn story scenes into Blender shot specs using simple keyword rules (no extra LLM calls)."""
 import random
+import re
 
 COLORS = {"red": (0.85, 0.12, 0.12), "blue": (0.15, 0.35, 0.85), "green": (0.15, 0.6, 0.25),
           "yellow": (0.95, 0.8, 0.15), "orange": (0.95, 0.5, 0.1), "purple": (0.55, 0.25, 0.75),
@@ -35,7 +36,7 @@ def look(hero_text, seed):
             "hair": hair or rnd.choice(HAIRS)}
 
 
-def plan(data, seed=1):
+def plan(data, seed=1, *, animation=False):
     rnd = random.Random(seed)
     hero = look(data.get("hero", ""), seed)
     shots = []
@@ -70,6 +71,11 @@ def plan(data, seed=1):
             setting = "house"
         else:
             setting = "street"
+        if animation and first and first[0] in (
+            "street", "park", "classroom", "house", "market", "underground", "library"
+        ):
+            setting = first[0]
+            inside_underground = setting == "underground"
         if _has(t, ("night", "midnight", "moon", "dark", "shadow")):
             tm = "night"
         elif _has(t, ("sunset", "dusk", "evening", "sunrise", "dawn", "golden")):
@@ -113,4 +119,35 @@ def plan(data, seed=1):
                           "skin": rnd.choice(SKINS), "hair": COLORS["black"], "emotion": "angry"})
         shots.append({"id": i, "setting": setting, "time": tm, "camera": CAMS[i % len(CAMS)],
                       "pose": pose, "emotion": emo, "prop": prop, "chars": chars})
+        if animation:
+            shots[-1].update(animation_cue(setting, line, i, len(data["scenes"])))
     return {"width": 720, "height": 1280, "samples": 32, "shots": shots}
+
+
+SCENE_PROPS = (
+    ("bench", r"\bbench(?:es)?\b"),
+    ("bell", r"\bbell(?:s)?\b"),
+    ("pencil", r"\bpencil(?:s)?\b"),
+    ("cart", r"\b(?:cart|carts|wagons?)\b"),
+    ("map", r"\b(?:bridge|crossing|river|both banks|shared market)\b"),
+    ("door", r"\b(?:bolt|lock|door)\b"),
+)
+
+
+def animation_cue(setting, line, index, total):
+    cue = {}
+    for prop, pattern in SCENE_PROPS:
+        if re.search(pattern, line):
+            cue["prop"] = prop
+            if prop in {"bell", "pencil", "door", "map"}:
+                cue["camera"] = "medium"
+            break
+    if re.search(r"\b(?:rain|rained|storm|watered)\b", line) and setting == "park":
+        cue.update(effect="rain", prop="bench")
+    elif re.search(r"\b(?:float\w*|drift\w*|lifted|weight|upward)\b", line):
+        cue["effect"] = "lift"
+    elif re.search(r"\b(?:shine|shone|glow\w*|lit|light up)\b", line) and setting in {"park", "market", "street"}:
+        cue["effect"] = "glow"
+    if index == 0 or index == total-1:
+        cue.setdefault("camera", "wide")
+    return cue

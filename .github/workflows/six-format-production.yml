@@ -63,6 +63,10 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
+      - uses: actions/setup-node@v5
+        if: vars.SHORTS_ANIMATION_ENABLED == 'true'
+        with:
+          node-version: "24"
       - name: Resolve format
         id: route
         env:
@@ -81,6 +85,7 @@ jobs:
         if: steps.route.outputs.proceed == 'true'
         env:
           FORMAT: ${{ steps.route.outputs.format }}
+          SHORTS_ANIMATION: ${{ vars.SHORTS_ANIMATION_ENABLED == 'true' && '1' || '0' }}
         run: |
           packages=(ffmpeg fonts-dejavu-core)
           case "$FORMAT" in
@@ -90,6 +95,11 @@ jobs:
           sudo apt-get -o Acquire::Retries=1 update
           sudo apt-get -o Acquire::Retries=1 install -y "${packages[@]}"
           pip install -r requirements.txt Pillow
+          pip install faster-whisper==1.2.1 || echo 'Speech alignment unavailable, using fallback captions'
+          case "$FORMAT" in
+            analysis|trending|showcase) ;;
+            *) if [[ "$SHORTS_ANIMATION" == 1 ]]; then npm ci --prefix animation || echo 'Animation unavailable, using Blender'; fi ;;
+          esac
           if [[ "$FORMAT" == showcase ]]; then
             pip install playwright
             python -m playwright install --with-deps chromium
@@ -99,6 +109,8 @@ jobs:
         id: render
         env:
           FORMAT: ${{ steps.route.outputs.format }}
+          SHORTS_ANIMATION: ${{ vars.SHORTS_ANIMATION_ENABLED == 'true' && '1' || '0' }}
+          SHORTS_CAPTION_ALIGNMENT: "1"
           RENDER_CHECK: ${{ inputs.upload && '1' || '0' }}
           GITHUB_TOKEN: ${{ github.token }}
         run: |
