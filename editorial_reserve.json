@@ -141,6 +141,148 @@
         }
       ],
       "hero": "yellow jacket, gray trousers, black hair"
+    },
+    {
+      "title": "The Morning Every Door Opened Sideways",
+      "description": "A baker learns to cross town by changing how she enters it.",
+      "full_story": "On Monday every open doorway in town rotated the direction a traveler was facing. Ada found out when she carried a cake through the bakery door and walked straight into the flour shelf. She tested the effect with an empty tray. The door turned her right every time, no matter which way she approached it. The market was three doors away, and one wrong turn would put the cake in the gutter.\nAda walked the route without the cake and marked a turning point at each entrance. At the narrow house door she had to enter backward so the turn would leave her facing the open courtyard. At the market she asked a stallholder to watch her hands while she crossed the final threshold. The cake arrived level. By lunchtime Ada had painted arrows on the pavement, and the first person to thank her was the town's dizzy mail carrier.",
+      "scenes": [
+        {
+          "line": "Bakery doors turned everyone ninety degrees.",
+          "image_prompt": "market open bakery door rotates the baker"
+        },
+        {
+          "line": "Ada nearly dropped the market cake.",
+          "image_prompt": "market baker holding cake beside flour shelves"
+        },
+        {
+          "line": "An empty tray made testing safer.",
+          "image_prompt": "market baker lifts an empty metal tray"
+        },
+        {
+          "line": "Every doorway turned her right again.",
+          "image_prompt": "street baker steps sideways through a doorway"
+        },
+        {
+          "line": "She walked the route without frosting.",
+          "image_prompt": "street baker walks freehand past town houses"
+        },
+        {
+          "line": "Chalk arrows marked the awkward turns.",
+          "image_prompt": "street baker marks paving stones with chalk arrows"
+        },
+        {
+          "line": "Ada backed through the narrow entrance.",
+          "image_prompt": "house baker steps backward through a narrow doorway"
+        },
+        {
+          "line": "A stallholder watched her balance carefully.",
+          "image_prompt": "market stallholder holds both hands near the cake"
+        },
+        {
+          "line": "The cake reached its table level.",
+          "image_prompt": "market cake rests level on the market table"
+        },
+        {
+          "line": "The mail carrier followed her arrows.",
+          "image_prompt": "street mail carrier follows chalk beside brick houses"
+        }
+      ]
+    },
+    {
+      "title": "The Day the Hill Lost Down",
+      "description": "A park caretaker learns where gravity goes when the town clock stops.",
+      "full_story": "The park hill lost its downhill direction when the town clock stopped. Eli watched a ball roll uphill, circle a tree, and settle against the trunk. Small objects were drifting toward the last place they had touched solid stone. His toolbox slid toward the gate, but the park swings strained toward the concrete beneath them.\nEli walked along the stone path to stay steady and asked the children to wait by the gate. The clock keeper needed a wrench, and Eli's toolbox was wedged outside the fence. He reached through the bars and set the wrench on the path before picking it up again. It stayed close to his feet the rest of the way. The clock keeper set the pendulum moving and the ball rolled downhill at once. Eli left it by the tree. He had promised the children one more game, and this time he knew which way to kick.",
+      "scenes": [
+        {
+          "line": "A ball rolled uphill by itself.",
+          "image_prompt": "park ball rolls uphill along the park path"
+        },
+        {
+          "line": "Then it circled a park tree.",
+          "image_prompt": "park ball rests against a broad tree trunk"
+        },
+        {
+          "line": "The town clock had stopped ticking.",
+          "image_prompt": "street caretaker studies the still town clock"
+        },
+        {
+          "line": "Eli tested the steady stone path.",
+          "image_prompt": "park caretaker plants both feet on the path"
+        },
+        {
+          "line": "The children waited beside the gate.",
+          "image_prompt": "park children gather near the open park gate"
+        },
+        {
+          "line": "His only wrench sat beyond it.",
+          "image_prompt": "park toolbox rests beyond the park fence"
+        },
+        {
+          "line": "Eli set it down on stone.",
+          "image_prompt": "park caretaker lowers a wrench onto flat stone"
+        },
+        {
+          "line": "Now it stayed close beside him.",
+          "image_prompt": "street caretaker walks with wrench beside his boots"
+        },
+        {
+          "line": "The clock keeper restarted the pendulum.",
+          "image_prompt": "street clock keeper reaches inside the clock case"
+        },
+        {
+          "line": "At last the ball rolled downhill.",
+          "image_prompt": "park ball rolls downhill past the park tree"
+        }
+      ]
+    },
+    {
+      "title": "The Town Where Chalk Held the Wind",
+      "description": "Wind stopped wherever someone drew a circle in chalk.",
+      "full_story": "Wind stopped wherever someone drew a circle in chalk. Ada discovered the rule when a shopping receipt skated down the pavement and stopped inside a ring the children had drawn. She rubbed half the ring away with her shoe. The receipt immediately slid out. The effect lasted only while the chalk line stayed closed.\n\nAcross the square a bookseller was trying to pack loose pages before rain reached the market. Ada drew a ring around each table, taking care to close every gap. The pages settled, but the bookseller called her back. A customer had pushed a cart across the chalk and broken the circle. Ada moved the tables together, then drew one big ring around them, leaving the cart outside. It took both of them to finish the line before the rain. On the walk home, Ada passed the original chalk ring and tucked the lost receipt into her pocket.",
+      "scenes": [
+        {
+          "line": "Wind stopped inside a chalk circle.",
+          "image_prompt": "street chalk circle surrounds paper on a quiet pavement"
+        },
+        {
+          "line": "Ada watched a loose receipt stop.",
+          "image_prompt": "street yellow jacket watches loose paper beside her shoes"
+        },
+        {
+          "line": "She rubbed out half the ring.",
+          "image_prompt": "street yellow jacket bends toward chalk on the pavement"
+        },
+        {
+          "line": "The receipt immediately slid away again.",
+          "image_prompt": "street wind carries paper between two rows of buildings"
+        },
+        {
+          "line": "A bookseller was losing loose pages.",
+          "image_prompt": "market bookseller reaches over pages beside a wooden stall"
+        },
+        {
+          "line": "Ada circled each table with chalk.",
+          "image_prompt": "market yellow jacket bends beside books on a table"
+        },
+        {
+          "line": "The pages finally settled into stacks.",
+          "image_prompt": "market books rest beside yellow jacket under an awning"
+        },
+        {
+          "line": "A cart broke one small circle.",
+          "image_prompt": "market cart rolls between the chalk ring and table"
+        },
+        {
+          "line": "They drew one ring around everything.",
+          "image_prompt": "market two sellers stand beside one large chalk circle"
+        },
+        {
+          "line": "Ada picked up the original receipt.",
+          "image_prompt": "street yellow jacket picks up paper beside silent pavement"
+        }
+      ],
+      "hero": "yellow jacket black pants"
     }
   ],
   "kingdom": [
@@ -285,6 +427,148 @@
         }
       ],
       "hero": "blue jacket, brown trousers, brown hair"
+    },
+    {
+      "title": "The Orchard That Changed Hands",
+      "description": "A young clerk improves a harvest auction by giving buyers something they can verify.",
+      "full_story": "The royal orchard sold fruit on the tree. Buyers bid from the market steps, and the loudest bidder usually bought the whole crop. When the court clerk Iona counted the empty baskets after the sale, she learned the buyer had claimed half the fruit was bruised and paid growers less than promised. The council wanted to ban fruit auctions entirely.\nIona asked for one last market day. She invited growers to bring one basket each and let every buyer inspect it before bidding. The rest stayed in the orchard until the same buyers and growers could count it together. The richest bidder left when he saw the new rules. A small grocer bid on two baskets instead, and neither side had to guess what was inside. At sunset Iona wrote the weights into the court ledger. The growers asked her to leave room for next week's entries.",
+      "scenes": [
+        {
+          "line": "One bidder always owned the harvest.",
+          "image_prompt": "market buyers gather beside baskets at the fruit market"
+        },
+        {
+          "line": "Growers were paid for half afterward.",
+          "image_prompt": "market grower receives a small stack of coins"
+        },
+        {
+          "line": "Iona counted the leftover empty baskets.",
+          "image_prompt": "market clerk counts baskets beside an empty fruit stall"
+        },
+        {
+          "line": "The council nearly ended all auctions.",
+          "image_prompt": "classroom council studies paperwork across a wooden desk"
+        },
+        {
+          "line": "She asked for one market day.",
+          "image_prompt": "classroom clerk raises one hand at the council table"
+        },
+        {
+          "line": "Each grower brought one sample basket.",
+          "image_prompt": "market grower brings a basket of fruit forward"
+        },
+        {
+          "line": "Buyers checked the fruit up close.",
+          "image_prompt": "market buyers inspect the fruit beside a stall"
+        },
+        {
+          "line": "The largest bidder walked away early.",
+          "image_prompt": "street rich buyer walks away past market stalls"
+        },
+        {
+          "line": "A grocer bought just two baskets.",
+          "image_prompt": "market grocer examines two baskets of fruit"
+        },
+        {
+          "line": "Iona left room for next week.",
+          "image_prompt": "library clerk opens a ledger beside the shelves"
+        }
+      ]
+    },
+    {
+      "title": "The Map the Couriers Drew",
+      "description": "Two couriers help a council find the villages its delivery plan keeps missing.",
+      "full_story": "Every winter the kingdom copied its old courier map onto fresh paper. This year Nessa noticed her village had moved closer to the capital on the page, even though its road had washed out. The council planned delivery times using straight lines. Couriers arrived late and were blamed, while the villages at the end of each route received fewer letters.\nNessa asked another courier to bring the council two envelopes from opposite ends of the map. His trip across the longer line took half the time because his road was paved. Over a week, the couriers drew their actual routes in chalk at the market and added the time each walk took. The council used their record to place a relay at the old bakery. On the first day of the new route, Nessa's village got its post before supper. Her envelope contained the revised map, which finally showed the road she walked.",
+      "scenes": [
+        {
+          "line": "The new map moved Nessa's village.",
+          "image_prompt": "library courier examines a map beside library shelves"
+        },
+        {
+          "line": "Its real road was still broken.",
+          "image_prompt": "street courier looks down at a broken road"
+        },
+        {
+          "line": "Couriers were blamed for arriving late.",
+          "image_prompt": "street courier pauses near a row of houses"
+        },
+        {
+          "line": "Nessa brought the council two envelopes.",
+          "image_prompt": "classroom courier sets two envelopes on a desk"
+        },
+        {
+          "line": "The longer line took less time.",
+          "image_prompt": "classroom council compares two marked lines on paper"
+        },
+        {
+          "line": "Couriers drew their actual routes outside.",
+          "image_prompt": "market couriers mark their routes beside market stalls"
+        },
+        {
+          "line": "They recorded how long each took.",
+          "image_prompt": "market courier writes travel times on a card"
+        },
+        {
+          "line": "The old bakery became a relay.",
+          "image_prompt": "house courier hands an envelope through a doorway"
+        },
+        {
+          "line": "Letters reached her village before supper.",
+          "image_prompt": "street courier walks toward houses carrying the post"
+        },
+        {
+          "line": "The revised map showed her road.",
+          "image_prompt": "house courier opens a folded map near home"
+        }
+      ]
+    },
+    {
+      "title": "The Kingdom That Counted Empty Bowls",
+      "description": "The kingdom held its soup fair before the first cold night.",
+      "full_story": "The kingdom held its soup fair before the first cold night. Priya helped count empty bowls at the gate, because each bowl meant the cooks should prepare one serving. Then she saw a boy turn around at the entrance. He held two spoons, but no bowl. She asked him to wait and went to find the head cook.\n\nThe cook showed Priya a stack of spare bowls beside the counter. The gatekeeper had never seen them. He thought the bowls that visitors carried were the only ones available. Priya brought the stack to the gate and stood there with the boy while people arrived. This time the gatekeeper counted each visitor and handed a bowl to anyone who needed one. The last pot served the exact number of people standing in line. The boy offered Priya one of his spoons. She used it to eat her own dinner beside him.",
+      "scenes": [
+        {
+          "line": "The kingdom counted bowls at dinner.",
+          "image_prompt": "market gatekeeper counts bowls beside a row of stalls"
+        },
+        {
+          "line": "Each bowl meant one soup serving.",
+          "image_prompt": "market cook stands beside bowls and a steaming pot"
+        },
+        {
+          "line": "A boy arrived carrying two spoons.",
+          "image_prompt": "market child stands near teal jacket beside the gate"
+        },
+        {
+          "line": "He turned back without a bowl.",
+          "image_prompt": "market child walks away from the gate into sunlight"
+        },
+        {
+          "line": "Priya asked him to wait there.",
+          "image_prompt": "market teal jacket points toward a bench near stalls"
+        },
+        {
+          "line": "The cook revealed a spare stack.",
+          "image_prompt": "market cook shows teal jacket bowls beside the counter"
+        },
+        {
+          "line": "Nobody had told the gatekeeper yet.",
+          "image_prompt": "market gatekeeper stands alone near the market entrance"
+        },
+        {
+          "line": "They brought the bowls outside together.",
+          "image_prompt": "market teal jacket and cook carry bowls near stalls"
+        },
+        {
+          "line": "The last pot fed everyone there.",
+          "image_prompt": "market people stand near the final pot with bowls"
+        },
+        {
+          "line": "The boy shared his other spoon.",
+          "image_prompt": "market teal jacket sits beside child holding two spoons"
+        }
+      ],
+      "hero": "teal jacket black pants"
     }
   ],
   "town": [
@@ -429,6 +713,148 @@
         }
       ],
       "hero": "teal jacket, black trousers, black hair"
+    },
+    {
+      "title": "The Spare Seat at the Market",
+      "description": "A fruit seller helps a new trader earn a permanent place at the market.",
+      "full_story": "On the first Saturday of every month, the market gave a stall to someone new. The stall looked empty whenever Ruben passed it. Then he arrived early and found Salma packing up her repaired toys. She had been asked to share the unloading lane and had to move whenever a delivery arrived. By the time shoppers came, she was already leaving.\nRuben offered Salma the corner beside his fruit table. A vegetable seller said the gap needed to stay clear for wheelchairs. Salma measured her display and found she could turn it sideways against the back wall. She set out only three toys and showed customers the others from a box. By noon she'd sold enough to pay for a proper table. When the market manager drew a new floor plan, she asked Salma to mark where it should go. Salma left the unloading lane wide enough for two carts.",
+      "scenes": [
+        {
+          "line": "The market's newest stall looked empty.",
+          "image_prompt": "market empty stall waits beside a busy market aisle"
+        },
+        {
+          "line": "Ruben arrived before the first delivery.",
+          "image_prompt": "street fruit seller walks along the street at sunrise"
+        },
+        {
+          "line": "Salma's repaired toys were already packed.",
+          "image_prompt": "market trader packs small toys beside her stand"
+        },
+        {
+          "line": "Vans kept taking over her space.",
+          "image_prompt": "street delivery driver stops beside an unloading lane"
+        },
+        {
+          "line": "Ruben offered his spare market corner.",
+          "image_prompt": "market fruit seller points toward a spare corner"
+        },
+        {
+          "line": "The aisle still needed to stay clear.",
+          "image_prompt": "market stallholders point toward the narrow market aisle"
+        },
+        {
+          "line": "Salma turned her display against brick.",
+          "image_prompt": "market trader moves her display beside a wall"
+        },
+        {
+          "line": "Three toys fit without blocking anyone.",
+          "image_prompt": "market three small toys sit on a low display"
+        },
+        {
+          "line": "By noon she could buy a table.",
+          "image_prompt": "market trader counts coins beside her open stall"
+        },
+        {
+          "line": "Salma drew its place herself.",
+          "image_prompt": "market trader marks the floor beside her neighbor"
+        }
+      ]
+    },
+    {
+      "title": "The Names on the Laundry Line",
+      "description": "A tenant learns why the downstairs neighbor numbers every clothespin.",
+      "full_story": "Marta thought the numbered clothespins in the courtyard belonged to someone planning a prank. She found a neat row of pins by the shared laundry door, but the line was empty. The downstairs neighbor, Ben, explained that he had started counting which spots dried quickest. A shift worker had been coming home to damp uniforms, and everyone assumed she was simply leaving them out too late.\nMarta offered to help one afternoon. They hung identical squares of cloth along the line, then went back after an hour. The end by the sunny wall was still soaked. Wind between the buildings had dried the shaded side first. Rather than assign the best spots permanently, Marta set a small basket of blue pins by the door. Anyone who needed a uniform before morning could take two. A week later the blue pins were still there. Most days nobody needed them, but the next night shift started with a dry shirt.",
+      "scenes": [
+        {
+          "line": "Someone numbered every pin in our courtyard.",
+          "image_prompt": "house numbered clothespins line up beside a wooden door"
+        },
+        {
+          "line": "Marta found the line completely empty.",
+          "image_prompt": "street tenant looks up at an empty line"
+        },
+        {
+          "line": "Ben showed her his drying chart.",
+          "image_prompt": "house neighbor holds a chart inside the doorway"
+        },
+        {
+          "line": "One neighbor needed dry work shirts.",
+          "image_prompt": "house work shirt hangs beside the shared laundry door"
+        },
+        {
+          "line": "They hung matching squares of cloth.",
+          "image_prompt": "street two neighbors pin cloth squares along a line"
+        },
+        {
+          "line": "The sunny end stayed soaked longest.",
+          "image_prompt": "street wet cloth hangs beside a sunlit brick wall"
+        },
+        {
+          "line": "Wind had dried the shaded side.",
+          "image_prompt": "street dry cloth moves beside a shaded house"
+        },
+        {
+          "line": "Marta left blue pins by the door.",
+          "image_prompt": "house tenant places blue pins beside a doorway"
+        },
+        {
+          "line": "Anyone working overnight could take two.",
+          "image_prompt": "house worker takes two pins from a basket"
+        },
+        {
+          "line": "A dry shirt made the difference.",
+          "image_prompt": "house dry work shirt rests beside a window"
+        }
+      ]
+    },
+    {
+      "title": "The Last Puzzle Piece at Number Nine",
+      "description": "Leah brought a finished puzzle to the library, except for one missing piece.",
+      "full_story": "Leah brought a finished puzzle to the library, except for one missing piece. It was a picture of a white cat asleep in a blue chair. She had bought the puzzle at the town swap table the previous Saturday, and no one knew who had dropped it off.\n\nThe librarian noticed that the lid had a nine written in pencil. Leah tried shelf nine. It held dictionaries. Then she noticed a crate of old event signs under the counter. One said that each seller at the swap had been given a numbered table. The librarian had kept the seller list, and the ninth seller ran the flower stall in the market. Leah brought the box there. The florist looked inside and laughed. One piece had slipped beneath the cloth she packed the puzzle in. She handed it to Leah, who finished the puzzle at the stall while the florist wrapped her last bunch of flowers.",
+      "scenes": [
+        {
+          "line": "Leah's puzzle had one empty space.",
+          "image_prompt": "library purple jacket examines cat puzzle on a table"
+        },
+        {
+          "line": "She had found it at Saturday's swap.",
+          "image_prompt": "market purple jacket browses boxes beside a wooden stall"
+        },
+        {
+          "line": "Someone penciled nine on the lid.",
+          "image_prompt": "library purple jacket tilts a box with one marking"
+        },
+        {
+          "line": "Shelf nine only held old dictionaries.",
+          "image_prompt": "library bookshelves stand behind a puzzled purple jacket"
+        },
+        {
+          "line": "An old sign offered another clue.",
+          "image_prompt": "library paper sign sits in a crate by books"
+        },
+        {
+          "line": "The swap tables had numbers too.",
+          "image_prompt": "market numbered tables sit in rows between market stalls"
+        },
+        {
+          "line": "The florist had run table nine.",
+          "image_prompt": "market flower seller stands behind buckets beside purple jacket"
+        },
+        {
+          "line": "Leah brought the puzzle box over.",
+          "image_prompt": "market purple jacket carries a blue box toward flowers"
+        },
+        {
+          "line": "One piece was beneath the cloth.",
+          "image_prompt": "market seller pulls back cloth on a wooden counter"
+        },
+        {
+          "line": "Leah finished it beside the flowers.",
+          "image_prompt": "market finished puzzle rests beside colorful buckets of flowers"
+        }
+      ],
+      "hero": "purple jacket black pants"
     }
   ],
   "power": [
@@ -573,6 +999,148 @@
         }
       ],
       "hero": "orange jacket, gray trousers, brown hair"
+    },
+    {
+      "title": "The Power That Lent One Minute",
+      "description": "A clock repairer learns why borrowing time is easier than giving it back.",
+      "full_story": "June could borrow exactly one minute from any clock she touched. The clock would stop while she finished a task, and then it would jump forward to catch up. She used it for small things, usually to finish a cup of tea before the shop opened. One morning she borrowed from the market clock just as a delivery driver checked it. He believed he had time to unload at the curb and missed the gate closing.\nJune went after him and offered to carry one crate at a time through the side entrance. At the last crate, the shopkeeper asked why she didn't just take another minute. June showed him the stopped clock on her wrist. The borrowed minute only helped her, and it had already cost somebody else a trip. She fixed the market clock and hung a card in her shop: private repairs by appointment. The market started on time without her.",
+      "scenes": [
+        {
+          "line": "June could borrow one minute exactly.",
+          "image_prompt": "house clock repairer touches a watch by a window"
+        },
+        {
+          "line": "The market clock stopped for her.",
+          "image_prompt": "market repairer holds a hand against the clock"
+        },
+        {
+          "line": "A driver trusted its wrong time.",
+          "image_prompt": "street driver studies a clock beside the street"
+        },
+        {
+          "line": "The delivery gate closed before unloading.",
+          "image_prompt": "market gate closes beside the market delivery lane"
+        },
+        {
+          "line": "June offered to carry the crates.",
+          "image_prompt": "market repairer lifts a crate beside a stall"
+        },
+        {
+          "line": "They walked around to the side.",
+          "image_prompt": "street driver carries a crate along brick houses"
+        },
+        {
+          "line": "The shopkeeper asked for another minute.",
+          "image_prompt": "market shopkeeper gestures toward a clock near the stall"
+        },
+        {
+          "line": "June showed him her stopped watch.",
+          "image_prompt": "house repairer lifts her stopped watch into view"
+        },
+        {
+          "line": "The borrowed minute had cost another person.",
+          "image_prompt": "market driver lowers the last crate beside the stall"
+        },
+        {
+          "line": "She let the market start on time.",
+          "image_prompt": "market repairer watches the market clock run again"
+        }
+      ]
+    },
+    {
+      "title": "The Power That Moved a Warm Spot",
+      "description": "A repairer learns to move heat without losing track of where she took it from.",
+      "full_story": "Tess could move the warmth of one object into another by touching both in turn. On her way to the market she used a warm brick to thaw a latch. The stall opened, but the brick went cold in her hand. Her next customer asked her to warm the floor of a little greenhouse before the evening frost. Tess nearly used the warm soil from the garden beds.\nShe stopped when she noticed the gardener planting seeds in those beds. Cooling their soil would just move the problem from one crop to another. A cook at the market had finished baking bread and was opening his oven door to let the kitchen cool. Tess offered to take some of that leftover heat instead. She warmed the bricks nearest the greenhouse seedlings and left the garden alone. By closing time the cook had a cooler kitchen, and the gardener knew exactly which bricks were safe to pick up.",
+      "scenes": [
+        {
+          "line": "Tess could move warmth between objects.",
+          "image_prompt": "street repairer holds a warm brick beside a house"
+        },
+        {
+          "line": "One cold latch opened for her.",
+          "image_prompt": "market repairer touches the market stall's cold latch"
+        },
+        {
+          "line": "The brick turned cold in exchange.",
+          "image_prompt": "market repairer lowers a cooled brick by the stall"
+        },
+        {
+          "line": "A greenhouse needed warmth before dark.",
+          "image_prompt": "park small greenhouse stands near the garden path"
+        },
+        {
+          "line": "Tess reached for the garden soil.",
+          "image_prompt": "park repairer reaches toward a bed of seedlings"
+        },
+        {
+          "line": "Then she saw the gardener planting.",
+          "image_prompt": "park gardener kneels beside a row of seeds"
+        },
+        {
+          "line": "The market cook had finished baking.",
+          "image_prompt": "market cook holds bread beside the market stall"
+        },
+        {
+          "line": "His oven had heat to spare.",
+          "image_prompt": "market cook opens an oven beside the market"
+        },
+        {
+          "line": "Tess warmed bricks beside the seedlings.",
+          "image_prompt": "park repairer places warm bricks near the seedlings"
+        },
+        {
+          "line": "Both crops kept their own heat.",
+          "image_prompt": "park gardener checks both rows of young plants"
+        }
+      ]
+    },
+    {
+      "title": "The Power That Turned Sleeves Into Sails",
+      "description": "Noah could make one soft piece of fabric stiff for the length of a whistle.",
+      "full_story": "Noah could make one soft piece of fabric stiff for the length of a whistle. He found out when his wet sleeve suddenly stuck out like cardboard as he called for his dog. The trick worked on a scarf as well, but a second scarf went floppy as soon as he switched his attention.\n\nAt the park, two children had tied a cloth to a toy cart for a race. It kept folding in the wind. Noah offered to help and whistled until their cart passed its first marker. He ran out of breath. The cloth sagged and the cart stopped well short of the finish. The children suggested using only the downhill stretch to build enough speed. They carried the cart uphill together and Noah waited until it reached the slope before he whistled. The cart rolled past the finish after he stopped. The children gave him the limp cloth to keep.",
+      "scenes": [
+        {
+          "line": "Noah whistled and his sleeve stiffened.",
+          "image_prompt": "park red jacket examines a rigid sleeve beside a path"
+        },
+        {
+          "line": "A scarf worked the same way.",
+          "image_prompt": "park red jacket holds a scarf beside a wooden bench"
+        },
+        {
+          "line": "He could only stiffen one cloth.",
+          "image_prompt": "park two scarves hang from red jacket near a bench"
+        },
+        {
+          "line": "Two children needed a cart sail.",
+          "image_prompt": "park children stand by a cart on a gravel path"
+        },
+        {
+          "line": "Their cloth kept folding in wind.",
+          "image_prompt": "park soft fabric folds above a toy wooden cart"
+        },
+        {
+          "line": "His first whistle moved the cart.",
+          "image_prompt": "park red jacket watches the cart cross a chalk mark"
+        },
+        {
+          "line": "Then Noah ran out of breath.",
+          "image_prompt": "park red jacket catches his breath beside the stopped cart"
+        },
+        {
+          "line": "They carried it back uphill together.",
+          "image_prompt": "park children lift a cart on a grassy slope"
+        },
+        {
+          "line": "He waited until the downhill stretch.",
+          "image_prompt": "park red jacket stands beside a cart on a hill"
+        },
+        {
+          "line": "The cart coasted across the finish.",
+          "image_prompt": "park little cart crosses chalk line between cheering children"
+        }
+      ],
+      "hero": "red jacket black pants"
     }
   ],
   "mystery": [
