@@ -267,12 +267,56 @@ def scene_audio(i, scene):
     return path, spoken + .35, words
 
 
-def make_clip(i, scene, hero, seed, style, *, denoise=8, audio=None, animated=False):
+def action_audio(shot, frames):
+    """Mix a quiet, synthesized cue for an action the renderer actually shows."""
+    voice_only = [], ["-af", "loudnorm=I=-16:TP=-1.5:LRA=11,alimiter=limit=0.82:level=0,apad"]
+    if shot is None:
+        return voice_only
+
+    motion_duration = (frames - 1) / 25
+    if shot.get("colorReveal") or (shot.get("effect") == "lift" and shot["prop"] not in {"bench", "door"}):
+        reveal = shot.get("colorReveal")
+        start = motion_duration * (.09 if reveal else .16)
+        length = min(.36 if reveal else .24, frames / 25 - start)
+        frequency, rise = (520, 640) if reveal else (300, 580)
+        sound = (f"aevalsrc=sin(2*PI*({frequency}*t+{rise}*t*t))*exp(-7*t)"
+                 f":s=44100:d={length:.6f}")
+        envelope = f"volume=0.047,afade=d=0.025,afade=t=out:st={length / 2:.6f}:d={length / 2:.6f}"
+    elif shot["pose"] == "run":
+        # The first stride peak in the animation is at pi / (2 * 15) seconds.
+        start = .105
+        length = min(1.24, frames / 25 - start)
+        if length <= .06:
+            return voice_only
+        sound = ("aevalsrc=sin(2*PI*95*t)*exp(-90*mod(t\\,0.20944))"
+                 f":s=44100:d={length:.6f}")
+        envelope = f"volume=0.021,afade=t=out:st={length - .06:.6f}:d=0.06"
+    elif shot.get("effect") == "rain" and shot["prop"] == "bench":
+        start = 0
+        length = frames / 25
+        fade = min(.16, length / 2)
+        sound = f"anoisesrc=color=pink:seed=42:sample_rate=44100:duration={length:.6f}"
+        envelope = ("highpass=f=600,lowpass=f=3300,volume=0.023,"
+                    f"afade=d={fade:.6f},afade=t=out:st={length - fade:.6f}:d={fade:.6f}")
+    else:
+        return voice_only
+
+    return ["-f", "lavfi", "-i", sound], [
+        "-filter_complex",
+        "[1:a]loudnorm=I=-16:TP=-1.5:LRA=11,aresample=44100,apad[voice];"
+        f"[2:a]{envelope},adelay={round(start * 1000)}:all=1[cue];"
+        "[voice][cue]amix=inputs=2:duration=first:normalize=0,"
+        "alimiter=limit=0.82:level=0:latency=1[audio]",
+        "-map", "0:v", "-map", "[audio]",
+    ]
+
+
+def make_clip(i, scene, hero, seed, style, *, denoise=8, audio=None, animated_shot=None):
     img, clip = OUT / f"s{i}.jpg", OUT / f"s{i}.mp4"
     aud, dur, words = audio or scene_audio(i, scene)
     caps = chunks(words, dur)
     frames = max(2, round(dur * 25))
-    if animated:
+    if animated_shot is not None:
         img = OUT / f"motion_{i}.mp4"
         vf = "scale=1080:1920:flags=lanczos,setsar=1"
     else:
@@ -297,18 +341,10 @@ def make_clip(i, scene, hero, seed, style, *, denoise=8, audio=None, animated=Fa
                f"fontsize={caption_font_size(txt)}:box=1:boxcolor=0x10141d@0.84:boxborderw=14:"
                f"x=(w-text_w)/2-36:y=h*0.71-text_h/2:"
                f"enable='gte(t,{s:.4f})*lt(t,{e:.4f})'")
-    inputs = ["-i", str(img), "-i", str(aud)]
-    audio_filter = ["-af", "loudnorm=I=-16:TP=-1.5:LRA=11,alimiter=limit=0.82:level=0,apad"]
-    if animated and i == 0:
-        inputs += ["-f", "lavfi", "-i", "sine=frequency=260:sample_rate=44100:duration=0.23"]
-        audio_filter = ["-filter_complex",
-                        "[1:a]loudnorm=I=-16:TP=-1.5:LRA=11,apad[voice];"
-                        "[2:a]volume=0.21,afade=t=out:st=0.035:d=0.195[cue];"
-                        "[voice][cue]amix=inputs=2:duration=first:normalize=0,"
-                        "alimiter=limit=0.75:level=0[audio]", "-map", "0:v", "-map", "[audio]"]
+    cue_input, audio_filter = action_audio(animated_shot, frames)
     subprocess.run(
         ["ffmpeg", "-y", "-filter_threads", "2", "-filter_complex_threads", "2",
-         *inputs, "-vf", vf, *audio_filter,
+         "-i", str(img), "-i", str(aud), *cue_input, "-vf", vf, *audio_filter,
          "-t", f"{frames / 25:.2f}", "-c:v", "libx264", "-crf", "20", "-preset", "veryfast", "-threads", "2", "-pix_fmt", "yuv420p", "-c:a", "aac",
          "-ar", "44100", str(clip)],
         check=True, capture_output=True)
@@ -345,6 +381,7 @@ def animate_town(data, audio):
     story = " ".join(scene["line"] for scene in data["scenes"]).casefold()
     spec["colorStory"] = ("clock" in story and "color" in story and "orb" in story
                           and spec["shots"][-1]["setting"] == "street")
+    spec["shots"][-1]["colorReveal"] = spec["colorStory"]
     for shot, (_, duration, _) in zip(spec["shots"], audio, strict=True):
         shot["frames"] = max(2, round(duration * 25))
     if sum(shot["frames"] for shot in spec["shots"]) > 1800:
@@ -355,23 +392,24 @@ def animate_town(data, audio):
                    check=True, timeout=900)
     if not all((OUT / f"motion_{i}.mp4").stat().st_size > 1024 for i in range(len(audio))):
         raise ValueError("Animation produced an incomplete clip")
+    return spec["shots"]
 
 
 def build_video(data, *, denoise=8, animate=False):
     hero = data.get("hero") or "a friendly blocky toy character with a bright jacket"
     seed = random.randint(1, 10**6)  # one seed for the whole video keeps the look consistent
     audio = [scene_audio(i, scene) for i, scene in enumerate(data["scenes"])] if animate else None
+    animated_shots = [None] * len(data["scenes"])
     if animate:
         try:
-            animate_town(data, audio)
+            animated_shots = animate_town(data, audio)
         except (OSError, ValueError, subprocess.SubprocessError) as error:
             print(f"Animation failed ({type(error).__name__})")
             if os.environ.get("RENDER_CHECK") == "1":
                 raise
             blender_stills(data)
-            animate = False
     clips = [make_clip(i, scene, hero, seed, data["style"], denoise=denoise,
-                       audio=audio[i] if audio else None, animated=animate)
+                       audio=audio[i] if audio else None, animated_shot=animated_shots[i])
              for i, scene in enumerate(data["scenes"])]
     lst = OUT / "list.txt"
     lst.write_text("".join(f"file '{c.name}'\n" for c in clips))

@@ -235,6 +235,54 @@
           "image_prompt": "park ball rolls downhill past the park tree"
         }
       ]
+    },
+    {
+      "title": "The Town Where Chalk Held the Wind",
+      "description": "Wind stopped wherever someone drew a circle in chalk.",
+      "full_story": "Wind stopped wherever someone drew a circle in chalk. Ada discovered the rule when a shopping receipt skated down the pavement and stopped inside a ring the children had drawn. She rubbed half the ring away with her shoe. The receipt immediately slid out. The effect lasted only while the chalk line stayed closed.\n\nAcross the square a bookseller was trying to pack loose pages before rain reached the market. Ada drew a ring around each table, taking care to close every gap. The pages settled, but the bookseller called her back. A customer had pushed a cart across the chalk and broken the circle. Ada moved the tables together, then drew one big ring around them, leaving the cart outside. It took both of them to finish the line before the rain. On the walk home, Ada passed the original chalk ring and tucked the lost receipt into her pocket.",
+      "scenes": [
+        {
+          "line": "Wind stopped inside a chalk circle.",
+          "image_prompt": "street chalk circle surrounds paper on a quiet pavement"
+        },
+        {
+          "line": "Ada watched a loose receipt stop.",
+          "image_prompt": "street yellow jacket watches loose paper beside her shoes"
+        },
+        {
+          "line": "She rubbed out half the ring.",
+          "image_prompt": "street yellow jacket bends toward chalk on the pavement"
+        },
+        {
+          "line": "The receipt immediately slid away again.",
+          "image_prompt": "street wind carries paper between two rows of buildings"
+        },
+        {
+          "line": "A bookseller was losing loose pages.",
+          "image_prompt": "market bookseller reaches over pages beside a wooden stall"
+        },
+        {
+          "line": "Ada circled each table with chalk.",
+          "image_prompt": "market yellow jacket bends beside books on a table"
+        },
+        {
+          "line": "The pages finally settled into stacks.",
+          "image_prompt": "market books rest beside yellow jacket under an awning"
+        },
+        {
+          "line": "A cart broke one small circle.",
+          "image_prompt": "market cart rolls between the chalk ring and table"
+        },
+        {
+          "line": "They drew one ring around everything.",
+          "image_prompt": "market two sellers stand beside one large chalk circle"
+        },
+        {
+          "line": "Ada picked up the original receipt.",
+          "image_prompt": "street yellow jacket picks up paper beside silent pavement"
+        }
+      ],
+      "hero": "yellow jacket black pants"
     }
   ],
   "kingdom": [
@@ -473,6 +521,54 @@
           "image_prompt": "house courier opens a folded map near home"
         }
       ]
+    },
+    {
+      "title": "The Kingdom That Counted Empty Bowls",
+      "description": "The kingdom held its soup fair before the first cold night.",
+      "full_story": "The kingdom held its soup fair before the first cold night. Priya helped count empty bowls at the gate, because each bowl meant the cooks should prepare one serving. Then she saw a boy turn around at the entrance. He held two spoons, but no bowl. She asked him to wait and went to find the head cook.\n\nThe cook showed Priya a stack of spare bowls beside the counter. The gatekeeper had never seen them. He thought the bowls that visitors carried were the only ones available. Priya brought the stack to the gate and stood there with the boy while people arrived. This time the gatekeeper counted each visitor and handed a bowl to anyone who needed one. The last pot served the exact number of people standing in line. The boy offered Priya one of his spoons. She used it to eat her own dinner beside him.",
+      "scenes": [
+        {
+          "line": "The kingdom counted bowls at dinner.",
+          "image_prompt": "market gatekeeper counts bowls beside a row of stalls"
+        },
+        {
+          "line": "Each bowl meant one soup serving.",
+          "image_prompt": "market cook stands beside bowls and a steaming pot"
+        },
+        {
+          "line": "A boy arrived carrying two spoons.",
+          "image_prompt": "market child stands near teal jacket beside the gate"
+        },
+        {
+          "line": "He turned back without a bowl.",
+          "image_prompt": "market child walks away from the gate into sunlight"
+        },
+        {
+          "line": "Priya asked him to wait there.",
+          "image_prompt": "market teal jacket points toward a bench near stalls"
+        },
+        {
+          "line": "The cook revealed a spare stack.",
+          "image_prompt": "market cook shows teal jacket bowls beside the counter"
+        },
+        {
+          "line": "Nobody had told the gatekeeper yet.",
+          "image_prompt": "market gatekeeper stands alone near the market entrance"
+        },
+        {
+          "line": "They brought the bowls outside together.",
+          "image_prompt": "market teal jacket and cook carry bowls near stalls"
+        },
+        {
+          "line": "The last pot fed everyone there.",
+          "image_prompt": "market people stand near the final pot with bowls"
+        },
+        {
+          "line": "The boy shared his other spoon.",
+          "image_prompt": "market teal jacket sits beside child holding two spoons"
+        }
+      ],
+      "hero": "teal jacket black pants"
     }
   ],
   "town": [
@@ -711,6 +807,54 @@
           "image_prompt": "house dry work shirt rests beside a window"
         }
       ]
+    },
+    {
+      "title": "The Last Puzzle Piece at Number Nine",
+      "description": "Leah brought a finished puzzle to the library, except for one missing piece.",
+      "full_story": "Leah brought a finished puzzle to the library, except for one missing piece. It was a picture of a white cat asleep in a blue chair. She had bought the puzzle at the town swap table the previous Saturday, and no one knew who had dropped it off.\n\nThe librarian noticed that the lid had a nine written in pencil. Leah tried shelf nine. It held dictionaries. Then she noticed a crate of old event signs under the counter. One said that each seller at the swap had been given a numbered table. The librarian had kept the seller list, and the ninth seller ran the flower stall in the market. Leah brought the box there. The florist looked inside and laughed. One piece had slipped beneath the cloth she packed the puzzle in. She handed it to Leah, who finished the puzzle at the stall while the florist wrapped her last bunch of flowers.",
+      "scenes": [
+        {
+          "line": "Leah's puzzle had one empty space.",
+          "image_prompt": "library purple jacket examines cat puzzle on a table"
+        },
+        {
+          "line": "She had found it at Saturday's swap.",
+          "image_prompt": "market purple jacket browses boxes beside a wooden stall"
+        },
+        {
+          "line": "Someone penciled nine on the lid.",
+          "image_prompt": "library purple jacket tilts a box with one marking"
+        },
+        {
+          "line": "Shelf nine only held old dictionaries.",
+          "image_prompt": "library bookshelves stand behind a puzzled purple jacket"
+        },
+        {
+          "line": "An old sign offered another clue.",
+          "image_prompt": "library paper sign sits in a crate by books"
+        },
+        {
+          "line": "The swap tables had numbers too.",
+          "image_prompt": "market numbered tables sit in rows between market stalls"
+        },
+        {
+          "line": "The florist had run table nine.",
+          "image_prompt": "market flower seller stands behind buckets beside purple jacket"
+        },
+        {
+          "line": "Leah brought the puzzle box over.",
+          "image_prompt": "market purple jacket carries a blue box toward flowers"
+        },
+        {
+          "line": "One piece was beneath the cloth.",
+          "image_prompt": "market seller pulls back cloth on a wooden counter"
+        },
+        {
+          "line": "Leah finished it beside the flowers.",
+          "image_prompt": "market finished puzzle rests beside colorful buckets of flowers"
+        }
+      ],
+      "hero": "purple jacket black pants"
     }
   ],
   "power": [
@@ -949,6 +1093,54 @@
           "image_prompt": "park gardener checks both rows of young plants"
         }
       ]
+    },
+    {
+      "title": "The Power That Turned Sleeves Into Sails",
+      "description": "Noah could make one soft piece of fabric stiff for the length of a whistle.",
+      "full_story": "Noah could make one soft piece of fabric stiff for the length of a whistle. He found out when his wet sleeve suddenly stuck out like cardboard as he called for his dog. The trick worked on a scarf as well, but a second scarf went floppy as soon as he switched his attention.\n\nAt the park, two children had tied a cloth to a toy cart for a race. It kept folding in the wind. Noah offered to help and whistled until their cart passed its first marker. He ran out of breath. The cloth sagged and the cart stopped well short of the finish. The children suggested using only the downhill stretch to build enough speed. They carried the cart uphill together and Noah waited until it reached the slope before he whistled. The cart rolled past the finish after he stopped. The children gave him the limp cloth to keep.",
+      "scenes": [
+        {
+          "line": "Noah whistled and his sleeve stiffened.",
+          "image_prompt": "park red jacket examines a rigid sleeve beside a path"
+        },
+        {
+          "line": "A scarf worked the same way.",
+          "image_prompt": "park red jacket holds a scarf beside a wooden bench"
+        },
+        {
+          "line": "He could only stiffen one cloth.",
+          "image_prompt": "park two scarves hang from red jacket near a bench"
+        },
+        {
+          "line": "Two children needed a cart sail.",
+          "image_prompt": "park children stand by a cart on a gravel path"
+        },
+        {
+          "line": "Their cloth kept folding in wind.",
+          "image_prompt": "park soft fabric folds above a toy wooden cart"
+        },
+        {
+          "line": "His first whistle moved the cart.",
+          "image_prompt": "park red jacket watches the cart cross a chalk mark"
+        },
+        {
+          "line": "Then Noah ran out of breath.",
+          "image_prompt": "park red jacket catches his breath beside the stopped cart"
+        },
+        {
+          "line": "They carried it back uphill together.",
+          "image_prompt": "park children lift a cart on a grassy slope"
+        },
+        {
+          "line": "He waited until the downhill stretch.",
+          "image_prompt": "park red jacket stands beside a cart on a hill"
+        },
+        {
+          "line": "The cart coasted across the finish.",
+          "image_prompt": "park little cart crosses chalk line between cheering children"
+        }
+      ],
+      "hero": "red jacket black pants"
     }
   ],
   "mystery": [

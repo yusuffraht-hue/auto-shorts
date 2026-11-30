@@ -332,8 +332,7 @@ const finish = new T.Color(0xf6ad93);
 
 function frame(next, u, seconds) {
   if (shot !== next) setup(next);
-  const final = shot.id === spec.shots.length-1;
-  const colorReveal = final && spec.colorStory;
+  const colorReveal = shot.colorReveal;
   const reveal = colorReveal ? T.MathUtils.smoothstep(u,.12,.73) : 0;
   const [background,sunColor,brightness] = palettes[shot.time];
   scene.background = tint.set(background).lerp(finish,reveal);
