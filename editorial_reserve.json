@@ -283,6 +283,54 @@
         }
       ],
       "hero": "yellow jacket black pants"
+    },
+    {
+      "title": "The Puddles That Kept the Sun",
+      "description": "A street full of puddles saves a little daylight for the late market.",
+      "full_story": "Every puddle on Mira's street kept reflecting the sky it had first seen. After a morning shower, the puddles near the market still showed bright clouds long after sunset. Mira tested whether they gave off real light by holding a price tag over one. She could read the tiny print. Then she noticed the tag stayed dark when she moved away from the water.\n\nThe market lamps went out just as the evening stalls were closing. Mira tried to carry a puddle to a stall in a bucket, but the water turned dark as soon as she scooped it up. The reflection stayed with the place where the rain had landed. So she asked the sellers to move their tables. They formed a crooked row beside the brightest puddles, wrapped the last parcels, and counted their change. A girl waiting for her dad found the smallest puddle and used it to finish drawing a yellow flower.",
+      "scenes": [
+        {
+          "line": "The puddles kept the morning sky.",
+          "image_prompt": "street bright puddles reflect white clouds between dark shops"
+        },
+        {
+          "line": "Mira checked a tiny price tag.",
+          "image_prompt": "market blue coat holds a price tag over water"
+        },
+        {
+          "line": "She could read it after sunset.",
+          "image_prompt": "market small price tag glows beside the blue coat"
+        },
+        {
+          "line": "Then the market lights went out.",
+          "image_prompt": "market dark lamps hang over silent wooden stalls"
+        },
+        {
+          "line": "Mira reached for an empty bucket.",
+          "image_prompt": "street blue coat kneels with a bucket beside water"
+        },
+        {
+          "line": "The scooped water went dark instantly.",
+          "image_prompt": "street blue coat holds a dark bucket above pavement"
+        },
+        {
+          "line": "The light stayed where rain landed.",
+          "image_prompt": "street bright puddles stay scattered along the pavement"
+        },
+        {
+          "line": "Sellers moved their tables beside puddles.",
+          "image_prompt": "market vendors push wooden tables beside the lit pavement"
+        },
+        {
+          "line": "They wrapped the last market parcels.",
+          "image_prompt": "market parcel rests on a wooden stall beside water"
+        },
+        {
+          "line": "One puddle lit a yellow flower.",
+          "image_prompt": "market child draws beside a small pool of light"
+        }
+      ],
+      "hero": "blue coat dark trousers"
     }
   ],
   "kingdom": [
@@ -569,6 +617,54 @@
         }
       ],
       "hero": "teal jacket black pants"
+    },
+    {
+      "title": "The Seal That Needed Two Hands",
+      "description": "A mill clerk ends a grain dispute by making every delivery visible to both parties.",
+      "full_story": "When Eren took over the mill ledger, farmers and bakers both insisted the other group was taking flour. The farmers counted bags arriving at the mill. The bakers counted bags leaving. Each thought the other list was made up.\n\nEren watched a whole delivery and noticed that the miller combined several small sacks before weighing them. Counting bags could never settle the dispute. He invited one farmer and one baker to stand beside the scale. They weighed the empty sacks first, then recorded the grain and flour weights at each handoff. The miller marked any grain set aside for tolls in a separate bin. Eren cut the clay seal on each receipt in two and gave one half to each witness. At the end of the week the village found one missing load. It had gone to the school kitchen on an old standing order. The school cook brought her own receipt to the next meeting. From then on, she had a chair beside the scale.",
+      "scenes": [
+        {
+          "line": "Farmers accused the bakers of taking flour.",
+          "image_prompt": "market farmers wait with sacks beside a mill stall"
+        },
+        {
+          "line": "Bakers said the farmers exaggerated deliveries.",
+          "image_prompt": "market bakers point toward bags on a wooden table"
+        },
+        {
+          "line": "Eren watched the miller combine sacks.",
+          "image_prompt": "market blue coat watches miller combine two grain sacks"
+        },
+        {
+          "line": "A bag was a terrible measure.",
+          "image_prompt": "market small sack stands next to a larger sack"
+        },
+        {
+          "line": "Two witnesses stood beside the scale.",
+          "image_prompt": "market farmer and baker stand beside a weighing scale"
+        },
+        {
+          "line": "They weighed the empty sacks first.",
+          "image_prompt": "market baker lifts empty sacks above the weighing table"
+        },
+        {
+          "line": "The miller showed the toll bin.",
+          "image_prompt": "market miller points at a wooden bin beside grain"
+        },
+        {
+          "line": "Each witness kept half the seal.",
+          "image_prompt": "market blue coat holds clay pieces above the ledger"
+        },
+        {
+          "line": "The school cook brought another receipt.",
+          "image_prompt": "market school cook carries paper through the front arch"
+        },
+        {
+          "line": "Eren pulled up a third chair.",
+          "image_prompt": "market three chairs sit beside a wooden weighing table"
+        }
+      ],
+      "hero": "blue coat dark trousers"
     }
   ],
   "town": [
