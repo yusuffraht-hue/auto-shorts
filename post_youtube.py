@@ -132,26 +132,33 @@ class YouTubePublisher:
 
     def _verify(self, video_id, expected):
         query = {"part": "snippet,status,processingDetails", "id": video_id}
+        mismatch = []
         for attempt in range(12):
             result = self._proxy("videos", "GET", query)
             items = result.get("items", [])
             if items:
-                if len(items) != 1 or items[0]["snippet"]["channelId"] != self.channel_id:
-                    raise RuntimeError(f"YouTube returned {video_id} on an unexpected channel")
+                if (len(items) != 1 or items[0].get("id") != video_id
+                        or items[0]["snippet"]["channelId"] != self.channel_id):
+                    raise RuntimeError(f"YouTube returned an unexpected video or channel for {video_id}")
                 video = items[0]
                 status = video["status"]
                 # videos.list can omit synthetic disclosure, which the write must confirm.
-                if any(status.get(key) != value for key, value in expected.items()
-                       if key != "containsSyntheticMedia" or key in status):
-                    raise RuntimeError(f"YouTube returned unexpected visibility or disclosure for {video_id}")
+                mismatch = [key for key, value in expected.items()
+                            if status.get(key) != value
+                            and (key != "containsSyntheticMedia" or key in status)]
+                # A stale private read is safe to poll. Unexpected public or unlisted visibility is not.
+                if "privacyStatus" in mismatch and status.get("privacyStatus") in {"public", "unlisted"}:
+                    raise RuntimeError(f"YouTube returned unexpected visibility for {video_id}")
                 processing = video.get("processingDetails", {}).get("processingStatus")
                 if (status.get("uploadStatus") in {"failed", "rejected", "deleted"}
                         or processing in {"failed", "terminated"}):
                     raise RuntimeError(f"YouTube rejected video {video_id}")
-                if status.get("uploadStatus") == "processed" or processing == "succeeded":
+                if not mismatch and (status.get("uploadStatus") == "processed" or processing == "succeeded"):
                     return
             if attempt < 11:
                 time.sleep(10)
+        if mismatch:
+            raise RuntimeError(f"YouTube did not confirm {', '.join(mismatch)} for {video_id}")
         raise RuntimeError(f"YouTube did not confirm successful processing for {video_id}")
 
     def publish(self, path, metadata, receipt):

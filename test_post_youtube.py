@@ -48,7 +48,7 @@ class PublisherTests(unittest.TestCase):
         self.assertEqual(json.loads(self.receipt.read_text())["state"], "uploaded_private")
 
     def test_waits_for_private_video_to_finish_processing(self):
-        video = {"snippet": {"channelId": "expected"},
+        video = {"id": "video", "snippet": {"channelId": "expected"},
                  "status": {"privacyStatus": "private", "selfDeclaredMadeForKids": False}}
         expected = {**self.status, "privacyStatus": "private"}
         with (patch.object(self.publisher, "_proxy", side_effect=[
@@ -60,6 +60,36 @@ class PublisherTests(unittest.TestCase):
             self.publisher._verify("video", expected)
         self.assertEqual(proxy.call_count, 3)
         self.assertEqual(sleep.call_count, 2)
+
+    def test_public_readback_waits_for_the_same_video_to_show_as_public(self):
+        video = {"id": "video", "snippet": {"channelId": "expected"}}
+        public = {**self.status, "uploadStatus": "processed"}
+        private = {**public, "privacyStatus": "private"}
+        with (patch.object(self.publisher, "_proxy", side_effect=[
+            {"items": [{**video, "status": private}]},
+            {"items": [{**video, "status": public}]},
+        ]) as proxy, patch("post_youtube.time.sleep") as sleep):
+            self.publisher._verify("video", self.status)
+        self.assertEqual([call.args[1:3] for call in proxy.call_args_list], [
+            ("GET", {"part": "snippet,status,processingDetails", "id": "video"}),
+        ] * 2)
+        sleep.assert_called_once()
+
+    def test_persistent_readback_mismatch_fails_verification(self):
+        status = {**self.status, "containsSyntheticMedia": False, "uploadStatus": "processed"}
+        video = {"id": "video", "snippet": {"channelId": "expected"}, "status": status}
+        with (patch.object(self.publisher, "_proxy", return_value={"items": [video]}) as proxy,
+              patch("post_youtube.time.sleep")):
+            with self.assertRaisesRegex(RuntimeError, "did not confirm containsSyntheticMedia"):
+                self.publisher._verify("video", self.status)
+        self.assertEqual(proxy.call_count, 12)
+
+    def test_public_readback_when_private_was_requested_fails_immediately(self):
+        video = {"id": "video", "snippet": {"channelId": "expected"}, "status": self.status}
+        with patch.object(self.publisher, "_proxy", return_value={"items": [video]}) as proxy:
+            with self.assertRaisesRegex(RuntimeError, "unexpected visibility"):
+                self.publisher._verify("video", {**self.status, "privacyStatus": "private"})
+        proxy.assert_called_once()
 
     def test_proxy_reports_explicit_youtube_quota_error(self):
         with patch.object(self.publisher, "_post", return_value={
