@@ -6,9 +6,7 @@ from pathlib import Path
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
-from posting_schedule import recovery_slot, scheduled_slot
-
-CALGARY = timezone(timedelta(hours=-6))
+from posting_schedule import CALGARY, recovery_slot, scheduled_slot
 
 
 def daily_report(day, expected, total, runs):
@@ -25,8 +23,33 @@ def daily_report(day, expected, total, runs):
     if unsuccessful or total != expected:
         lines.append("Check the publishing receipt and YouTube Studio before any retry.")
     else:
-        lines.append("All scheduled runs reported success.")
+        lines.append("Every scheduled slot had a successful workflow run.")
     return "\n".join(lines), total == expected and not unsuccessful
+
+
+def publishing_report(day, slots, runs, receipts):
+    rows = ["| Calgary time | Format | Workflow | YouTube |", "|---|---|---|---|"]
+    published = 0
+    unresolved = False
+    for slot in slots:
+        kind = slot["format"]
+        key = f"{day}:{kind}"
+        run = runs.get(key)
+        receipt = receipts.get(key)
+        workflow = "No run found"
+        if run:
+            workflow = f"[{run['conclusion'] or run['status']}]({run['html_url']})"
+        if not receipt:
+            youtube = "No upload receipt"
+        elif receipt.get("state") == "published" and receipt.get("video_id"):
+            youtube = f"[Public upload verified](https://www.youtube.com/shorts/{receipt['video_id']})"
+            published += 1
+        else:
+            youtube = "Upload needs reconciliation"
+            unresolved = True
+        rows.append(f"| {slot['time']} | {kind} | {workflow} | {youtube} |")
+    summary = f"{published} of {len(slots)} public uploads verified in the ledger."
+    return "\n".join([summary, "", *rows]), not unresolved
 
 
 def one_run_per_slot(day, runs):
@@ -67,15 +90,17 @@ def main():
                                "Accept": "application/vnd.github+json"})
     with urlopen(request, timeout=20) as response:
         data = json.load(response)
-    expected = len(json.loads(Path("posting_schedule.json").read_text())["slots"])
+    slots = json.loads(Path("posting_schedule.json").read_text())["slots"]
     runs = one_run_per_slot(day, data["workflow_runs"])
-    report, healthy = daily_report(day, expected, len(runs), list(runs.values()))
-    receipts = [json.loads(path.read_text()) for path in Path("history/production").glob(f"{day}-*.json")]
-    published = sum(receipt.get("state") == "published" for receipt in receipts)
-    report += f"\n\n{published} public uploads verified in the ledger."
-    if any(receipt.get("state") != "published" for receipt in receipts):
-        report += "\nAn upload reservation still needs reconciliation."
-        healthy = False
+    report, healthy = daily_report(day, len(slots), len(runs), list(runs.values()))
+    receipts = {
+        receipt["slot"]: receipt
+        for path in Path("history/production").glob(f"{day}-*.json")
+        if (receipt := json.loads(path.read_text())).get("slot")
+    }
+    upload_report, reconciled = publishing_report(day, slots, runs, receipts)
+    report += f"\n\n{upload_report}"
+    healthy = healthy and reconciled
     quota_path = Path("history/youtube-quota.json")
     if quota_path.exists():
         quota = json.loads(quota_path.read_text())
