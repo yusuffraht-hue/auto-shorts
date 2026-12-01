@@ -1,7 +1,7 @@
 from datetime import date
 import unittest
 
-from shorts_health import daily_report, one_run_per_slot
+from shorts_health import daily_report, one_run_per_slot, publishing_report
 
 
 class ShortsHealthTests(unittest.TestCase):
@@ -21,6 +21,31 @@ class ShortsHealthTests(unittest.TestCase):
     def test_successful_run_passes(self):
         _, ok = daily_report(date(2026, 11, 26), 1, 1, [{"conclusion": "success"}])
         self.assertTrue(ok)
+
+    def test_report_distinguishes_workflow_results_from_public_uploads(self):
+        day = date(2026, 11, 30)
+        slots = [
+            {"format": "world", "time": "08:00"},
+            {"format": "kingdom", "time": "10:00"},
+            {"format": "showcase", "time": "20:00"},
+            {"format": "trending", "time": "21:00"},
+        ]
+        run = {"conclusion": "success", "html_url": "https://github.com/example/repo/actions/runs/42"}
+        runs = {f"{day}:kingdom": run, f"{day}:showcase": run}
+        receipts = {
+            f"{day}:world": {"state": "needs_reconciliation", "video_id": "pending-id"},
+            f"{day}:kingdom": {"state": "published", "video_id": "public-id"},
+        }
+
+        report, reconciled = publishing_report(day, slots, runs, receipts)
+
+        self.assertFalse(reconciled)
+        self.assertIn("1 of 4 public uploads verified", report)
+        self.assertIn("| 08:00 | world | No run found | Upload needs reconciliation |", report)
+        self.assertIn("https://www.youtube.com/shorts/public-id", report)
+        self.assertNotIn("pending-id", report)
+        self.assertIn("| 20:00 | showcase | [success]", report)
+        self.assertIn("| 21:00 | trending | No run found | No upload receipt |", report)
 
     def test_primary_and_backup_count_as_one_slot(self):
         runs = [
