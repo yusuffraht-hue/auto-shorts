@@ -412,6 +412,9 @@ function frame(next, u, seconds) {
   if (spec.colorStory && shot.id === 0 && u < .24) {
     camera.position.set(-.18,4.52,1.08-u*.63);
     camera.lookAt(-.9,4.29,-3.2);
+  } else if (shot.focusProp) {
+    camera.position.set(prop.position.x+.21, prop.position.y+.55, prop.position.z+1.85-u*.36);
+    camera.lookAt(prop.position.x, prop.position.y+.16, prop.position.z);
   } else {
     const cameraOffset = cameraKey === 'over' ? 2.50 : 1.07;
     camera.position.set(x+side*(cameraOffset-u*.53),height+followingOrb*1.25,z+distance-u*.46);

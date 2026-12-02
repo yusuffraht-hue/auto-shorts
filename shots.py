@@ -123,6 +123,8 @@ def plan(data, seed=1, *, animation=False):
             shots[-1].update(animation_cue(setting, line, i, len(data["scenes"])))
         if i == 0 and re.search(r"\b(?:close[- ]up|close view|macro)\b", prompt):
             shots[-1]["camera"] = "closeup"
+            if shots[-1]["prop"] in {"book", "letter", "orb", "key"}:
+                shots[-1]["focusProp"] = True
     return {"width": 720, "height": 1280, "samples": 32, "shots": shots}
 
 

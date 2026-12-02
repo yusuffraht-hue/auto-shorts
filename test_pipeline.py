@@ -198,6 +198,7 @@ class SeriesTests(unittest.TestCase):
                 shot = shots.plan(data, animation=animation)["shots"][0]
                 self.assertEqual(shot["camera"], "closeup")
                 self.assertEqual(shot["prop"], "letter")
+                self.assertTrue(shot["focusProp"])
 
     def test_caption_font_size_shrinks_long_chunks(self):
         self.assertEqual(generate.caption_font_size("LUMEN"), 76)
