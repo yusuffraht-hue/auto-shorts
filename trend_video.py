@@ -15,7 +15,7 @@ CARDS = (
     ("browser", r"\b(browser|firefox|chromium|chrome|safari|web platform)\b",
      "What happens when a browser opens a page?",
      "https://developer.mozilla.org/en-US/docs/Learn_web_development/Getting_started/Web_standards/How_the_web_works",
-     ("A web browser topic made Hacker News's top stories.",
+     ("Type a web address. Where does your browser go first?",
       "Type a website address, and your browser first needs to find the server.",
       "It requests the page, then reads its HTML to understand the document.",
       "Styles control the layout. Scripts can add behavior. Together they turn a response into a page.")),
@@ -24,14 +24,14 @@ CARDS = (
      "https://www.postgresql.org/docs/current/indexes-intro.html",
      ("A database topic made Hacker News's top stories.",
       "Imagine looking for one name on a list with a million lines.",
-      "A database index can help find matching rows without scanning the whole table.",
+      "A database index can find a row without reading the whole table.",
       "The tradeoff? An index uses space and needs updating when the underlying data changes.")),
     ("software", r"\b(open source|open-source|linux|git|github|compiler|compilers)\b",
      "What does version control track?",
      "https://git-scm.com/book/en/v2/Getting-Started-About-Version-Control",
      ("A software development topic made Hacker News's top stories.",
       "Think about changing the same project from two different laptops.",
-      "Version control stores a history of changes, so you can compare versions and recover earlier work.",
+      "Deleted the wrong line? Version control remembers it.",
       "With Git, a clone usually includes the repository history. That means you can inspect earlier changes locally.")),
     ("space", r"\b(nasa|telescope|telescopes|exoplanet|exoplanets|astronomy)\b",
      "How can a telescope spot an unseen planet?",
@@ -89,7 +89,7 @@ def google_topic(used, get=requests.get):
             return {"id": None, "key": key, "rank": index, "headline": headline,
                     "signal": "Google Trends Canada", "content_key": content_key,
                     "source": source, "discussion": GOOGLE_TRENDS,
-                    "lines": (f"A {key} search is trending in Canada.", *lines[1:])}
+                    "lines": lines}
     return None
 
 
@@ -143,6 +143,7 @@ def illustrate(path, label, headline, detail, index, *, visual="browser"):
 
 def main():
     from generate import OUT, _youtube_upload_body, build_video
+    from series import social_caption
 
     used = set()
     for path in (OUT.parent / "history" / "production").glob("*.json"):
@@ -156,7 +157,6 @@ def main():
     preview = os.environ.get("RENDER_CHECK") == "1" and os.environ.get("EDITORIAL_TEST_LATEST") == "1"
     if preview:
         key, _, headline, source, lines = CARDS[0]
-        lines = ("Your browser begins with a question.", *lines[1:])
         topic = {"id": 0, "key": key, "rank": None, "headline": headline,
                  "source": source, "discussion": None, "lines": lines,
                  "signal": "Render preview"}
@@ -175,18 +175,20 @@ def main():
         report_path.write_text(json.dumps({"passed": False, "state": "skipped",
                                            "reason": "No fresh reviewed trend matched"}))
         return
-    labels = ("TREND SIGNAL", "THE QUESTION", "HOW IT WORKS", "WHAT TO REMEMBER")
+    labels = ("THE QUESTION", "THE FIRST STEP", "HOW IT WORKS", "THE ANSWER")
     signal = topic["signal"] if preview else f"{topic['signal']} • item {topic['rank']} at selection"
     scenes = []
     for index, line in enumerate(topic["lines"]):
         illustrate(OUT / f"shot_{index}.png", labels[index], topic["headline"],
-                   signal if index == 0 else line, index, visual=topic["key"])
+                   line, index, visual=topic["key"])
         scenes.append({"line": line, "image_prompt": ""})
     data = {"title": topic["headline"], "description":
             f"Tech explainer. Trend signal: {signal}.\n"
             f"Discussion: {topic['discussion']}\nReference: {topic['source']}",
             "scenes": scenes, "style": "", "tags": ["technology", "explainer"]}
     build_video(data)
+    caption = social_caption(topic["headline"], f"AI-generated narration. Reference: {topic['source']}", data["tags"])
+    (OUT / "social-caption.txt").write_text(caption + "\n")
     report_path.write_text(json.dumps({"passed": True, **topic}, indent=2))
     if preview:
         return

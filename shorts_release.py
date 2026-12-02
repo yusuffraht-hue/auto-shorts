@@ -134,6 +134,7 @@ def render(kind):
     subprocess.run([sys.executable, "-u", module], check=True, env=env, timeout=3000)
     if kind == "showcase":
         from lab_promo import OUT as lab_out
+        from series import social_caption
         from shutil import copyfile
 
         lab = json.loads((lab_out / "report.json").read_text())
@@ -141,6 +142,8 @@ def render(kind):
             dump(OUT / "quality-report.json", {"passed": False, **lab})
             return
         copyfile(lab_out / "final.mp4", OUT / "final.mp4")
+        caption = social_caption(lab["value"], f"AI-generated narration. Try it free: {lab['url']}", ["browsertools"])
+        (OUT / "social-caption.txt").write_text(caption + "\n")
         dump(OUT / "quality-report.json", {"passed": True, **lab})
         dump(OUT / "youtube-pending.json", {
             "quality_passed": True, "content_key": f"{lab['project']}-{lab['sha256']}",

@@ -127,6 +127,7 @@ jobs:
           path: |
             out/final.mp4
             out/story.txt
+            out/social-caption.txt
             out/quality-report.json
             out/media-report.json
             out/youtube-pending.json

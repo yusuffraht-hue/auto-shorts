@@ -121,6 +121,8 @@ def plan(data, seed=1, *, animation=False):
                       "pose": pose, "emotion": emo, "prop": prop, "chars": chars})
         if animation:
             shots[-1].update(animation_cue(setting, line, i, len(data["scenes"])))
+        if i == 0 and re.search(r"\b(?:close[- ]up|close view|macro)\b", prompt):
+            shots[-1]["camera"] = "closeup"
     return {"width": 720, "height": 1280, "samples": 32, "shots": shots}
 
 

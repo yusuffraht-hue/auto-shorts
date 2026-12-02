@@ -79,6 +79,7 @@ jobs:
           path: |
             out/final.mp4
             out/story.txt
+            out/social-caption.txt
             out/lab-promo/report.json
             out/quality-report.json
             out/media-report.json

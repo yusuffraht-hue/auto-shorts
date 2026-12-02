@@ -22,7 +22,7 @@ RATE = os.environ.get("RATE", "+0%")
 SERIES = os.environ.get("SERIES", "town")
 
 SHOT_COMPOSITIONS = (
-    "wide establishing shot showing the full environment",
+    "clear foreground view of the action or object named in the opening",
     "extreme close-up of the important object or clue",
     "low-angle dramatic shot with strong foreground depth",
     "overhead view showing the layout and surrounding details",
@@ -254,7 +254,7 @@ def caption_font_size(text):
     return max(24, min(76, int(available_width / (estimated_width_per_character * length))))
 
 
-def scene_audio(i, scene):
+def scene_audio(i, scene, *, hold=.35):
     path = OUT / f"s{i}.mp3"
     words = asyncio.run(tts_words(scene["line"], path))
     spoken = duration(path)
@@ -264,7 +264,7 @@ def scene_audio(i, scene):
         words = timings(path, scene["line"], spoken)
     if not words:
         words = even_words(scene["line"], spoken)
-    return path, spoken + .35, words
+    return path, spoken + hold, words
 
 
 def action_audio(shot, frames):
@@ -314,7 +314,10 @@ def action_audio(shot, frames):
 def make_clip(i, scene, hero, seed, style, *, denoise=8, audio=None, animated_shot=None):
     img, clip = OUT / f"s{i}.jpg", OUT / f"s{i}.mp4"
     aud, dur, words = audio or scene_audio(i, scene)
-    caps = chunks(words, dur)
+    if i == 0 and scene.get("image_prompt"):
+        caps = [(0, dur, textwrap.fill(scene["line"], width=23, break_long_words=False))]
+    else:
+        caps = chunks(words, dur)
     frames = max(2, round(dur * 25))
     if animated_shot is not None:
         img = OUT / f"motion_{i}.mp4"
@@ -337,8 +340,10 @@ def make_clip(i, scene, hero, seed, style, *, denoise=8, audio=None, animated_sh
     for k, (s, e, txt) in enumerate(caps):
         cf = OUT / f"c{i}_{k}.txt"
         cf.write_text(txt.upper())
+        longest_line = max(txt.splitlines(), key=len, default="")
         vf += (f",drawtext=fontfile={FONT}:textfile={cf}:expansion=none:fontcolor=white:"
-               f"fontsize={caption_font_size(txt)}:box=1:boxcolor=0x10141d@0.84:boxborderw=14:"
+               f"fontsize={caption_font_size(longest_line)}:line_spacing=8:"
+               f"box=1:boxcolor=0x10141d@0.84:boxborderw=14:"
                f"x=(w-text_w)/2-36:y=h*0.71-text_h/2:"
                f"enable='gte(t,{s:.4f})*lt(t,{e:.4f})'")
     cue_input, audio_filter = action_audio(animated_shot, frames)
@@ -398,8 +403,10 @@ def animate_town(data, audio):
 def build_video(data, *, denoise=8, animate=False):
     hero = data.get("hero") or "a friendly blocky toy character with a bright jacket"
     seed = random.randint(1, 10**6)  # one seed for the whole video keeps the look consistent
-    audio = [scene_audio(i, scene) for i, scene in enumerate(data["scenes"])] if animate else None
-    animated_shots = [None] * len(data["scenes"])
+    scenes = data["scenes"]
+    audio = [scene_audio(i, scene, hold=.35 if i == len(scenes) - 1 else .18)
+             for i, scene in enumerate(scenes)]
+    animated_shots = [None] * len(scenes)
     if animate:
         try:
             animated_shots = animate_town(data, audio)
@@ -409,8 +416,8 @@ def build_video(data, *, denoise=8, animate=False):
                 raise
             blender_stills(data)
     clips = [make_clip(i, scene, hero, seed, data["style"], denoise=denoise,
-                       audio=audio[i] if audio else None, animated_shot=animated_shots[i])
-             for i, scene in enumerate(data["scenes"])]
+                       audio=audio[i], animated_shot=animated_shots[i])
+             for i, scene in enumerate(scenes)]
     lst = OUT / "list.txt"
     lst.write_text("".join(f"file '{c.name}'\n" for c in clips))
     final = OUT / "final.mp4"
@@ -495,12 +502,13 @@ if __name__ == "__main__":
     (OUT / "quality-report.json").write_text(json.dumps(data["quality_report"], indent=2))
     (OUT / "story.txt").write_text(data["title"] + "\n\n" + data["full_story"] + "\n\n"
                                    + " ".join("#" + t.replace(" ", "") for t in data["tags"]))
+    (OUT / "social-caption.txt").write_text(data["social_caption"] + "\n")
     if os.environ.get("LOCAL_MEDIA_ONLY") == "1" and SERIES == "anime":
         from trend_video import illustrate
         for index, scene in enumerate(data["scenes"]):
             illustrate(OUT / f"shot_{index}.png", ("QUESTION" if index == 0 else
                        "TAKEAWAY" if index + 1 == len(data["scenes"]) else "ANIME & NOVEL STORIES"),
-                       data["title"], scene["line"], index, visual="analysis")
+                       data["title"], scene["line"] if index else "", index, visual="analysis")
         video = build_video(data)
     else:
         animate = SERIES == "town" and os.environ.get("SHORTS_ANIMATION") == "1"

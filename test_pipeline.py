@@ -190,6 +190,15 @@ class SeriesTests(unittest.TestCase):
         self.assertEqual([c[2] for c in caps], ["The door opened", "by itself again"])
         self.assertAlmostEqual(caps[0][1], caps[1][0])
 
+    def test_opening_hook_uses_the_close_camera_requested_by_the_script(self):
+        data = {"scenes": [{"line": "A sealed letter predicted the winner.",
+                            "image_prompt": "market close view of an unopened letter beside the judges"}]}
+        for animation in (False, True):
+            with self.subTest(animation=animation):
+                shot = shots.plan(data, animation=animation)["shots"][0]
+                self.assertEqual(shot["camera"], "closeup")
+                self.assertEqual(shot["prop"], "letter")
+
     def test_caption_font_size_shrinks_long_chunks(self):
         self.assertEqual(generate.caption_font_size("LUMEN"), 76)
         self.assertLess(generate.caption_font_size("DREAMGATE'S BROKEN KEY"), 60)

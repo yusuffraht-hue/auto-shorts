@@ -109,7 +109,10 @@ def main(argv=None, env=None):
     if env.get("INSTAGRAM_POST") == "0":
         print("Instagram post skipped: paused (INSTAGRAM_POST=0)")
         return 0
-    caption = build_caption(Path(argv[1]).read_text())
+    story_path = Path(argv[1])
+    social_path = story_path.with_name("social-caption.txt")
+    caption_path = social_path if social_path.is_file() else story_path
+    caption = build_caption(caption_path.read_text())
     try:
         execute = rest_executor(env["COMPOSIO_API_KEY"], find_account(env["COMPOSIO_API_KEY"]))
         media_id = post_reel(argv[0], caption, execute)

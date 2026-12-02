@@ -13,3 +13,29 @@ Before merging: populate reviewed anime topic packs, run CI, review dry-run vide
 Record the proposed change, strongest objection, control, primary measure and decision before rollout. Compare Shorts of the same format, with similar length and posting windows. Change one element at a time. Use actual YouTube results and write `unmeasured` if analytics are missing.
 
 Example: compare a five-second opening with a two-second opening on original town Shorts. Use the percentage who chose to view rather than swipe away as the primary measure and average percentage viewed as a guardrail. Record the date range, video IDs, sample sizes and values for both groups. Keep the change only if the result is useful and repeatable. Put the result and rollback instructions in the PR for the weekly review.
+
+## First-frame test across platforms
+
+Use the same clean vertical render on each platform. The first frame and the first spoken line should make one promise. Show the object or decision immediately. Keep the camera on the cause when a scene explains a mechanism. Change the shot when the viewer learns something new. End once the opening question is answered and the audience sees the consequence.
+
+MrBeast's baguette Short makes the challenge easy to repeat and builds toward proof that it happened. Zack D. Films' drywall-anchor animation uses changes in the object to explain the result without a spoken introduction. Apply those techniques to original stories and sourced explanations.
+
+Use `social-caption.txt` from the render artifact for Reels or TikTok. It contains the premise, relevant tags, and any source or AI disclosure text. Apply the platform's native AI disclosure where applicable. Keep the longer story in `story.txt` for editorial review.
+
+Record one row per post after seven complete days. Compare within each platform and format using the same measurement window and similar durations. Leave missing metrics blank. Use the channel's 24.6% stayed-to-watch result from Nov 3–30, 2026 as context. Use same-format historical controls for the actual comparison.
+
+| Platform | Opening measure | Payoff or sharing measure |
+| --- | --- | --- |
+| YouTube Shorts | Stayed to watch | Average percentage viewed |
+| TikTok | Early retention where available | Watched full video rate |
+| Instagram Reels | Average watch time at comparable lengths | Shares divided by accounts reached |
+
+Use at least five comparable posts per group before drawing a directional conclusion. Change one variable in the next test. Review where viewers drop, whether the title promised the right thing, and whether the final shot delivered it. When Trial Reels is available, record it as a separate group because the initial audience differs.
+
+Sources
+
+- [YouTube Shorts discovery signals](https://support.google.com/youtube/answer/11914225)
+- [TikTok recommendation signals](https://support.tiktok.com/en/using-tiktok/exploring-videos/how-tiktok-recommends-content)
+- [Instagram Trial Reels metrics](https://about.fb.com/news/2024/12/trial-reels-try-content-non-followers-first-see-what-perfoms-best/)
+- [MrBeast's baguette Short](https://www.youtube.com/shorts/se50viFJ0AQ)
+- [Zack D. Films drywall-anchor breakdown](https://shorti.ai/en/v/instagram_Df0Dqm8PtcQ)

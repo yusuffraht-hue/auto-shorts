@@ -18,7 +18,7 @@
           "image_prompt": "library boy reaches for a book past the open door"
         },
         {
-          "line": "The door clicked shut behind him.",
+          "line": "The door locked. One minute to reset.",
           "image_prompt": "library close view of a heavy door closing behind the boy"
         },
         {
@@ -30,7 +30,7 @@
           "image_prompt": "house close view of key turning as the doorway changes"
         },
         {
-          "line": "One minute left. The tower stayed locked.",
+          "line": "The tower door always stayed locked.",
           "image_prompt": "street low view of yellow jacket running toward the clock tower"
         },
         {
@@ -674,7 +674,7 @@
       "full_story": "The librarian stamped Jules's library card with yesterday's date. Immediately the town clock ran backward and Jules was back at the starting line of the race he had just lost. The librarian had warned him that returning the borrowed day would cost him tomorrow. He had agreed because he thought tomorrow was nothing special.\n\nOn his second try, Jules took the inside lane, finished first, and ran home with the ribbon. His little sister saw him and brought out a box she had hidden behind the stairs. She said he could open it after her birthday breakfast tomorrow. Jules looked at the stamp again. He could keep the win, but a whole breakfast would happen without him.\n\nAt the library, he turned in the ribbon and asked for tomorrow back. The person who had won the first time had their ribbon again. At breakfast, Jules's sister gave him a ribbon she had made herself. It said fastest brother, and she had only one brother.",
       "scenes": [
         {
-          "line": "Jules borrowed yesterday from the library.",
+          "line": "Jules borrowed yesterday to win a race.",
           "image_prompt": "library close view of a stamp landing on an open book"
         },
         {
@@ -1534,15 +1534,15 @@
       "full_story": "Dokja Kim's favorite novel has exactly one reader: him. Then the novel ends and its dangerous scenarios start happening in his world. He has been paying attention to a story nobody else wanted to finish. Suddenly that obscure hobby gives him information other people would do anything to have.\n\nThe neat part is how much the opening gets from that one detail. The moment the premise clicks, you know why an ordinary office worker matters. You also have a reason to watch what he does next. Knowing the story lets him anticipate a danger. The situation still demands a decision about what to do with what he knows.\n\nTo me, that gap between recognizing the danger and deciding how to respond is where the tension comes from. The opening sets you up to judge his choices. You want to see whether he can turn something he was used to doing alone into something that helps him act in a world full of other people.",
       "scenes": [
         {
-          "line": "One reader knew what was coming.",
+          "line": "He was the novel's only reader.",
           "image_prompt": "symbolic single illuminated chair faces rows of empty reading desks"
         },
         {
-          "line": "Dokja's favorite novel had one reader.",
+          "line": "Then its apocalypse reached his world.",
           "image_prompt": "anonymous office worker reads a small screen under one desk lamp"
         },
         {
-          "line": "Then its dangerous scenarios became real.",
+          "line": "Dokja knew which dangers came next.",
           "image_prompt": "abstract paper corridor unfolds into a real train platform"
         },
         {

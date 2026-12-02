@@ -1,6 +1,9 @@
 import json
 import unittest
 import urllib.error
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 import post_instagram as pi
 
@@ -114,6 +117,22 @@ class RestTests(unittest.TestCase):
 
 
 class MainTests(unittest.TestCase):
+    def test_reel_prefers_exported_caption_and_can_fall_back_to_story(self):
+        with (TemporaryDirectory() as directory,
+              patch.object(pi, "find_account", return_value="account"),
+              patch.object(pi, "rest_executor") as executor,
+              patch.object(pi, "post_reel", return_value="media") as publish):
+            story = Path(directory) / "story.txt"
+            story.write_text("Legacy story caption")
+            social = story.with_name("social-caption.txt")
+            social.write_text("Short opening without spoilers")
+            env = {"COMPOSIO_API_KEY": "test"}
+            pi.main(["https://x/v.mp4", str(story)], env)
+            publish.assert_called_with("https://x/v.mp4", "Short opening without spoilers", executor.return_value)
+            social.unlink()
+            pi.main(["https://x/v.mp4", str(story)], env)
+            publish.assert_called_with("https://x/v.mp4", "Legacy story caption", executor.return_value)
+
     def test_skips_without_api_key(self):
         self.assertEqual(pi.main(["https://x/v.mp4", "story.txt"], env={}), 0)
 
