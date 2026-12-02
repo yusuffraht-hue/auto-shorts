@@ -331,6 +331,54 @@
         }
       ],
       "hero": "blue coat dark trousers"
+    },
+    {
+      "title": "The Street That Held Its Breath",
+      "description": "The fountain stopped. Every shadow froze.",
+      "full_story": "Mina discovered that every shadow in the park stopped moving when the fountain went quiet. The people attached to them could still walk, but anything they set down inside a frozen shadow stuck there until the water started again. Mina laughed until she put her brother's lunch bag down and found she could no longer pick it up. The fountain keeper had shut off the pump to clear a leaf from its grate. It would take ten minutes and her brother's bus was already rounding the corner. Mina tried dragging the bag into sunlight. It would not budge. Then she remembered the trees had moving shadows while the water was running. She took the keeper's folding sunshade and unfolded it over the bag, blotting out the frozen shape entirely. The bag came loose at once. Her brother caught it through the bus window and asked if she had packed anything weird. Mina said just the usual sandwiches.",
+      "scenes": [
+        {
+          "line": "The fountain stopped. Every shadow froze.",
+          "image_prompt": "park stone fountain beside motionless tree shadows on a sunny path"
+        },
+        {
+          "line": "Objects stuck inside those frozen shadows.",
+          "image_prompt": "park close view of a lunch bag resting inside a dark patch"
+        },
+        {
+          "line": "Mina put her brother's lunch down.",
+          "image_prompt": "park teal jacket sets a lunch bag under the tree"
+        },
+        {
+          "line": "Now the bag wouldn't lift.",
+          "image_prompt": "park teal jacket tugs the bag handle beside the fountain"
+        },
+        {
+          "line": "His bus was already coming.",
+          "image_prompt": "park wide view of a bus approaching the park entrance"
+        },
+        {
+          "line": "The keeper needed ten more minutes.",
+          "image_prompt": "park keeper points to a leaf lying beside the fountain grate"
+        },
+        {
+          "line": "Mina opened the keeper's big sunshade.",
+          "image_prompt": "park teal jacket unfolds a sunshade beside the tree"
+        },
+        {
+          "line": "Its shade covered the frozen shadow.",
+          "image_prompt": "park wide view of the sunshade covering the lunch bag"
+        },
+        {
+          "line": "The bag came free at once.",
+          "image_prompt": "park teal jacket raises a lunch bag by its handle"
+        },
+        {
+          "line": "Her brother caught lunch through the window.",
+          "image_prompt": "park boy reaches for the lunch bag through a bus window"
+        }
+      ],
+      "hero": "teal jacket black pants brown hair"
     }
   ],
   "kingdom": [
@@ -665,6 +713,54 @@
         }
       ],
       "hero": "blue coat dark trousers"
+    },
+    {
+      "title": "The Market With One Honest Scale",
+      "description": "The inspector threatened to close the market.",
+      "full_story": "An inspector said the orange sellers were shaving a little weight off every order. The stalls each owned a scale, but they all showed different numbers when tested. The council planned to close the entire market before dinner. Suri's grandmother had already borrowed money for the day's fruit and would lose it if the market closed. Suri borrowed the council's official scale and put it at the exit. She offered to weigh every order again in full view of the inspector. The unchanged weight on her grandmother's basket showed her stall had measured it correctly. Other baskets were too light. Suri asked those sellers to add fruit until their orders were right. The inspector agreed to keep the gates open if everybody used the shared scale. By sunset, the longest line in the market was for the scale. Suri's grandmother set out an extra orange for anyone who had to wait through the whole line.",
+      "scenes": [
+        {
+          "line": "The inspector threatened to close the market.",
+          "image_prompt": "market inspector gestures toward the gate beside an orange stand"
+        },
+        {
+          "line": "Every stall's scale showed different numbers.",
+          "image_prompt": "market close view of two scales and identical baskets of oranges"
+        },
+        {
+          "line": "Suri's grandmother needed that day's sales.",
+          "image_prompt": "market teal jacket talks with her grandmother beside a fruit cart"
+        },
+        {
+          "line": "Suri borrowed the council's official scale.",
+          "image_prompt": "market teal jacket carries a balance scale past a fruit stall"
+        },
+        {
+          "line": "She set it beside the exit.",
+          "image_prompt": "market inspector watches a scale placed beside the market gate"
+        },
+        {
+          "line": "Her grandmother's basket weighed exactly right.",
+          "image_prompt": "market grandmother sets her orange basket on the balance scale"
+        },
+        {
+          "line": "Other sellers had packed lighter baskets.",
+          "image_prompt": "market inspector compares two baskets at the market gate"
+        },
+        {
+          "line": "They added oranges in full view.",
+          "image_prompt": "market seller adds bright oranges to a basket on the scale"
+        },
+        {
+          "line": "One shared scale kept everyone open.",
+          "image_prompt": "market wide view of vendors sharing a single scale"
+        },
+        {
+          "line": "Grandma gave away the last orange.",
+          "image_prompt": "market grandmother holds an orange out to a waiting shopper"
+        }
+      ],
+      "hero": "teal jacket black pants brown hair"
     }
   ],
   "town": [
@@ -951,6 +1047,54 @@
         }
       ],
       "hero": "purple jacket black pants"
+    },
+    {
+      "title": "The Apology in the Lost Box",
+      "description": "A lost box held an apology.",
+      "full_story": "A note in the school's lost box read, I broke your model, and I'm sorry. Noor had spent three afternoons building that model with her friend Em, who had stopped talking to her after it broke. Noor assumed Em had left the note. She almost went over to demand an explanation. Then she saw that the note used the same green ink as the label on their project. Em had been away when they replaced that label. The only other person who had borrowed the new pen was Noor's younger brother, who had helped bring the project to school. Noor showed him the note. He admitted dropping their model and said he had hidden the note because he thought both girls would be angry. Noor brought him to Em with the broken model. He had already glued the missing piece. Em took one look at the crooked repair and asked if they could keep it that way.",
+      "scenes": [
+        {
+          "line": "A lost box held an apology.",
+          "image_prompt": "classroom teal jacket opens a folded letter over the lost box"
+        },
+        {
+          "line": "Someone had broken Noor's school model.",
+          "image_prompt": "classroom close view of a broken model beside a folded letter"
+        },
+        {
+          "line": "She almost blamed her friend Em.",
+          "image_prompt": "classroom teal jacket looks at her friend across the classroom"
+        },
+        {
+          "line": "Green ink matched their new label.",
+          "image_prompt": "classroom green ink on a paper model beside the open letter"
+        },
+        {
+          "line": "Em hadn't seen the replacement pen.",
+          "image_prompt": "classroom close view of a green pen on the classroom desk"
+        },
+        {
+          "line": "Noor's brother had borrowed it yesterday.",
+          "image_prompt": "classroom younger boy stands near the desk holding a green pen"
+        },
+        {
+          "line": "He confessed he'd dropped the model.",
+          "image_prompt": "classroom teal jacket listens to her brother beside the broken model"
+        },
+        {
+          "line": "Then he showed his crooked repair.",
+          "image_prompt": "classroom younger boy shows the crooked join in the repaired model"
+        },
+        {
+          "line": "Noor brought him over to Em.",
+          "image_prompt": "classroom two children bring a repaired model to their classmate"
+        },
+        {
+          "line": "Em asked to keep it crooked.",
+          "image_prompt": "classroom classmate smiles and points at the crooked model piece"
+        }
+      ],
+      "hero": "teal jacket black pants brown hair"
     }
   ],
   "power": [
@@ -1381,6 +1525,54 @@
         }
       ],
       "hero": "red jacket, black trousers, brown hair"
+    },
+    {
+      "title": "The Letters That Never Got Wet",
+      "description": "Every letter had the same dark streak.",
+      "full_story": "Tariq delivered a stack of letters along the main street after a long rain. Each had a dark streak on one side. A shopkeeper sent him back, sure he had dropped the letters in a puddle. Tariq knew he had kept the bag closed. The paper felt dry, and the dark streaks all started the same distance from the corner. He slid a clean envelope through the brass slot of the empty sorting box. It came out clean. Then he watched the clerk reset the box for evening collection. She swung the black date stamp up against the slot to get it out of the way. Tariq repeated his test with the stamp there. The edge brushed the ink pad on the way through and came out with the same streak. The clerk put the stamp on a shelf. The shopkeeper took her dry letter and finally offered Tariq the towel she had been holding.",
+      "scenes": [
+        {
+          "line": "Every letter had the same dark streak.",
+          "image_prompt": "street close view of three streaked envelopes on a shop counter"
+        },
+        {
+          "line": "The shopkeeper blamed a rain puddle.",
+          "image_prompt": "street shopkeeper points toward a puddle outside the shop door"
+        },
+        {
+          "line": "Tariq felt the paper. Completely dry.",
+          "image_prompt": "street teal jacket touches a dry envelope by the window"
+        },
+        {
+          "line": "Each streak started at the same corner.",
+          "image_prompt": "street overhead view of stacked letters with matching marks"
+        },
+        {
+          "line": "An empty sorting slot left nothing.",
+          "image_prompt": "street teal jacket slides a clean envelope through a brass slot"
+        },
+        {
+          "line": "Then the clerk moved the stamp.",
+          "image_prompt": "street clerk lifts a date stamp beside the sorting box"
+        },
+        {
+          "line": "She left its ink pad exposed.",
+          "image_prompt": "street close view of a dark ink pad beside a brass slot"
+        },
+        {
+          "line": "Tariq pushed another letter through.",
+          "image_prompt": "street teal jacket pushes an envelope past the exposed pad"
+        },
+        {
+          "line": "It came out with the streak.",
+          "image_prompt": "street close view of a fresh ink streak on an envelope"
+        },
+        {
+          "line": "The shopkeeper put her towel away.",
+          "image_prompt": "street shopkeeper holds her dry letter beside a folded towel"
+        }
+      ],
+      "hero": "teal jacket black pants brown hair"
     }
   ],
   "analysis": [
