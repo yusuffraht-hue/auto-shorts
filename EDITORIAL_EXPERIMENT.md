@@ -39,3 +39,14 @@ Sources
 - [Instagram Trial Reels metrics](https://about.fb.com/news/2024/12/trial-reels-try-content-non-followers-first-see-what-perfoms-best/)
 - [MrBeast's baguette Short](https://www.youtube.com/shorts/se50viFJ0AQ)
 - [Zack D. Films drywall-anchor breakdown](https://shorti.ai/en/v/instagram_Df0Dqm8PtcQ)
+
+## Check action against narration
+
+Review the video with sound off first. At the time of each spoken action, check that the right character, object, and location are visible. Check the start and end of motion where it matters. A readable caption and a decodable video are separate checks from seeing the action.
+
+An authored storyboard in `editorial_reserve.json` specifies the setting, supported action, and cast for every scene. Keep the same named character across scenes. Check the rendered action and its timing before release, especially on the opening and payoff. A failed authored animation fails rendering instead of switching to generic stills. The production artifact includes its animation specification for diagnosis.
+
+References
+
+- [Pixar in a Box on visual language](https://www.khanacademy.org/humanities/hass-storytelling/storytelling-pixar-in-a-box/storytelling-pixar-in-a-box/ah-piab-visual-language)
+- [Walt Disney Animation Studios on staging](https://cdn.disneyanimation.com/uploads/publications/SIGGRAPH_2025_The_Art_of_Crowds_Animation.pdf)

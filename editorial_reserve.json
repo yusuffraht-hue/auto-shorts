@@ -678,7 +678,7 @@
           "image_prompt": "library close view of the borrowed book beside Jules at the counter"
         },
         {
-          "line": "The clock ran backward. His race restarted.",
+          "line": "The clock ran backward. His race reset.",
           "image_prompt": "park purple jacket gasps beside runners at the starting line"
         },
         {
@@ -706,7 +706,7 @@
           "image_prompt": "library purple jacket sets race ribbon on the librarian's open book"
         },
         {
-          "line": "His sister handed him another ribbon.",
+          "line": "His sister handed him a homemade ribbon.",
           "image_prompt": "house purple jacket receives a crooked ribbon across the breakfast table"
         },
         {
@@ -714,7 +714,73 @@
           "image_prompt": "house close view of homemade ribbon beside two breakfast plates"
         }
       ],
-      "hero": "purple jacket, black pants, brown hair"
+      "hero": "purple jacket, black pants, brown hair",
+      "storyboard": {
+        "cast": {
+          "sister": "pink jacket white pants brown hair",
+          "librarian": "teal jacket gray pants black hair",
+          "racer": "blue jacket black pants black hair"
+        },
+        "shots": [
+          [
+            "library",
+            "book",
+            "hero",
+            "librarian"
+          ],
+          [
+            "park",
+            "rewind"
+          ],
+          [
+            "park",
+            "finish",
+            "hero",
+            "racer"
+          ],
+          [
+            "library",
+            "debt",
+            "hero",
+            "librarian"
+          ],
+          [
+            "house",
+            "birthday",
+            "hero",
+            "sister"
+          ],
+          [
+            "house",
+            "saved-seat",
+            "hero",
+            "sister"
+          ],
+          [
+            "street",
+            "hurry",
+            "hero"
+          ],
+          [
+            "library",
+            "return",
+            "hero",
+            "librarian"
+          ],
+          [
+            "house",
+            "gift",
+            "hero",
+            "sister"
+          ],
+          [
+            "house",
+            "ribbon",
+            "hero",
+            "sister"
+          ]
+        ]
+      }
     },
     {
       "title": "Why the Library Returned Lunch",
@@ -1003,6 +1069,115 @@
   ],
   "power": [
     {
+      "title": "The Power That Followed One Color",
+      "description": "Ren can make one colour glow at a time. A missing stall number shows what that limit is good for.",
+      "full_story": "Ren found out she could make a color glow while waiting for her aunt to close a paint stall. She touched a blue pot, and every blue surface within a few steps began to shine. As soon as she touched a yellow brush, every blue object went dark and all the yellow surfaces lit up instead.\n\nThe next evening, a visitor asked how to find stall seven. The numbers had faded, and there was no time to repaint them before closing. Ren tried making the yellow number glow. Half the market lit up, including dozens of yellow awnings that told the visitor nothing.\n\nRen remembered that the stall owner had painted violet stripes on the rear of his delivery crates. She flipped a crate around at each turn in the narrow lane. When she touched the nearest stripe, the violet markers drew a clear path to the hidden stall.",
+      "scenes": [
+        {
+          "line": "Ren could light up any color.",
+          "image_prompt": "market close view of orange jacket beside three painted pots"
+        },
+        {
+          "line": "One touch made every blue shine.",
+          "image_prompt": "market wide view of blue pots and fabric glowing between stalls"
+        },
+        {
+          "line": "Yellow switched the blue off immediately.",
+          "image_prompt": "market close view contrasts dim blue pots with bright yellow brush"
+        },
+        {
+          "line": "A visitor couldn't find stall seven.",
+          "image_prompt": "market dusk view of confused visitor near worn stall numbers"
+        },
+        {
+          "line": "Ren lit the yellow number first.",
+          "image_prompt": "market close view of marked wood glowing beside orange sleeve"
+        },
+        {
+          "line": "Every yellow awning lit up too.",
+          "image_prompt": "market wide view of glowing yellow awnings along the lane"
+        },
+        {
+          "line": "She remembered the vendor's violet crates.",
+          "image_prompt": "market medium view of violet stripes on stacked delivery crates"
+        },
+        {
+          "line": "Ren turned one at every corner.",
+          "image_prompt": "market low view of striped crates marking the three lane turns"
+        },
+        {
+          "line": "Only violet showed where to go.",
+          "image_prompt": "market wide overhead view of violet stripes along dark market lane"
+        },
+        {
+          "line": "The visitor finally found stall seven.",
+          "image_prompt": "market evening view of visitor and stall owner beside glowing crate"
+        }
+      ],
+      "hero": "orange jacket, gray trousers, brown hair",
+      "storyboard": {
+        "cast": {
+          "visitor": "teal jacket gray pants black hair"
+        },
+        "shots": [
+          [
+            "market",
+            "swatches",
+            "hero"
+          ],
+          [
+            "market",
+            "blue",
+            "hero"
+          ],
+          [
+            "market",
+            "yellow",
+            "hero"
+          ],
+          [
+            "market",
+            "lost",
+            "hero",
+            "visitor"
+          ],
+          [
+            "market",
+            "number",
+            "hero"
+          ],
+          [
+            "market",
+            "awnings",
+            "hero",
+            "visitor"
+          ],
+          [
+            "market",
+            "crates",
+            "hero"
+          ],
+          [
+            "market",
+            "turn-crates",
+            "hero"
+          ],
+          [
+            "market",
+            "trail",
+            "hero",
+            "visitor"
+          ],
+          [
+            "market",
+            "arrive",
+            "hero",
+            "visitor"
+          ]
+        ]
+      }
+    },
+    {
       "title": "She Could Lend Her Weight to Anything",
       "description": "Inez floats whenever she gives her weight away. At the top of a hill, that suddenly matters.",
       "full_story": "Inez could give her weight to an object by touching it. A toy cart became as heavy as she was, and she rose until she tapped it a second time to take the weight back. She used the trick to reach branches in the park. It was easy when she stayed close enough to the cart.\n\nThen a friend's cart came rolling down the hill toward the duck pond. Inez caught it just long enough to give it her weight. It kept rolling, and now she was floating too high to reach it. Her friend grabbed the rope tied to the cart and swung it up toward her. If she took her weight back right away, she could land safely and let the cart go.\n\nInez waited until she floated above the uphill side. Then she grabbed the cart, took back her weight, and landed pulling it uphill. They tied the rope to a bench. Inez used it to float back up and check whether any ducks had seen.",
@@ -1143,54 +1318,6 @@
           "image_prompt": "park green seedlings line the shaded side of a glass greenhouse"
         }
       ]
-    },
-    {
-      "title": "The Power That Followed One Color",
-      "description": "Ren can make one colour glow at a time. A missing stall number shows what that limit is good for.",
-      "full_story": "Ren found out she could make a color glow while waiting for her aunt to close a paint stall. She touched a blue pot, and every blue surface within a few steps began to shine. As soon as she touched a yellow brush, every blue object went dark and all the yellow surfaces lit up instead.\n\nThe next evening, a visitor asked how to find stall seven. The numbers had faded, and there was no time to repaint them before closing. Ren tried making the yellow number glow. Half the market lit up, including dozens of yellow awnings that told the visitor nothing.\n\nRen remembered that the stall owner had painted violet stripes on the rear of his delivery crates. She flipped a crate around at each turn in the narrow lane. When she touched the nearest stripe, the violet markers drew a clear path to the hidden stall.",
-      "scenes": [
-        {
-          "line": "Ren could light up any color.",
-          "image_prompt": "market close view of orange jacket beside three painted pots"
-        },
-        {
-          "line": "One touch made every blue shine.",
-          "image_prompt": "market wide view of blue pots and fabric glowing between stalls"
-        },
-        {
-          "line": "Yellow switched the blue off immediately.",
-          "image_prompt": "market close view contrasts dim blue pots with bright yellow brush"
-        },
-        {
-          "line": "A visitor couldn't find stall seven.",
-          "image_prompt": "market dusk view of confused visitor near worn stall numbers"
-        },
-        {
-          "line": "Ren lit the yellow number first.",
-          "image_prompt": "market close view of marked wood glowing beside orange sleeve"
-        },
-        {
-          "line": "Every yellow awning lit up too.",
-          "image_prompt": "market wide view of glowing yellow awnings along the lane"
-        },
-        {
-          "line": "She remembered the vendor's violet crates.",
-          "image_prompt": "market medium view of violet stripes on stacked delivery crates"
-        },
-        {
-          "line": "Ren turned one at every corner.",
-          "image_prompt": "market low view of striped crates marking the three lane turns"
-        },
-        {
-          "line": "Only violet showed where to go.",
-          "image_prompt": "market wide overhead view of violet stripes along dark market lane"
-        },
-        {
-          "line": "The visitor finally found stall seven.",
-          "image_prompt": "market evening view of visitor and stall owner beside glowing crate"
-        }
-      ],
-      "hero": "orange jacket, gray trousers, brown hair"
     },
     {
       "title": "The Power That Lent One Minute",
@@ -1429,7 +1556,62 @@
           "line": "Nobody walked here after the rain.",
           "image_prompt": "library Lena points at the rack and the empty library aisle"
         }
-      ]
+      ],
+      "storyboard": {
+        "cast": {},
+        "shots": [
+          [
+            "library",
+            "wet-trail",
+            "hero"
+          ],
+          [
+            "library",
+            "dry-tile",
+            "hero"
+          ],
+          [
+            "library",
+            "window",
+            "hero"
+          ],
+          [
+            "library",
+            "wind-rack",
+            "hero"
+          ],
+          [
+            "library",
+            "muddy-wheels",
+            "hero"
+          ],
+          [
+            "library",
+            "umbrella",
+            "hero"
+          ],
+          [
+            "library",
+            "wheel-test",
+            "hero"
+          ],
+          [
+            "library",
+            "tile-crossing",
+            "hero"
+          ],
+          [
+            "library",
+            "drip",
+            "hero"
+          ],
+          [
+            "library",
+            "wheel-reveal",
+            "hero"
+          ]
+        ]
+      }
     },
     {
       "title": "The Bell That Rang After Closing",

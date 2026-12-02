@@ -36,9 +36,47 @@ def look(hero_text, seed):
             "hair": hair or rnd.choice(HAIRS)}
 
 
+STORYBOARD_ACTIONS = {
+    "book", "rewind", "finish", "debt", "birthday", "saved-seat", "hurry",
+    "return", "gift", "ribbon", "swatches", "blue", "yellow", "lost",
+    "number", "awnings", "crates", "turn-crates", "trail", "arrive",
+    "wet-trail", "dry-tile", "window", "wind-rack", "muddy-wheels",
+    "umbrella", "wheel-test", "tile-crossing", "drip", "wheel-reveal",
+}
+STORYBOARD_LOCATIONS = {"street", "park", "classroom", "house", "market", "underground", "library"}
+
+
+def authored_shots(storyboard, hero, seed, scene_count):
+    frames = storyboard["shots"]
+    if len(frames) != scene_count:
+        raise ValueError("An authored storyboard must cover every narrated scene")
+    cast = {"hero": hero}
+    for index, (name, appearance) in enumerate(storyboard["cast"].items(), 1):
+        if name == "hero":
+            raise ValueError("Use the story's existing hero description")
+        cast[name] = look(appearance, seed + index)
+    shots = []
+    for index, (location, action, *actors) in enumerate(frames):
+        if location not in STORYBOARD_LOCATIONS or action not in STORYBOARD_ACTIONS:
+            raise ValueError(f"Unknown storyboard location or action in scene {index + 1}")
+        if any(name not in cast for name in actors):
+            raise ValueError(f"Unknown storyboard actor in scene {index + 1}")
+        shots.append({
+            "id": index, "setting": location, "time": "day", "beat": action,
+            "pose": "idle", "camera": "medium", "prop": "none",
+            "chars": [{**cast[name], "role": name} for name in actors],
+        })
+    return shots
+
+
 def plan(data, seed=1, *, animation=False):
     rnd = random.Random(seed)
     hero = look(data.get("hero", ""), seed)
+    if "storyboard" in data:
+        if not animation:
+            raise ValueError("Authored actions require the animated renderer")
+        shots = authored_shots(data["storyboard"], hero, seed, len(data["scenes"]))
+        return {"width": 720, "height": 1280, "samples": 32, "shots": shots}
     shots = []
     inside_underground = False
     for i, sc in enumerate(data["scenes"]):

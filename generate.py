@@ -56,7 +56,7 @@ def reserve_script(hist, meta):
     preview = os.environ.get("EDITORIAL_TEST_LATEST") == "1" and os.environ.get("RENDER_CHECK") == "1"
     reserved_keys = set()
     if preview:
-        scripts = reversed(scripts)
+        scripts = sorted(reversed(scripts), key=lambda script: "storyboard" not in script)
     elif os.environ.get("EDITORIAL_RESERVE_ONLY") == "1":
         reserved_keys = {record.get("content_key") for record in shorts_release.production_records()}
     used = {episode.get("reserve_id") for episode in hist["episodes"]}
@@ -412,7 +412,7 @@ def build_video(data, *, denoise=8, animate=False):
             animated_shots = animate_town(data, audio)
         except (OSError, ValueError, subprocess.SubprocessError) as error:
             print(f"Animation failed ({type(error).__name__})")
-            if os.environ.get("RENDER_CHECK") == "1":
+            if "storyboard" in data or os.environ.get("RENDER_CHECK") == "1":
                 raise
             blender_stills(data)
     clips = [make_clip(i, scene, hero, seed, data["style"], denoise=denoise,
@@ -511,7 +511,7 @@ if __name__ == "__main__":
                        data["title"], scene["line"] if index else "", index, visual="analysis")
         video = build_video(data)
     else:
-        animate = SERIES == "town" and os.environ.get("SHORTS_ANIMATION") == "1"
+        animate = SERIES == "town" and ("storyboard" in data or os.environ.get("SHORTS_ANIMATION") == "1")
         if not animate:
             blender_stills(data)
         video = build_video(data, denoise=24, animate=animate)

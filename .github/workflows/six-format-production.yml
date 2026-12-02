@@ -98,7 +98,7 @@ jobs:
           pip install faster-whisper==1.2.1 || echo 'Speech alignment unavailable, using fallback captions'
           case "$FORMAT" in
             analysis|trending|showcase) ;;
-            *) if [[ "$SHORTS_ANIMATION" == 1 ]]; then npm ci --prefix animation || echo 'Animation unavailable, using Blender'; fi ;;
+            *) npm ci --prefix animation || echo 'Animated storyboards require dependencies. Older formats can still use Blender.' ;;
           esac
           if [[ "$FORMAT" == showcase ]]; then
             pip install playwright
@@ -128,6 +128,7 @@ jobs:
             out/final.mp4
             out/story.txt
             out/social-caption.txt
+            out/animation-spec.json
             out/quality-report.json
             out/media-report.json
             out/youtube-pending.json

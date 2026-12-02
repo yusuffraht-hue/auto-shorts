@@ -190,6 +190,20 @@ class SeriesTests(unittest.TestCase):
         self.assertEqual([c[2] for c in caps], ["The door opened", "by itself again"])
         self.assertAlmostEqual(caps[0][1], caps[1][0])
 
+    def test_reviewed_storyboards_preserve_cast_and_cover_each_line(self):
+        reserves = json.loads(Path(__file__).with_name("editorial_reserve.json").read_text())
+        for kind, scene, expected in (("town", 8, "gift"), ("power", 8, "trail")):
+            story = next(entry for entry in reserves[kind] if "storyboard" in entry)
+            plan = shots.plan(story, animation=True)["shots"]
+            self.assertEqual(len(plan), len(story["scenes"]))
+            self.assertEqual(plan[scene]["beat"], expected)
+            self.assertEqual(len(plan[scene]["chars"]), 2)
+            self.assertEqual(plan[scene]["chars"][1], plan[scene+1]["chars"][1])
+            with self.assertRaisesRegex(ValueError, "require the animated renderer"):
+                shots.plan(story)
+            with self.assertRaisesRegex(ValueError, "cover every narrated scene"):
+                shots.plan({**story, "scenes": story["scenes"][:-1]}, animation=True)
+
     def test_opening_hook_uses_the_close_camera_requested_by_the_script(self):
         data = {"scenes": [{"line": "A sealed letter predicted the winner.",
                             "image_prompt": "market close view of an unopened letter beside the judges"}]}
