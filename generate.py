@@ -432,7 +432,10 @@ def build_video(data, *, denoise=8, animate=False):
     lst.write_text("".join(f"file '{c.name}'\n" for c in clips))
     final = OUT / "final.mp4"
     subprocess.run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(lst),
-                    "-c", "copy", "-movflags", "+faststart", str(final)], check=True, capture_output=True)
+                    "-c:v", "copy",
+                    "-af", "aresample=192000,alimiter=limit=0.79:level=0:latency=1,aresample=44100",
+                    "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", str(final)],
+                   check=True, capture_output=True)
     return final
 
 
