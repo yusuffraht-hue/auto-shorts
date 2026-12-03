@@ -25,5 +25,23 @@
     "source": "https://www.viz.com/spy-x-family",
     "reviewed": true,
     "visual_complexity": "low"
+  },
+  {
+    "id": "lotm-world-as-evidence",
+    "work": "Lord of Mysteries",
+    "source": "https://yenpress.com/titles/9798855413779-lord-of-mysteries-vol-1",
+    "topic": "How a personal mystery makes the unfamiliar setting worth exploring",
+    "facts": "Zhou Mingrui wakes hurt and disoriented in a world of steam machinery, factories and airships. He wants to discover how he got there. A hidden society is associated with potions, divination and sealed artifacts. Commentary can discuss the setting as a source of questions. No specific clue, mechanism, or resolution is established by this source.",
+    "reviewed": true,
+    "visual_complexity": "low"
+  },
+  {
+    "id": "orv-reader-advantage",
+    "work": "Omniscient Reader's Viewpoint",
+    "source": "https://yenpress.com/titles/9798400901065-omniscient-reader-s-viewpoint-vol-1",
+    "topic": "How the opening turns ordinary reading into a strategic advantage",
+    "facts": "Dokja Kim is an office worker and the sole reader of an obscure online novel. When the novel ends, its dangerous scenarios become real. Dokja knows more about what lies ahead than everyone around him. Analyze his knowledge as an advantage and a responsibility. Do not claim a specific choice or outcome.",
+    "reviewed": true,
+    "visual_complexity": "low"
   }
 ]

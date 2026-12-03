@@ -254,7 +254,275 @@ function character(c) {
   return {root,rig,head,eyes,mouth,arms,legs};
 }
 
-let actors = [], shot, prop, orb, details = [];
+const stageColors = {blue:0x296ee6, yellow:0xffca38, violet:0xa54cf2};
+const signs = new Map();
+const libraryClues = new Set(['wet-trail','dry-tile','window','wind-rack',
+  'muddy-wheels','umbrella','wheel-test','tile-crossing','drip','wheel-reveal']);
+
+
+function lettering(parent, lines, position, size, foreground = '#352540', background = '#fff0ce') {
+  const key = JSON.stringify([lines, foreground, background]);
+  if (!signs.has(key)) {
+    const card = document.createElement('canvas');
+    card.width = 384;
+    card.height = 256;
+    const pen = card.getContext('2d');
+    pen.fillStyle = background;
+    pen.fillRect(0, 0, card.width, card.height);
+    pen.fillStyle = foreground;
+    pen.font = 'bold 69px sans-serif';
+    pen.textAlign = 'center';
+    pen.textBaseline = 'middle';
+    lines.forEach((line, i) => pen.fillText(line, 192, 128 + (i-(lines.length-1)/2)*80, 342));
+    const texture = new T.CanvasTexture(card);
+    texture.colorSpace = T.SRGBColorSpace;
+    signs.set(key,new T.MeshBasicMaterial({map:texture}));
+  }
+  const card = new T.Mesh(new T.PlaneGeometry(...size), signs.get(key));
+  card.position.set(...position);
+  parent.add(card);
+  return card;
+}
+
+function buildStoryAction(beat) {
+  const group = new T.Group();
+  moving.add(group);
+  const stage = {group};
+  const badge = (label) => {
+    const badge = new T.Group();
+    group.add(badge);
+    box(badge,0xcf8137,[0,0,0],[.62,.58,.13],true);
+    box(badge,0xd84c60,[-.17,-.37,0],[.15,.32,.06],true).rotation.z=-.18;
+    box(badge,0xd84c60,[.17,-.37,0],[.15,.32,.06],true).rotation.z=.18;
+    lettering(badge,label,[0,0,.071],[.54,.47]);
+    return badge;
+  };
+  if (libraryClues.has(beat)) {
+    for (const [index,z] of [.94,.46,-.02,-.50].entries()) {
+      box(group,index===1?0x96bdd6:0xbc997f,[.05,.025,z],[1.25,.04,.44]);
+      if (index!==1) for (const x of [-.25,.34]) {
+        mesh(circle,group,0x476b92,[x,.052,z],[.105,.021,.084]);
+      }
+    }
+
+    stage.rack=new T.Group();
+    group.add(stage.rack);
+    box(stage.rack,0x6e5269,[0,.93,0],[1.08,1.56,.17],true);
+    for (const y of [.38,.90,1.42]) {
+      box(stage.rack,0xc18070,[0,y,.10],[1.10,.095,.48],true);
+      for (const [index,x] of [-.36,-.12,.12,.36].entries()) {
+        box(stage.rack,[0x587db6,0xd49579,0xa35b87,0xe0b784][index],
+            [x,y+.206,.15],[.16,.32,.24],true);
+      }
+    }
+    stage.wheels=[-.30,.30].map(x=>{
+      const wheel=new T.Group();stage.rack.add(wheel);
+      wheel.position.set(x,.18,.22);
+      mesh(circle,wheel,0x394460,[0,0,0],[.15,.12,.15]).rotation.x=Math.PI/2;
+      box(wheel,0x9bb9d3,[0,0,.074],[.067,.21,.03],true);
+      return wheel;
+    });
+    stage.umbrella=new T.Group();
+    stage.rack.add(stage.umbrella);
+    stage.umbrella.position.set(.56,1.18,.29);
+    stage.umbrella.rotation.z=-.38;
+    mesh(new T.ConeGeometry(.17,.53,24),stage.umbrella,0xf3b330,[0,0,0],[1,1,1]);
+    box(stage.umbrella,0x663b5f,[0,-.34,0],[.046,.23,.05],true);
+    stage.drops=Array.from({length:3},()=>mesh(pool,group,0x7adfff,[0,0,0],[.035,.055,.035],.4));
+    if (beat==='window' || beat==='wind-rack') {
+      for (const x of [-.56,.56]) box(group,0xc5865f,[x,2.22,-.70],[.09,.79,.10],true);
+      for (const y of [1.85,2.59]) box(group,0xc5865f,[0,y,-.70],[1.20,.09,.10],true);
+      const sash=box(group,0x9fc8e9,[-.25,2.22,-.47],[.58,.60,.05],true);
+      sash.rotation.y=.77;
+      stage.wind=Array.from({length:5},(_,i)=>box(group,0xb8eeff,[0,0,0],[.19,.022,.03],true,.4));
+    }
+  } else if (beat === 'rewind') {
+    box(group,0xc89b72,[0,1.03,0],[.33,2.2,.27],true);
+    mesh(circle,group,0x936357,[0,1.72,.1],[.96,.17,.96]).rotation.x=Math.PI/2;
+    mesh(circle,group,0xffedc5,[0,1.72,.21],[.84,.055,.84]).rotation.x=Math.PI/2;
+    for (let index=0; index<12; index++) {
+      const angle=index*Math.PI/6;
+      box(group,0x653a4f,[.69*Math.sin(angle),1.72+.69*Math.cos(angle),.249],[.05,.12,.035]).rotation.z=-angle;
+    }
+    stage.hands = [new T.Group(),new T.Group()];
+    stage.hands.forEach((hand,i) => {
+      group.add(hand);
+      hand.position.set(0,1.72,.28+i*.024);
+      const reach=i===0?.64:.45;
+      box(hand,i===0?0x993865:0x623854,[0,reach/2,0],[.069,reach,.046],true);
+    });
+  } else if (beat === 'finish') {
+    for (const side of [-1,1]) {
+      box(group,0xf8e8c0,[side*1.13,.71,.58],[.10,1.42,.10],true);
+      box(group,0xf4eee4,[side*.58,.018,.58],[1.07,.04,.22]);
+    }
+    stage.tape=Array.from({length:2},(_,i)=>box(group,0xe14667,[i===0?-.56:.56,.92,.58],[1.12,.10,.04]));
+  } else if (beat === 'book' || beat === 'debt') {
+    box(group,0x955b72,[0,.76,.36],[1.9,.22,.74],true);
+    box(group,0x805373,[0,.42,.36],[1.7,.72,.55],true);
+    box(group,0xa85668,[0,.99,.6],[.70,.33,.19],true);
+    lettering(group,beat==='debt'?['TOMORROW']:['YESTERDAY'],[0,1.01,.702],[.63,.30]);
+  } else if (['birthday','saved-seat','gift','ribbon'].includes(beat)) {
+    box(group,0xb28169,[0,.69,.55],[1.17,.16,.68],true);
+    for (const x of [-.43,.43]) box(group,0x8d5870,[x,.38,.53],[.10,.68,.13],true);
+    for (const x of [-.91,.91]) {
+      box(group,0x6789a7,[x,.42,.61],[.43,.12,.43],true);
+      box(group,0x6789a7,[x,.64,.40],[.43,.44,.09],true);
+    }
+    if (beat === 'birthday' || beat === 'saved-seat') {
+      mesh(circle,group,0xf8acb8,[0,.84,.61],[.23,.18,.23]);
+      mesh(circle,group,0xfbe3b0,[0,.95,.61],[.24,.06,.24]);
+      box(group,0x6dccd0,[0,1.04,.61],[.043,.17,.043]);
+      mesh(pool,group,0xffc760,[0,1.15,.61],[.047,.065,.042],.9);
+    } else {
+      stage.badge = badge(['FASTEST','BROTHER']);
+    }
+  } else if (beat === 'hurry' || beat === 'return') {
+    if (beat === 'return') box(group,0x955b72,[0,.76,.36],[1.9,.22,.74],true);
+    stage.badge = badge(['1']);
+  } else if (['swatches','blue','yellow'].includes(beat)) {
+    box(group,0x895a5f,[0,.67,.58],[1.9,.21,.66],true);
+    stage.swatches=[];
+    for (const [index,key] of ['blue','yellow','violet','blue','yellow','violet'].entries()) {
+      stage.swatches.push([key,box(group,stageColors[key],[(index%3-1)*.48,.89,.36+Math.floor(index/3)*.39],
+          [.31,.19,.29],true).material.clone()]);
+      group.children.at(-1).material=stage.swatches.at(-1)[1];
+    }
+  } else if (['lost','number','awnings','arrive'].includes(beat)) {
+    const lit=beat==='number'||beat==='awnings';
+    const stands=beat==='awnings'?[-1.5,0,1.5]:[0];
+    for (const x of stands) {
+      box(group,0x875f75,[x,.58,-.59],[1.04,1.16,.52],true);
+      box(group,lit?stageColors.yellow:0x52749d,[x,1.88,-.55],[1.17,.18,.69],true,lit?.53:0);
+    }
+    lettering(group,['STALL',beat==='lost'?'?':'7'],[0,1.47,-.25],[.57,.39]);
+  } else if (['crates','turn-crates','trail'].includes(beat)) {
+    stage.crates=[];
+    for (const [x,z] of [[-.82,.62],[.24,.05],[.96,-.78]]) {
+      const crate=new T.Group();
+      group.add(crate);
+      crate.position.set(x,0,z);
+      box(crate,0x9d6f57,[0,.29,0],[.56,.58,.56],true);
+      const strip=box(crate,stageColors.violet,[0,.30,.285],[.48,.17,.045],true);
+      strip.material=strip.material.clone();
+      stage.crates.push({crate,strip});
+    }
+  }
+  return stage;
+}
+
+function stageStoryAction(stage, beat, x, progress, seconds) {
+  const ease=(start,end)=>T.MathUtils.smoothstep(progress,start,end);
+  const center=stage.group;
+  center.position.x=x;
+  const paired=actors.length===2;
+  let cameraDistance=paired?4.55:3.35;
+  let targetHeight=1.17;
+  if (beat==='rewind') {
+    stage.hands.forEach((hand,i)=>hand.rotation.z=.6+i*1.8+progress*(i===0?9:2));
+    cameraDistance=3.36;
+    targetHeight=1.57;
+  }
+  actors.forEach((actor,i)=>{
+    const side=i===0?-1:1;
+    actor.root.position.set(x+(paired?side*.80:0),.028,-.21-i*.04);
+    actor.root.rotation.y=-side*.3;
+    if (beat==='finish' || beat==='hurry') {
+      const motion=beat==='finish'?ease(0,i===0?.78:1)*1.8:progress*1.08;
+      actor.root.position.z=-.93+motion-(i===0?0:.56);
+      const stride=Math.sin(seconds*16-i*.7);
+      actor.arms[0].rotation.x=-.54*stride;
+      actor.arms[1].rotation.x=.54*stride;
+      actor.legs[0].rotation.x=.65*stride;
+      actor.legs[1].rotation.x=-.65*stride;
+    } else if (beat==='gift' || beat==='return' || beat==='saved-seat' ||
+               ['blue','yellow','number','turn-crates','trail','arrive'].includes(beat)) {
+      const reaching=beat==='gift'||beat==='return'?ease(.07,.48):.72;
+      actor.arms[i===0?1:0].rotation.x=-1.05*reaching;
+      actor.arms[i===0?1:0].rotation.z=side*.59*reaching;
+    }
+  });
+  if (beat==='saved-seat') {
+    actors[0].root.position.z=-1.18;
+    actors[0].root.position.x=x-1.02;
+    actors[1].arms[0].rotation.z=.96;
+    cameraDistance=4.65;
+  }
+  if (stage.rack) {
+    const motion=['wind-rack','wheel-test','tile-crossing','wheel-reveal'].includes(beat)?ease(.12,.82):0;
+    stage.rack.position.set(0,0,-.64+1.23*motion);
+    stage.wheels.forEach(wheel=>wheel.rotation.z=-motion*8);
+    stage.umbrella.visible=['umbrella','drip','wheel-reveal'].includes(beat);
+    stage.drops.forEach((drop,i)=>{
+      drop.visible=beat==='drip'||beat==='wheel-reveal';
+      drop.position.set(.56,1.05-((progress*1.8+i*.34)%1)*.98,stage.rack.position.z+.31);
+    });
+    if (stage.wind) stage.wind.forEach((gust,i)=>{
+      const t=(progress+i*.16)%1;
+      gust.position.set(-.45+t*.67,2.24-i*.07-t*.3,-.43+t*.46);
+      gust.rotation.z=-.35;
+    });
+    actors[0].root.position.set(x-1.02,.028,-.38);
+    actors[0].root.rotation.y=.68;
+    if (beat==='wheel-test') actors[0].arms[1].rotation.x=-1.32;
+    targetHeight=['wet-trail','dry-tile','muddy-wheels','tile-crossing','drip'].includes(beat)?.70:1.12;
+    cameraDistance=beat==='window'?4.08:3.88;
+  }
+  if (stage.tape) {
+    stage.tape.forEach((ribbon,i)=>{
+      const tear=ease(.59,.81);
+      ribbon.position.x=(i===0?-1:1)*(.56+.25*tear);
+      ribbon.position.y=.92-.51*tear;
+      ribbon.rotation.z=(i===0?-1:1)*.42*tear;
+    });
+  }
+  if (stage.badge) {
+    let slide=0;
+    let y=1.34;
+    let z=.84;
+    if (beat==='gift') slide=.52-1.04*ease(.15,.77);
+    if (beat==='return') slide=-.52+1.04*ease(.16,.77);
+    if (beat==='hurry') {
+      slide=.36;
+      z=actors[0].root.position.z+.42;
+    }
+    if (beat==='ribbon') {
+      stage.badge.scale.setScalar(1.33);
+      y=1.68;
+      z=1.13;
+      targetHeight=1.25;
+      cameraDistance=3.02;
+    }
+    stage.badge.position.set(slide,y,z);
+  }
+  if (stage.swatches) {
+    const color=beat==='swatches'?'violet':beat;
+    for (const [key,material] of stage.swatches) {
+      const switched=ease(.17,.5);
+      material.emissiveIntensity=(key===color?switched:beat==='yellow'&&key==='blue'?1-switched:0)*.95;
+    }
+  }
+  if (stage.crates) {
+    stage.crates.forEach(({crate,strip},i)=>{
+      crate.rotation.y=beat==='turn-crates'?Math.PI*(1-ease(.08+i*.13,.39+i*.13)):0;
+      strip.material.emissiveIntensity=beat==='trail'?ease(.1+i*.14,.36+i*.14)*1.2:0;
+    });
+  }
+  if (beat==='trail') {
+    actors[1].root.position.z=.45-1.08*ease(.22,.91);
+    actors[1].root.position.x=x+.98;
+  }
+  if (beat==='awnings') cameraDistance=4.90;
+  if (beat==='arrive') {
+    actors[1].root.position.set(x+.86,.028,.74-.96*ease(.10,.93));
+    actors[1].root.rotation.y=-.55;
+  }
+  camera.position.set(x+.19,2.13,cameraDistance-progress*.15);
+  camera.lookAt(x,targetHeight,.24);
+}
+
+let actors = [], shot, prop, orb, details = [], storyAction;
+
 const fog = new T.FogExp2(0x79a3cf, .05);
 scene.fog = fog;
 
@@ -265,6 +533,7 @@ function setup(next) {
   prop = new T.Group();
   details = [];
   moving.add(prop);
+  storyAction = shot.beat ? buildStoryAction(shot.beat) : null;
   orb = shot.prop === 'orb';
   if (orb) {
     mesh(new T.IcosahedronGeometry(1,1), prop, 0x81fff1, [0,0,0], [.23,.23,.23], 1);
@@ -351,6 +620,13 @@ function frame(next, u, seconds) {
   ripple.scale.set(radius,radius,1);
   ripple.material.opacity = colorReveal && u>.09 ? .52*(1-T.MathUtils.smoothstep(u,.37,.84)) : 0;
   hands.rotation.z = -reveal*1.04;
+  if (storyAction) {
+    orbLamp.intensity=0;
+    lantern.material.uniforms.strength.value=0;
+    stageStoryAction(storyAction,shot.beat,zones[shot.setting],u,seconds);
+    renderer.render(scene,camera);
+    return;
+  }
 
   const running = shot.pose === 'run';
   const focusX = zones[shot.setting];
@@ -412,6 +688,9 @@ function frame(next, u, seconds) {
   if (spec.colorStory && shot.id === 0 && u < .24) {
     camera.position.set(-.18,4.52,1.08-u*.63);
     camera.lookAt(-.9,4.29,-3.2);
+  } else if (shot.focusProp) {
+    camera.position.set(prop.position.x+.21, prop.position.y+.55, prop.position.z+1.85-u*.36);
+    camera.lookAt(prop.position.x, prop.position.y+.16, prop.position.z);
   } else {
     const cameraOffset = cameraKey === 'over' ? 2.50 : 1.07;
     camera.position.set(x+side*(cameraOffset-u*.53),height+followingOrb*1.25,z+distance-u*.46);

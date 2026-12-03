@@ -31,6 +31,11 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24"
+      - name: Install animation dependencies
+        run: npm ci --prefix animation
       - name: Install ffmpeg and fonts
         run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core blender
       - name: Install Python deps
@@ -59,6 +64,7 @@ jobs:
           path: |
             out/final.mp4
             out/story.txt
+            out/social-caption.txt
             out/quality-report.json
             out/youtube-pending.json
           retention-days: 7

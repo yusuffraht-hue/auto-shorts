@@ -3,6 +3,7 @@
 (ffmpeg) -> YouTube upload -> episode history."""
 import asyncio, json, os, pathlib, random, re, shutil, subprocess, textwrap, time, urllib.parse
 from copy import deepcopy
+from functools import lru_cache
 
 import edge_tts
 import requests
@@ -15,6 +16,10 @@ import shorts_release
 OUT = pathlib.Path(os.environ.get("SHORTS_OUTPUT", "out"))
 OUT.mkdir(parents=True, exist_ok=True)
 FONT = os.environ.get("FONT", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf")
+# Room for mobile controls and the description, in our 1080x1920 canvas.
+CAPTION_LEFT, CAPTION_RIGHT = 88, 852
+CAPTION_BOTTOM = 1512
+CAPTION_PADDING = 14
 PRIVACY = os.environ.get("PRIVACY", "private")
 VOICE = os.environ.get("VOICE", "en-US-AndrewMultilingualNeural")
 RATE = os.environ.get("RATE", "+0%")
@@ -22,7 +27,7 @@ RATE = os.environ.get("RATE", "+0%")
 SERIES = os.environ.get("SERIES", "town")
 
 SHOT_COMPOSITIONS = (
-    "wide establishing shot showing the full environment",
+    "clear foreground view of the action or object named in the opening",
     "extreme close-up of the important object or clue",
     "low-angle dramatic shot with strong foreground depth",
     "overhead view showing the layout and surrounding details",
@@ -56,7 +61,7 @@ def reserve_script(hist, meta):
     preview = os.environ.get("EDITORIAL_TEST_LATEST") == "1" and os.environ.get("RENDER_CHECK") == "1"
     reserved_keys = set()
     if preview:
-        scripts = reversed(scripts)
+        scripts = sorted(reversed(scripts), key=lambda script: "storyboard" not in script)
     elif os.environ.get("EDITORIAL_RESERVE_ONLY") == "1":
         reserved_keys = {record.get("content_key") for record in shorts_release.production_records()}
     used = {episode.get("reserve_id") for episode in hist["episodes"]}
@@ -178,8 +183,31 @@ def local_voice(text, path):
                    check=True, capture_output=True)
 
 
+async def edge_words(text, path, voice):
+    words = []
+    try:
+        speech = edge_tts.Communicate(text, voice, rate=RATE, boundary="WordBoundary")
+    except TypeError:
+        speech = edge_tts.Communicate(text, voice, rate=RATE)
+    with path.open("wb") as audio:
+        async for chunk in speech.stream():
+            if chunk["type"] == "audio":
+                audio.write(chunk["data"])
+            elif chunk["type"] == "WordBoundary":
+                start = chunk["offset"] / 1e7
+                words.append((start, start + chunk["duration"] / 1e7, chunk["text"]))
+    if path.stat().st_size <= 1000:
+        raise RuntimeError("Edge generated no usable narration")
+    return words
+
+
 async def tts_words(text, path):
     """Synthesize narration and return word timings when available."""
+    if os.environ.get("SHORTS_PREVIEW_EDGE_VOICE") == "1":
+        if os.environ.get("RENDER_CHECK") != "1" or os.environ.get("GITHUB_EVENT_NAME") == "schedule":
+            raise RuntimeError("The historical voice comparison requires a render-only preview")
+        print("Narration: Edge", VOICE)
+        return await asyncio.wait_for(edge_words(text, path, VOICE), timeout=20)
     if os.environ.get("LOCAL_MEDIA_ONLY") == "1":
         from offline_narration import synthesize
 
@@ -193,21 +221,8 @@ async def tts_words(text, path):
         return []
     voices = [VOICE, "en-US-AndrewNeural", "en-US-GuyNeural", "en-US-AriaNeural"]
     for attempt, voice in enumerate(voices * 2):
-        words = []
         try:
-            try:
-                com = edge_tts.Communicate(text, voice, rate=RATE, boundary="WordBoundary")
-            except TypeError:
-                com = edge_tts.Communicate(text, voice, rate=RATE)
-            with open(path, "wb") as f:
-                async for ch in com.stream():
-                    if ch["type"] == "audio":
-                        f.write(ch["data"])
-                    elif ch["type"] == "WordBoundary":
-                        s = ch["offset"] / 1e7
-                        words.append((s, s + ch["duration"] / 1e7, ch["text"]))
-            if pathlib.Path(path).stat().st_size > 1000:
-                return words
+            return await edge_words(text, path, voice)
         except Exception as e:
             print("tts retry:", voice, repr(e)[:120])
         await asyncio.sleep(2 + attempt)
@@ -246,15 +261,29 @@ def chunks(words, dur):
     return out
 
 
+@lru_cache(maxsize=53)
+def caption_font(size):
+    from PIL import ImageFont
+
+    return ImageFont.truetype(FONT, size)
+
+
+def caption_text(text):
+    return textwrap.fill(text.upper(), width=23, break_on_hyphens=False)
+
+
 def caption_font_size(text):
-    """Shrink long uppercase captions so their text and box stay inside the 1080px frame."""
-    length = max(len(str(text or "")), 1)
-    estimated_width_per_character = 0.82
-    available_width = 820  # leaves room for padding and the app's right-side controls
-    return max(24, min(76, int(available_width / (estimated_width_per_character * length))))
+    """Fit the rendered glyphs and their background box inside the caption area."""
+    lines = text.upper().splitlines() or [""]
+    width = CAPTION_RIGHT - CAPTION_LEFT - 2 * CAPTION_PADDING
+    longest = max(caption_font(76).getlength(line) for line in lines)
+    size = max(24, min(76, int(76 * width / max(longest, 1))))
+    while size > 24 and any(caption_font(size).getlength(line) > width for line in lines):
+        size -= 1
+    return size
 
 
-def scene_audio(i, scene):
+def scene_audio(i, scene, *, hold=.35):
     path = OUT / f"s{i}.mp3"
     words = asyncio.run(tts_words(scene["line"], path))
     spoken = duration(path)
@@ -264,7 +293,7 @@ def scene_audio(i, scene):
         words = timings(path, scene["line"], spoken)
     if not words:
         words = even_words(scene["line"], spoken)
-    return path, spoken + .35, words
+    return path, spoken + hold, words
 
 
 def action_audio(shot, frames):
@@ -314,7 +343,10 @@ def action_audio(shot, frames):
 def make_clip(i, scene, hero, seed, style, *, denoise=8, audio=None, animated_shot=None):
     img, clip = OUT / f"s{i}.jpg", OUT / f"s{i}.mp4"
     aud, dur, words = audio or scene_audio(i, scene)
-    caps = chunks(words, dur)
+    if i == 0 and scene.get("image_prompt"):
+        caps = [(0, dur, scene["line"])]
+    else:
+        caps = chunks(words, dur)
     frames = max(2, round(dur * 25))
     if animated_shot is not None:
         img = OUT / f"motion_{i}.mp4"
@@ -336,10 +368,13 @@ def make_clip(i, scene, hero, seed, style, *, denoise=8, audio=None, animated_sh
               f"zoompan=z='{zoom}':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d={frames}:s=1080x1920:fps=25")
     for k, (s, e, txt) in enumerate(caps):
         cf = OUT / f"c{i}_{k}.txt"
-        cf.write_text(txt.upper())
+        caption = caption_text(txt)
+        cf.write_text(caption)
         vf += (f",drawtext=fontfile={FONT}:textfile={cf}:expansion=none:fontcolor=white:"
-               f"fontsize={caption_font_size(txt)}:box=1:boxcolor=0x10141d@0.84:boxborderw=14:"
-               f"x=(w-text_w)/2-36:y=h*0.71-text_h/2:"
+               f"fontsize={caption_font_size(caption)}:line_spacing=8:"
+               f"box=1:boxcolor=0x10141d@0.84:boxborderw={CAPTION_PADDING}:"
+               f"x=({CAPTION_LEFT + CAPTION_RIGHT}-text_w)/2:"
+               f"y=min(h*0.71-text_h/2\\,{CAPTION_BOTTOM - CAPTION_PADDING}-text_h):"
                f"enable='gte(t,{s:.4f})*lt(t,{e:.4f})'")
     cue_input, audio_filter = action_audio(animated_shot, frames)
     subprocess.run(
@@ -398,24 +433,29 @@ def animate_town(data, audio):
 def build_video(data, *, denoise=8, animate=False):
     hero = data.get("hero") or "a friendly blocky toy character with a bright jacket"
     seed = random.randint(1, 10**6)  # one seed for the whole video keeps the look consistent
-    audio = [scene_audio(i, scene) for i, scene in enumerate(data["scenes"])] if animate else None
-    animated_shots = [None] * len(data["scenes"])
+    scenes = data["scenes"]
+    audio = [scene_audio(i, scene, hold=.35 if i == len(scenes) - 1 else .18)
+             for i, scene in enumerate(scenes)]
+    animated_shots = [None] * len(scenes)
     if animate:
         try:
             animated_shots = animate_town(data, audio)
         except (OSError, ValueError, subprocess.SubprocessError) as error:
             print(f"Animation failed ({type(error).__name__})")
-            if os.environ.get("RENDER_CHECK") == "1":
+            if "storyboard" in data or os.environ.get("RENDER_CHECK") == "1":
                 raise
             blender_stills(data)
     clips = [make_clip(i, scene, hero, seed, data["style"], denoise=denoise,
-                       audio=audio[i] if audio else None, animated_shot=animated_shots[i])
-             for i, scene in enumerate(data["scenes"])]
+                       audio=audio[i], animated_shot=animated_shots[i])
+             for i, scene in enumerate(scenes)]
     lst = OUT / "list.txt"
     lst.write_text("".join(f"file '{c.name}'\n" for c in clips))
     final = OUT / "final.mp4"
     subprocess.run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(lst),
-                    "-c", "copy", "-movflags", "+faststart", str(final)], check=True, capture_output=True)
+                    "-c:v", "copy",
+                    "-af", "aresample=192000,alimiter=limit=0.79:level=0:latency=1,aresample=44100",
+                    "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", str(final)],
+                   check=True, capture_output=True)
     return final
 
 
@@ -495,15 +535,16 @@ if __name__ == "__main__":
     (OUT / "quality-report.json").write_text(json.dumps(data["quality_report"], indent=2))
     (OUT / "story.txt").write_text(data["title"] + "\n\n" + data["full_story"] + "\n\n"
                                    + " ".join("#" + t.replace(" ", "") for t in data["tags"]))
+    (OUT / "social-caption.txt").write_text(data["social_caption"] + "\n")
     if os.environ.get("LOCAL_MEDIA_ONLY") == "1" and SERIES == "anime":
         from trend_video import illustrate
         for index, scene in enumerate(data["scenes"]):
             illustrate(OUT / f"shot_{index}.png", ("QUESTION" if index == 0 else
                        "TAKEAWAY" if index + 1 == len(data["scenes"]) else "ANIME & NOVEL STORIES"),
-                       data["title"], scene["line"], index, visual="analysis")
+                       data["title"], scene["line"] if index else "", index, visual="analysis")
         video = build_video(data)
     else:
-        animate = SERIES == "town" and os.environ.get("SHORTS_ANIMATION") == "1"
+        animate = SERIES == "town" and ("storyboard" in data or os.environ.get("SHORTS_ANIMATION") == "1")
         if not animate:
             blender_stills(data)
         video = build_video(data, denoise=24, animate=animate)

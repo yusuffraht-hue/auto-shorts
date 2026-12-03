@@ -190,10 +190,42 @@ class SeriesTests(unittest.TestCase):
         self.assertEqual([c[2] for c in caps], ["The door opened", "by itself again"])
         self.assertAlmostEqual(caps[0][1], caps[1][0])
 
+    def test_reviewed_storyboards_preserve_cast_and_cover_each_line(self):
+        reserves = json.loads(Path(__file__).with_name("editorial_reserve.json").read_text())
+        for kind, scene, expected in (("town", 8, "gift"), ("power", 8, "trail")):
+            story = next(entry for entry in reserves[kind] if "storyboard" in entry)
+            plan = shots.plan(story, animation=True)["shots"]
+            self.assertEqual(len(plan), len(story["scenes"]))
+            self.assertEqual(plan[scene]["beat"], expected)
+            self.assertEqual(len(plan[scene]["chars"]), 2)
+            self.assertEqual(plan[scene]["chars"][1], plan[scene+1]["chars"][1])
+            with self.assertRaisesRegex(ValueError, "require the animated renderer"):
+                shots.plan(story)
+            with self.assertRaisesRegex(ValueError, "cover every narrated scene"):
+                shots.plan({**story, "scenes": story["scenes"][:-1]}, animation=True)
+
+    def test_opening_hook_uses_the_close_camera_requested_by_the_script(self):
+        data = {"scenes": [{"line": "A sealed letter predicted the winner.",
+                            "image_prompt": "market close view of an unopened letter beside the judges"}]}
+        for animation in (False, True):
+            with self.subTest(animation=animation):
+                shot = shots.plan(data, animation=animation)["shots"][0]
+                self.assertEqual(shot["camera"], "closeup")
+                self.assertEqual(shot["prop"], "letter")
+                self.assertTrue(shot["focusProp"])
+
     def test_caption_font_size_shrinks_long_chunks(self):
         self.assertEqual(generate.caption_font_size("LUMEN"), 76)
         self.assertLess(generate.caption_font_size("DREAMGATE'S BROKEN KEY"), 60)
         self.assertGreaterEqual(generate.caption_font_size("DREAMGATE'S BROKEN KEY"), 24)
+
+    def test_caption_wrap_and_size_fit_wide_glyphs(self):
+        caption = generate.caption_text("W" * 30 + " narrow letters")
+        font = generate.caption_font(generate.caption_font_size(caption))
+        width = generate.CAPTION_RIGHT - generate.CAPTION_LEFT - 2 * generate.CAPTION_PADDING
+        self.assertGreater(len(caption.splitlines()), 1)
+        for line in caption.splitlines():
+            self.assertLessEqual(font.getlength(line), width)
 
     def test_caption_font_size_has_a_lower_bound_for_extreme_tokens(self):
         self.assertEqual(generate.caption_font_size("W" * 100), 24)

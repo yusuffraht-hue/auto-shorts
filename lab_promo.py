@@ -296,7 +296,7 @@ def render(app, raw, details=None):
     actions = {"screenshot-cleaner": "Try the sample batch\nCover details, then export",
                "signal-garden": "Tap the numbered tiles\nLight the whole garden"}
     action = f"Try the sample\n{sample['action']}" if sample else actions[app]
-    captions = ((0, 5, f"{title}\n{value}"), (5, 17, action),
+    captions = ((0, 5, f"{value}\n{title}"), (5, 17, action),
                 (17, 25, "Try it free\nUseful Web Lab • channel profile"))
     overlays = ["fps=30", "scale=444:740", "pad=540:960:48:144:0x151924",
                 "tpad=stop_mode=clone:stop_duration=25"]
@@ -314,7 +314,7 @@ def render(app, raw, details=None):
         )
     final = OUT / "final.mp4"
     audio = OUT / "showcase.mp3"
-    narration = f"{title}. {value}. {action.replace(chr(10), '. ')}. Try it at Useful Web Lab."
+    narration = f"{value}. {action.replace(chr(10), '. ')}. Try {title} at Useful Web Lab."
     if os.environ.get("LOCAL_MEDIA_ONLY") == "1":
         asyncio.run(tts_words(narration, audio))
     else:

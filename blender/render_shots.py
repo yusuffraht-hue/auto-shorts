@@ -400,13 +400,18 @@ for shot in SPEC["shots"]:
             side = 1 if i % 2 else -1
             x = fx + side * (2.6 + 0.9 * ((i - 1) // 2))
             made += character(c, x, fy + 0.6 * i, -side * 0.35, "idle", c.get("emotion", "neutral"))
-    made += add_prop(shot.get("prop", "none"), fx, fy)
+    props = add_prop(shot.get("prop", "none"), fx, fy)
+    made += props
     dist, h, tz, lens = PRESETS[shot.get("camera", "medium")]
     rnd = random.Random(shot["id"] * 7 + 1)
     xo = 1.8 if shot.get("camera") == "over" else rnd.uniform(-1.2, 1.2)
     cam.location = (fx + xo, fy - dist, h)
     cam.data.lens = lens
     target.location = (fx, fy, tz)
+    if shot.get("focusProp") and props:
+        focus = props[0].location
+        cam.location = focus + Vector((0.24, -2.6, 1.3))
+        target.location = focus + Vector((0, 0, 0.24))
     scn.render.filepath = os.path.join(OUT, "shot_%d.png" % shot["id"])
     bpy.ops.render.render(write_still=True)
     for o in made:

@@ -19,6 +19,11 @@ on:
       - "trend_video.py"
       - "web_lab_showcase.py"
   workflow_dispatch:
+    inputs:
+      historical_town_voice:
+        description: Preview In This Town with the historical Edge voice
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -31,13 +36,14 @@ jobs:
       fail-fast: false
       max-parallel: 4
       matrix:
-        format: [world, kingdom, town, power, mystery, analysis, showcase, trending]
+        format: ${{ fromJSON(inputs.historical_town_voice && '["town"]' || '["world","kingdom","town","power","mystery","analysis","showcase","trending"]') }}
     env:
       FORMAT: ${{ matrix.format }}
       EDITORIAL_TEST_LATEST: "1"
       RENDER_CHECK: "1"
       SHORTS_ANIMATION: "1"
       SHORTS_CAPTION_ALIGNMENT: "1"
+      SHORTS_PREVIEW_EDGE_VOICE: ${{ inputs.historical_town_voice && '1' || '0' }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -79,6 +85,7 @@ jobs:
           path: |
             out/final.mp4
             out/story.txt
+            out/social-caption.txt
             out/lab-promo/report.json
             out/quality-report.json
             out/media-report.json
