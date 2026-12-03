@@ -56,3 +56,9 @@ References
 The regular render check chooses the same reviewed town storyboard for both voice previews. The manual `historical_town_voice` input runs that storyboard with the earlier Edge voice. If Edge cannot synthesize the script, the preview fails so a fallback cannot be mistaken for the historical narrator. The default render continues to use Kokoro. Compare both exports at the same listening level and check pronunciation, caption timing and speech clarity at phone size.
 
 The daily workflow summary records render verification, quality and a verified public YouTube receipt separately. Use YouTube Studio for viewed-versus-swiped and audience retention. Compare the pilot and earlier town episodes at the same time since publication.
+
+## Town opening comparison
+
+Both drafts use the same 27.49-second historical Edge narration track, captions and story edit. The card-first cut starts at the library counter. The clock-first cut starts with 0.72 seconds of the clock running backward, then returns to the same card shot. The test changes only the opening visual. Use chose to view and three-second retention across comparable releases. Keep both drafts unpublished until deciding how to test the openings publicly.
+
+The caption renderer measures the actual font and reserves space on the right and below the captions. These margins are an internal preview guide. YouTube's placement varies by device and interface.

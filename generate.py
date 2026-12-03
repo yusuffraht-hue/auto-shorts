@@ -3,6 +3,7 @@
 (ffmpeg) -> YouTube upload -> episode history."""
 import asyncio, json, os, pathlib, random, re, shutil, subprocess, textwrap, time, urllib.parse
 from copy import deepcopy
+from functools import lru_cache
 
 import edge_tts
 import requests
@@ -15,6 +16,10 @@ import shorts_release
 OUT = pathlib.Path(os.environ.get("SHORTS_OUTPUT", "out"))
 OUT.mkdir(parents=True, exist_ok=True)
 FONT = os.environ.get("FONT", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf")
+# Room for mobile controls and the description, in our 1080x1920 canvas.
+CAPTION_LEFT, CAPTION_RIGHT = 88, 852
+CAPTION_BOTTOM = 1512
+CAPTION_PADDING = 14
 PRIVACY = os.environ.get("PRIVACY", "private")
 VOICE = os.environ.get("VOICE", "en-US-AndrewMultilingualNeural")
 RATE = os.environ.get("RATE", "+0%")
@@ -256,12 +261,26 @@ def chunks(words, dur):
     return out
 
 
+@lru_cache(maxsize=53)
+def caption_font(size):
+    from PIL import ImageFont
+
+    return ImageFont.truetype(FONT, size)
+
+
+def caption_text(text):
+    return textwrap.fill(text.upper(), width=23, break_on_hyphens=False)
+
+
 def caption_font_size(text):
-    """Shrink long uppercase captions so their text and box stay inside the 1080px frame."""
-    length = max(len(str(text or "")), 1)
-    estimated_width_per_character = 0.82
-    available_width = 820  # leaves room for padding and the app's right-side controls
-    return max(24, min(76, int(available_width / (estimated_width_per_character * length))))
+    """Fit the rendered glyphs and their background box inside the caption area."""
+    lines = text.upper().splitlines() or [""]
+    width = CAPTION_RIGHT - CAPTION_LEFT - 2 * CAPTION_PADDING
+    longest = max(caption_font(76).getlength(line) for line in lines)
+    size = max(24, min(76, int(76 * width / max(longest, 1))))
+    while size > 24 and any(caption_font(size).getlength(line) > width for line in lines):
+        size -= 1
+    return size
 
 
 def scene_audio(i, scene, *, hold=.35):
@@ -325,7 +344,7 @@ def make_clip(i, scene, hero, seed, style, *, denoise=8, audio=None, animated_sh
     img, clip = OUT / f"s{i}.jpg", OUT / f"s{i}.mp4"
     aud, dur, words = audio or scene_audio(i, scene)
     if i == 0 and scene.get("image_prompt"):
-        caps = [(0, dur, textwrap.fill(scene["line"], width=23, break_long_words=False))]
+        caps = [(0, dur, scene["line"])]
     else:
         caps = chunks(words, dur)
     frames = max(2, round(dur * 25))
@@ -349,12 +368,13 @@ def make_clip(i, scene, hero, seed, style, *, denoise=8, audio=None, animated_sh
               f"zoompan=z='{zoom}':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d={frames}:s=1080x1920:fps=25")
     for k, (s, e, txt) in enumerate(caps):
         cf = OUT / f"c{i}_{k}.txt"
-        cf.write_text(txt.upper())
-        longest_line = max(txt.splitlines(), key=len, default="")
+        caption = caption_text(txt)
+        cf.write_text(caption)
         vf += (f",drawtext=fontfile={FONT}:textfile={cf}:expansion=none:fontcolor=white:"
-               f"fontsize={caption_font_size(longest_line)}:line_spacing=8:"
-               f"box=1:boxcolor=0x10141d@0.84:boxborderw=14:"
-               f"x=(w-text_w)/2-36:y=h*0.71-text_h/2:"
+               f"fontsize={caption_font_size(caption)}:line_spacing=8:"
+               f"box=1:boxcolor=0x10141d@0.84:boxborderw={CAPTION_PADDING}:"
+               f"x=({CAPTION_LEFT + CAPTION_RIGHT}-text_w)/2:"
+               f"y=min(h*0.71-text_h/2\\,{CAPTION_BOTTOM - CAPTION_PADDING}-text_h):"
                f"enable='gte(t,{s:.4f})*lt(t,{e:.4f})'")
     cue_input, audio_filter = action_audio(animated_shot, frames)
     subprocess.run(

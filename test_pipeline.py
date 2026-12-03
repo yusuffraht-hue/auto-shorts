@@ -219,6 +219,14 @@ class SeriesTests(unittest.TestCase):
         self.assertLess(generate.caption_font_size("DREAMGATE'S BROKEN KEY"), 60)
         self.assertGreaterEqual(generate.caption_font_size("DREAMGATE'S BROKEN KEY"), 24)
 
+    def test_caption_wrap_and_size_fit_wide_glyphs(self):
+        caption = generate.caption_text("W" * 30 + " narrow letters")
+        font = generate.caption_font(generate.caption_font_size(caption))
+        width = generate.CAPTION_RIGHT - generate.CAPTION_LEFT - 2 * generate.CAPTION_PADDING
+        self.assertGreater(len(caption.splitlines()), 1)
+        for line in caption.splitlines():
+            self.assertLessEqual(font.getlength(line), width)
+
     def test_caption_font_size_has_a_lower_bound_for_extreme_tokens(self):
         self.assertEqual(generate.caption_font_size("W" * 100), 24)
 
