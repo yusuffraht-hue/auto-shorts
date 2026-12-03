@@ -178,8 +178,31 @@ def local_voice(text, path):
                    check=True, capture_output=True)
 
 
+async def edge_words(text, path, voice):
+    words = []
+    try:
+        speech = edge_tts.Communicate(text, voice, rate=RATE, boundary="WordBoundary")
+    except TypeError:
+        speech = edge_tts.Communicate(text, voice, rate=RATE)
+    with path.open("wb") as audio:
+        async for chunk in speech.stream():
+            if chunk["type"] == "audio":
+                audio.write(chunk["data"])
+            elif chunk["type"] == "WordBoundary":
+                start = chunk["offset"] / 1e7
+                words.append((start, start + chunk["duration"] / 1e7, chunk["text"]))
+    if path.stat().st_size <= 1000:
+        raise RuntimeError("Edge generated no usable narration")
+    return words
+
+
 async def tts_words(text, path):
     """Synthesize narration and return word timings when available."""
+    if os.environ.get("SHORTS_PREVIEW_EDGE_VOICE") == "1":
+        if os.environ.get("RENDER_CHECK") != "1" or os.environ.get("GITHUB_EVENT_NAME") == "schedule":
+            raise RuntimeError("The historical voice comparison requires a render-only preview")
+        print("Narration: Edge", VOICE)
+        return await asyncio.wait_for(edge_words(text, path, VOICE), timeout=20)
     if os.environ.get("LOCAL_MEDIA_ONLY") == "1":
         from offline_narration import synthesize
 
@@ -193,21 +216,8 @@ async def tts_words(text, path):
         return []
     voices = [VOICE, "en-US-AndrewNeural", "en-US-GuyNeural", "en-US-AriaNeural"]
     for attempt, voice in enumerate(voices * 2):
-        words = []
         try:
-            try:
-                com = edge_tts.Communicate(text, voice, rate=RATE, boundary="WordBoundary")
-            except TypeError:
-                com = edge_tts.Communicate(text, voice, rate=RATE)
-            with open(path, "wb") as f:
-                async for ch in com.stream():
-                    if ch["type"] == "audio":
-                        f.write(ch["data"])
-                    elif ch["type"] == "WordBoundary":
-                        s = ch["offset"] / 1e7
-                        words.append((s, s + ch["duration"] / 1e7, ch["text"]))
-            if pathlib.Path(path).stat().st_size > 1000:
-                return words
+            return await edge_words(text, path, voice)
         except Exception as e:
             print("tts retry:", voice, repr(e)[:120])
         await asyncio.sleep(2 + attempt)

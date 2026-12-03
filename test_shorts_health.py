@@ -30,22 +30,23 @@ class ShortsHealthTests(unittest.TestCase):
             {"format": "showcase", "time": "20:00"},
             {"format": "trending", "time": "21:00"},
         ]
-        run = {"conclusion": "success", "html_url": "https://github.com/example/repo/actions/runs/42"}
+        run = {"id": 42, "conclusion": "success", "html_url": "https://github.com/example/repo/actions/runs/42"}
         runs = {f"{day}:kingdom": run, f"{day}:showcase": run}
         receipts = {
             f"{day}:world": {"state": "needs_reconciliation", "video_id": "pending-id"},
             f"{day}:kingdom": {"state": "published", "video_id": "public-id"},
         }
 
-        report, reconciled = publishing_report(day, slots, runs, receipts)
+        report, reconciled = publishing_report(day, slots, runs, receipts, {42: {"Record verified render and quality pass": "success"}})
 
         self.assertFalse(reconciled)
         self.assertIn("1 of 4 public uploads verified", report)
-        self.assertIn("| 08:00 | world | No run found | Upload needs reconciliation |", report)
+        self.assertIn("| 08:00 | world | No run found | — | — | Upload needs reconciliation |", report)
+        self.assertIn("Verified | Passed | [Public upload verified]", report)
         self.assertIn("https://www.youtube.com/shorts/public-id", report)
         self.assertNotIn("pending-id", report)
         self.assertIn("| 20:00 | showcase | [success]", report)
-        self.assertIn("| 21:00 | trending | No run found | No upload receipt |", report)
+        self.assertIn("| 21:00 | trending | No run found | — | — | No upload receipt |", report)
 
     def test_primary_and_backup_count_as_one_slot(self):
         runs = [

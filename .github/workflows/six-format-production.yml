@@ -64,7 +64,6 @@ jobs:
         with:
           python-version: "3.12"
       - uses: actions/setup-node@v5
-        if: vars.SHORTS_ANIMATION_ENABLED == 'true'
         with:
           node-version: "24"
       - name: Resolve format
@@ -120,6 +119,9 @@ jobs:
           else
             echo 'eligible=false' >> "$GITHUB_OUTPUT"
           fi
+      - name: Record verified render and quality pass
+        if: steps.render.outputs.eligible == 'true'
+        run: echo 'Media verified and quality checks passed.' >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7
         if: always()
         with:

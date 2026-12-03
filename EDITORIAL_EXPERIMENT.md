@@ -50,3 +50,9 @@ References
 
 - [Pixar in a Box on visual language](https://www.khanacademy.org/humanities/hass-storytelling/storytelling-pixar-in-a-box/storytelling-pixar-in-a-box/ah-piab-visual-language)
 - [Walt Disney Animation Studios on staging](https://cdn.disneyanimation.com/uploads/publications/SIGGRAPH_2025_The_Art_of_Crowds_Animation.pdf)
+
+## Town pilot
+
+The regular render check chooses the same reviewed town storyboard for both voice previews. The manual `historical_town_voice` input runs that storyboard with the earlier Edge voice. If Edge cannot synthesize the script, the preview fails so a fallback cannot be mistaken for the historical narrator. The default render continues to use Kokoro. Compare both exports at the same listening level and check pronunciation, caption timing and speech clarity at phone size.
+
+The daily workflow summary records render verification, quality and a verified public YouTube receipt separately. Use YouTube Studio for viewed-versus-swiped and audience retention. Compare the pilot and earlier town episodes at the same time since publication.

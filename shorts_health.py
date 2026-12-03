@@ -4,6 +4,7 @@ import os
 from datetime import datetime, time, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlencode
+from urllib.error import URLError
 from urllib.request import Request, urlopen
 
 from posting_schedule import CALGARY, recovery_slot, scheduled_slot
@@ -27,8 +28,21 @@ def daily_report(day, expected, total, runs):
     return "\n".join(lines), total == expected and not unsuccessful
 
 
-def publishing_report(day, slots, runs, receipts):
-    rows = ["| Calgary time | Format | Workflow | YouTube |", "|---|---|---|---|"]
+def media_result(steps):
+    if steps.get("Record verified render and quality pass") == "success":
+        return "Verified", "Passed"
+    render = steps.get("Render and verify media")
+    if render in {"failure", "cancelled"}:
+        return render.capitalize(), "Unconfirmed"
+    if render == "skipped":
+        return "Skipped", "—"
+    return "Unconfirmed", "Unconfirmed"
+
+
+def publishing_report(day, slots, runs, receipts, steps_by_run=None):
+    steps_by_run = steps_by_run or {}
+    rows = ["| Calgary time | Format | Workflow | Render | Quality | YouTube |",
+            "|---|---|---|---|---|---|"]
     published = 0
     unresolved = False
     for slot in slots:
@@ -39,6 +53,7 @@ def publishing_report(day, slots, runs, receipts):
         workflow = "No run found"
         if run:
             workflow = f"[{run['conclusion'] or run['status']}]({run['html_url']})"
+        media, quality = media_result(steps_by_run.get(run.get("id"), {})) if run else ("—", "—")
         if not receipt:
             youtube = "No upload receipt"
         elif receipt.get("state") == "published" and receipt.get("video_id"):
@@ -47,7 +62,7 @@ def publishing_report(day, slots, runs, receipts):
         else:
             youtube = "Upload needs reconciliation"
             unresolved = True
-        rows.append(f"| {slot['time']} | {kind} | {workflow} | {youtube} |")
+        rows.append(f"| {slot['time']} | {kind} | {workflow} | {media} | {quality} | {youtube} |")
     summary = f"{published} of {len(slots)} public uploads verified in the ledger."
     return "\n".join([summary, "", *rows]), not unresolved
 
@@ -74,6 +89,23 @@ def one_run_per_slot(day, runs):
     return per_slot
 
 
+def github_data(path):
+    url = os.environ.get("GITHUB_API_URL", "https://api.github.com")
+    request = Request(url + path, headers={"Authorization": f"Bearer {os.environ['GH_TOKEN']}",
+                                          "Accept": "application/vnd.github+json"})
+    with urlopen(request, timeout=15) as response:
+        return json.load(response)
+
+
+def render_steps(repo, run_id):
+    try:
+        data = github_data(f"/repos/{repo}/actions/runs/{run_id}/jobs")
+    except (URLError, TimeoutError):
+        return {}
+    return {step["name"]: step["conclusion"]
+            for job in data["jobs"] if job["name"] == "render" for step in job.get("steps", [])}
+
+
 def main():
     day = datetime.now(CALGARY).date() - timedelta(days=1)
     start = datetime.combine(day, time.min, CALGARY).astimezone(timezone.utc)
@@ -85,11 +117,7 @@ def main():
     })
     repo = os.environ["GITHUB_REPOSITORY"]
     path = f"/repos/{repo}/actions/workflows/six-format-production.yml/runs"
-    request = Request(f"{os.environ.get('GITHUB_API_URL', 'https://api.github.com')}{path}?{filters}",
-                      headers={"Authorization": f"Bearer {os.environ['GH_TOKEN']}",
-                               "Accept": "application/vnd.github+json"})
-    with urlopen(request, timeout=20) as response:
-        data = json.load(response)
+    data = github_data(f"{path}?{filters}")
     slots = json.loads(Path("posting_schedule.json").read_text())["slots"]
     runs = one_run_per_slot(day, data["workflow_runs"])
     report, healthy = daily_report(day, len(slots), len(runs), list(runs.values()))
@@ -98,7 +126,14 @@ def main():
         for path in Path("history/production").glob(f"{day}-*.json")
         if (receipt := json.loads(path.read_text())).get("slot")
     }
-    upload_report, reconciled = publishing_report(day, slots, runs, receipts)
+    by_id = {run["id"]: run for run in data["workflow_runs"]}
+    for slot, receipt in receipts.items():
+        if str(receipt.get("run_id", "")).isdigit():
+            recorded_run = by_id.get(int(receipt["run_id"]))
+            if recorded_run:
+                runs[slot] = recorded_run
+    steps = {run["id"]: render_steps(repo, run["id"]) for run in runs.values()}
+    upload_report, reconciled = publishing_report(day, slots, runs, receipts, steps)
     report += f"\n\n{upload_report}"
     healthy = healthy and reconciled
     quota_path = Path("history/youtube-quota.json")
