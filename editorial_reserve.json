@@ -379,6 +379,54 @@
         }
       ],
       "hero": "teal jacket black pants brown hair"
+    },
+    {
+      "title": "The Park That Rang Underfoot",
+      "description": "Every empty path rang like a bell.",
+      "full_story": "Oren stepped onto the park path and heard a bell under his shoe. The next stone sounded lower. A night of frost had turned every paving stone into a note. At noon a park worker would scatter grit, which dulled the sound as soon as it touched the stones. Oren's little sister was waiting by the gate with a cast on her leg. She had spent all week asking whether she could play outside again. He tried to bring her a ringing stone, but it went quiet the moment he lifted it. Then he noticed how far a note carried when the path was empty. He asked the worker to leave one strip clear while his sister chose the notes from her bench. Oren ran between the stones in the order she called. When she finally heard her tune from the gate, she made him play it twice. Then she helped him carry the grit.",
+      "scenes": [
+        {
+          "line": "Every paving stone rang underfoot.",
+          "image_prompt": "park blue jacket steps onto a stone beside the gate"
+        },
+        {
+          "line": "The next stone sounded much lower.",
+          "image_prompt": "park blue jacket steps sideways onto a larger paving stone"
+        },
+        {
+          "line": "Grit would quiet the whole path.",
+          "image_prompt": "park worker holds a bucket beside the stone path"
+        },
+        {
+          "line": "His sister waited by the gate.",
+          "image_prompt": "park girl sits on a bench beside the open gate"
+        },
+        {
+          "line": "A lifted stone fell completely silent.",
+          "image_prompt": "park blue jacket crouches holding a small grey stone"
+        },
+        {
+          "line": "Notes carried across the empty path.",
+          "image_prompt": "park wide view of a clear path from gate to fountain"
+        },
+        {
+          "line": "The worker left one strip clear.",
+          "image_prompt": "park worker spreads grit beside a strip of bare stones"
+        },
+        {
+          "line": "His sister chose the notes first.",
+          "image_prompt": "park girl points along the path from her bench"
+        },
+        {
+          "line": "Oren played her tune with footsteps.",
+          "image_prompt": "park blue jacket runs between stones near the fountain"
+        },
+        {
+          "line": "Then they carried the grit together.",
+          "image_prompt": "park siblings each hold one side of a small bucket"
+        }
+      ],
+      "hero": "blue jacket black pants brown hair"
     }
   ],
   "kingdom": [
@@ -761,6 +809,54 @@
         }
       ],
       "hero": "teal jacket black pants brown hair"
+    },
+    {
+      "title": "The Ferry With No Return Bell",
+      "description": "People could call the ferry from only one bank.",
+      "full_story": "The ferry crossed the river whenever someone rang the iron bell. After a flood swept away the bell on the far bank, the captain could hear calls from only one side. The council ordered the ferry to cross every hour, even if it carried nobody. By the third day the captain could barely lift an oar. Nessa watched a farmer wave from the far pier. From the landing the wave was too small to see, but the empty ferry had a tall pole meant for hanging a lamp. She asked the captain to carry a second pole across on his next trip. They fixed it to the far pier and tied a bright cloth to a rope through its top. A waiting passenger could raise it from the ground, and the captain could lower it after docking. The farmer took the first trip under the new signal. He brought the captain a basket of pears.",
+      "scenes": [
+        {
+          "line": "The flood took the return bell.",
+          "image_prompt": "park riverside wide view of bare pier beside the wooden ferry"
+        },
+        {
+          "line": "Only one bank could summon boats.",
+          "image_prompt": "park riverside blue jacket stands beside a bell on the near pier"
+        },
+        {
+          "line": "The captain rowed empty trips anyway.",
+          "image_prompt": "park riverside captain rows an empty wooden ferry past the pier"
+        },
+        {
+          "line": "A farmer waved from across the river.",
+          "image_prompt": "park riverside farmer raises one arm on the distant wooden pier"
+        },
+        {
+          "line": "Nessa spotted the ferry's tall pole.",
+          "image_prompt": "park riverside blue jacket points toward the pole on the ferry"
+        },
+        {
+          "line": "They fixed another to the pier.",
+          "image_prompt": "park riverside captain and blue jacket set a pole beside the landing"
+        },
+        {
+          "line": "A cloth rose above the water.",
+          "image_prompt": "park riverside farmer pulls a rope under a bright orange cloth"
+        },
+        {
+          "line": "The captain saw it from shore.",
+          "image_prompt": "park riverside captain looks across the water from the near pier"
+        },
+        {
+          "line": "He lowered it after tying up.",
+          "image_prompt": "park riverside captain lowers the orange cloth beside the moored ferry"
+        },
+        {
+          "line": "The farmer brought pears on board.",
+          "image_prompt": "park riverside farmer steps onto the ferry holding a wicker basket"
+        }
+      ],
+      "hero": "blue jacket black pants brown hair"
     }
   ],
   "town": [
