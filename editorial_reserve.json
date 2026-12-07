@@ -427,6 +427,54 @@
         }
       ],
       "hero": "blue jacket black pants brown hair"
+    },
+    {
+      "title": "The Windows That Borrowed Morning",
+      "description": "A square of morning goes where it is needed.",
+      "full_story": "On the shortest day, Asha found that the library windows could hold a square of dawn after sunrise. The light stayed in the glass until someone opened the latch. Across the street, the school stairs were dark because a storm had knocked out the lamps. Asha tried to carry the bright window across, but its heavy frame would not budge. Then the librarian turned an old mirror toward the window. A bright patch moved along the pavement. Asha borrowed two standing mirrors from the school and lined them up at the curb. When she opened the latch, the stored light jumped across both mirrors and lit the stairs. The last pupil reached the door before the square shrank away. The next morning, the librarian left the mirror beside the latch. Asha drew a chalk mark where the first mirror needed to stand.",
+      "scenes": [
+        {
+          "line": "The library window held a square of dawn.",
+          "image_prompt": "library close view of a glowing square on the window"
+        },
+        {
+          "line": "The latch could release the stored light.",
+          "image_prompt": "library Asha points to the window latch"
+        },
+        {
+          "line": "Across the street, the school stairs were dark.",
+          "image_prompt": "street wide shot of dark stairs at the blue roof school"
+        },
+        {
+          "line": "Asha could not move the frame.",
+          "image_prompt": "library Asha pushes the heavy window frame"
+        },
+        {
+          "line": "The librarian angled an old mirror.",
+          "image_prompt": "library librarian tilts a mirror toward the window"
+        },
+        {
+          "line": "A patch of light crossed the pavement.",
+          "image_prompt": "street overhead view of a golden patch crossing pavement"
+        },
+        {
+          "line": "Asha set two mirrors by the curb.",
+          "image_prompt": "street Asha lines up standing mirrors by the school"
+        },
+        {
+          "line": "She opened the library latch.",
+          "image_prompt": "library close view of Asha opening the latch"
+        },
+        {
+          "line": "The stored dawn lit the school steps.",
+          "image_prompt": "street school steps glow as a pupil climbs"
+        },
+        {
+          "line": "The mirror stayed beside the latch.",
+          "image_prompt": "library mirror stands next to the closed window"
+        }
+      ],
+      "hero": "brown hair teal jacket dark trousers"
     }
   ],
   "kingdom": [
@@ -857,6 +905,54 @@
         }
       ],
       "hero": "blue jacket black pants brown hair"
+    },
+    {
+      "title": "The Queen Who Moved Market Day",
+      "description": "A market changes days so the growers can attend.",
+      "full_story": "Queen Nera arrived at the market and found the vegetable tables bare. The weekly market fell on the day every grower had to clear the shared irrigation ditch. The merchants asked her to fine farmers who failed to show up. Nera inspected the ditch and saw it would flood the lower plots if the farmers left early. She tried opening the market after dusk, but shoppers could not see what they were buying. Then she noticed the square stood vacant the morning after ditch work. She offered merchants one trial on that morning, with the same stalls and fees. Growers rolled in their carts, and shoppers could inspect the produce in sunlight. When the trial ended, the merchants themselves moved the market sign. The old market day became a workday at the ditch. They kept the same opening bell.",
+      "scenes": [
+        {
+          "line": "Every vegetable table stood empty.",
+          "image_prompt": "market queen walks past empty vegetable tables"
+        },
+        {
+          "line": "The growers were clearing the ditch.",
+          "image_prompt": "park farmers shovel dirt from a narrow ditch"
+        },
+        {
+          "line": "Merchants asked the queen for fines.",
+          "image_prompt": "market merchants gather beside the queen by empty stalls"
+        },
+        {
+          "line": "Leaving early would flood the lower plots.",
+          "image_prompt": "park queen points to water pooled above low beds"
+        },
+        {
+          "line": "She tried opening the market after dark.",
+          "image_prompt": "market queen stands with merchants at dusk"
+        },
+        {
+          "line": "Shoppers could hardly see the produce.",
+          "image_prompt": "market shopper holds a vegetable in dim light"
+        },
+        {
+          "line": "The next morning, the square was free.",
+          "image_prompt": "market wide sunrise view of the empty square"
+        },
+        {
+          "line": "Nera offered one trial with the same fees.",
+          "image_prompt": "market queen hands a notice to merchants"
+        },
+        {
+          "line": "Growers rolled in before the shoppers.",
+          "image_prompt": "market farmers push carts past bright stalls"
+        },
+        {
+          "line": "The merchants moved the sign themselves.",
+          "image_prompt": "market two merchants carry the market sign"
+        }
+      ],
+      "hero": "brown hair teal jacket dark trousers"
     }
   ],
   "town": [
@@ -1191,6 +1287,54 @@
         }
       ],
       "hero": "teal jacket black pants brown hair"
+    },
+    {
+      "title": "The Bench With One Short Leg",
+      "description": "A student finds a way to keep a bus stop bench steady.",
+      "full_story": "Eli stopped at the clock tower after school and saw his grandfather waiting for the bus on his feet. The old bench rocked whenever someone sat at the far end. Eli tried wedging a stone beneath the short leg, but a bus shook the stone loose. A shopkeeper offered to replace the bench, though a new one would take a week. When Eli crouched to pick up the stone, he noticed a second set of bolt holes in the pavement. The stop had once faced the other direction. With the shopkeeper holding one end, he turned the bench and aligned it with the older holes. The short leg rested on a raised paving stone. His grandfather sat down and rubbed his knees. When the next bus passed, the bench stayed still. Eli swept the grit away from the raised stone.",
+      "scenes": [
+        {
+          "line": "Grandpa waited for the bus standing up.",
+          "image_prompt": "street older man stands beside clock tower bench"
+        },
+        {
+          "line": "The bench rocked at the far end.",
+          "image_prompt": "street Eli presses one end of the tilted bench"
+        },
+        {
+          "line": "A passing bus shook his wedge loose.",
+          "image_prompt": "street small stone slips from under a bench leg"
+        },
+        {
+          "line": "A replacement would take a week.",
+          "image_prompt": "street shopkeeper examines the bench with Eli"
+        },
+        {
+          "line": "Eli found another set of bolt holes.",
+          "image_prompt": "street close view of holes beside Eli’s hand"
+        },
+        {
+          "line": "The stop once faced the other way.",
+          "image_prompt": "street Eli looks from the holes toward the road"
+        },
+        {
+          "line": "The shopkeeper helped him turn the bench.",
+          "image_prompt": "street two figures lift opposite ends of a bench"
+        },
+        {
+          "line": "The short leg reached a higher stone.",
+          "image_prompt": "street close view of bench leg on a raised paver"
+        },
+        {
+          "line": "Grandpa finally sat and rested his knees.",
+          "image_prompt": "street older man sits by the clock tower"
+        },
+        {
+          "line": "The next bus passed without a wobble.",
+          "image_prompt": "street steady bench in foreground as a bus passes"
+        }
+      ],
+      "hero": "brown hair teal jacket dark trousers"
     }
   ],
   "power": [
@@ -1477,6 +1621,54 @@
         }
       ],
       "hero": "red jacket black pants"
+    },
+    {
+      "title": "The Power That Slowed a Falling Thing",
+      "description": "One slow fall gives a class time to act.",
+      "full_story": "Nia discovered that she could slow one falling object by pointing at it. She caught a pencil without getting up, then tried to hold it in the air. It kept sinking, just more slowly. On the school steps, a student carrying a model bridge tripped. The bridge fell toward the street as a delivery cart approached. Nia pointed at the model and it slowed, but she could not carry it while keeping her hand steady. She called for the student to grab the far end while she stepped between the cart and the curb. The driver stopped. The student caught the model just before its last beam touched the pavement. Back inside, the class tested the bridge with a stack of books. It held every one. Nia kept her arm steady until the student had both feet planted.",
+      "scenes": [
+        {
+          "line": "Nia could slow one falling object.",
+          "image_prompt": "classroom Nia points at a pencil above her desk"
+        },
+        {
+          "line": "The pencil kept sinking toward her hand.",
+          "image_prompt": "classroom close view of pencil above an open palm"
+        },
+        {
+          "line": "A student tripped with a model bridge.",
+          "image_prompt": "street student stumbles on school steps with a model"
+        },
+        {
+          "line": "The bridge fell toward the road.",
+          "image_prompt": "street low shot of falling model near curb"
+        },
+        {
+          "line": "A delivery cart approached the curb.",
+          "image_prompt": "street cart rolls toward the school steps"
+        },
+        {
+          "line": "Nia pointed and the bridge slowed.",
+          "image_prompt": "street Nia points toward a suspended model bridge"
+        },
+        {
+          "line": "She called for help from the curb.",
+          "image_prompt": "street Nia calls to a student on the steps"
+        },
+        {
+          "line": "The driver stopped short of the model.",
+          "image_prompt": "street delivery cart stops beside the curb"
+        },
+        {
+          "line": "The student caught the last beam.",
+          "image_prompt": "street student catches a model just above pavement"
+        },
+        {
+          "line": "Their bridge held a stack of books.",
+          "image_prompt": "classroom stack of books rests on a model bridge"
+        }
+      ],
+      "hero": "brown hair teal jacket dark trousers"
     }
   ],
   "mystery": [
