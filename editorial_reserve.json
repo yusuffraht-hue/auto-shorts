@@ -475,6 +475,54 @@
         }
       ],
       "hero": "brown hair teal jacket dark trousers"
+    },
+    {
+      "title": "The Park Where Shadows Stayed",
+      "description": "A shadow can stay put after its owner moves.",
+      "full_story": "On a cloudless afternoon, Mina noticed that the park gate had opened but its shadow still lay across the path. When she moved a stool, its shadow stayed behind too. The librarian explained that the shadows always returned when the evening bell rang. Across the park, volunteers were setting out seedlings for a school sale. The young plants were wilting while they waited for the buyers. Mina tried dragging a heavy canopy over the tables, but its frame caught against a bench. Instead, the volunteers moved the tables onto the bandstand shadow left earlier that morning. Mina rolled a cart under the last narrow strip and set the smallest plants there. The buyers carried away every seedling before the bell sounded. When the old shadows finally moved, the volunteers could see the empty tables in the sunlight.",
+      "scenes": [
+        {
+          "line": "The open gate left its shadow behind.",
+          "image_prompt": "park open gate beside a shadow across the path"
+        },
+        {
+          "line": "Mina moved a stool to check.",
+          "image_prompt": "park girl in yellow slides a stool sideways"
+        },
+        {
+          "line": "Its shadow stayed on the path.",
+          "image_prompt": "park low view of a shadow beside the moved stool"
+        },
+        {
+          "line": "The evening bell would reset them.",
+          "image_prompt": "park librarian points toward the distant clock tower"
+        },
+        {
+          "line": "Seedlings were wilting at the sale.",
+          "image_prompt": "park volunteers check drooping seedlings on a table"
+        },
+        {
+          "line": "The canopy caught on a bench.",
+          "image_prompt": "park girl pulls canopy leg against a bench"
+        },
+        {
+          "line": "The old bandstand shadow was wider.",
+          "image_prompt": "park broad patch of shade beyond the bandstand"
+        },
+        {
+          "line": "They carried tables into the shade.",
+          "image_prompt": "park two volunteers carry seedling table into shade"
+        },
+        {
+          "line": "Buyers took the plants before evening.",
+          "image_prompt": "park buyer carries a seedling away from the table"
+        },
+        {
+          "line": "The bell rang over empty tables.",
+          "image_prompt": "park wide shot of empty tables in evening light"
+        }
+      ],
+      "hero": "short brown hair yellow rain jacket dark trousers"
     }
   ],
   "kingdom": [
@@ -1335,6 +1383,54 @@
         }
       ],
       "hero": "brown hair teal jacket dark trousers"
+    },
+    {
+      "title": "The Lost Umbrella With Two Handles",
+      "description": "A repair gives away who owns an umbrella.",
+      "full_story": "The library had collected six black umbrellas after a rainy book sale. Sam was sorting them when a man asked for one with two handles. Sam counted the hooks and found only ordinary curved grips. The man had to leave for his bus, so Sam asked him to describe what he meant. His daughter held a loop halfway up the umbrella so they could walk together without bumping shoulders. Sam opened each umbrella near the library entrance. On the last one, a strip of cloth unfolded from the strap that kept it closed. Someone had stitched the strap into a second loop. Sam carried it to the bus stop just as the man and his daughter joined the line. She reached for the loop without looking. They walked toward the bus side by side while the rain fell again.",
+      "scenes": [
+        {
+          "line": "Six black umbrellas filled the stand.",
+          "image_prompt": "library wide view of umbrella stand beside entrance"
+        },
+        {
+          "line": "One owner asked for two handles.",
+          "image_prompt": "library man gestures toward Sam at the umbrella stand"
+        },
+        {
+          "line": "Sam found only ordinary curved grips.",
+          "image_prompt": "library close view of identical curved umbrella handles"
+        },
+        {
+          "line": "The other handle was a loop.",
+          "image_prompt": "library man describes a small loop with his fingers"
+        },
+        {
+          "line": "His daughter held it halfway up.",
+          "image_prompt": "library man points midway up a closed umbrella"
+        },
+        {
+          "line": "Sam opened each umbrella by the door.",
+          "image_prompt": "library Sam opens a black umbrella beside entrance"
+        },
+        {
+          "line": "A cloth loop unfolded from the strap.",
+          "image_prompt": "library close view of cloth loop sliding from strap"
+        },
+        {
+          "line": "Sam caught them at the bus stop.",
+          "image_prompt": "street Sam carries umbrella toward father and daughter"
+        },
+        {
+          "line": "She reached straight for the loop.",
+          "image_prompt": "street close view of small hand taking cloth loop"
+        },
+        {
+          "line": "They walked together through the rain.",
+          "image_prompt": "street father and daughter walk under the open umbrella"
+        }
+      ],
+      "hero": "short brown hair yellow rain jacket dark trousers"
     }
   ],
   "power": [
