@@ -1,3 +1,4 @@
+import json
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -5,7 +6,7 @@ from datetime import datetime, timezone
 from unittest.mock import patch
 
 from posting_schedule import planned_slot_time, recovery_slot, scheduled_slot
-from shorts_release import already_reserved, authorized_recovery, quota_active, quota_reset, route, scheduled_block
+from shorts_release import already_reserved, authorized_recovery, publish, quota_active, quota_reset, route, scheduled_block
 from trend_video import select_topic
 
 
@@ -87,6 +88,40 @@ class ShortsReleaseTests(unittest.TestCase):
                 route()
             self.assertEqual(output.read_text(), "proceed=false\n")
             check_slot.assert_not_called()
+
+    def test_private_canary_fails_closed_without_verified_zero_cost(self):
+        env = {"PUBLISH_MODE": "canary", "GITHUB_RUN_ATTEMPT": "1"}
+        with patch.dict("os.environ", env, clear=True), patch(
+            "post_youtube.publisher_from_env"
+        ) as publisher:
+            with self.assertRaisesRegex(RuntimeError, r"hard \$0"):
+                publish("world", "manual")
+            publisher.assert_not_called()
+
+    def test_quota_pause_creates_receipt_without_provider_or_reservation(self):
+        with TemporaryDirectory() as folder:
+            out = Path(folder)
+            quota = out / "quota.json"
+            quota.write_text('{"resume_at": "2099-01-01T00:00:00+00:00"}')
+            (out / "quality-report.json").write_text('{"passed": true}')
+            (out / "youtube-pending.json").write_text('{"quality_passed": true, "content_key": "world"}')
+            env = {"PUBLISH_MODE": "public", "GITHUB_RUN_ATTEMPT": "1",
+                   "GITHUB_EVENT_NAME": "schedule", "GITHUB_REF": "refs/heads/main",
+                   "SHORTS_PUBLIC_VERIFIED": "true", "COMPOSIO_ZERO_COST_CONFIRMED": "true",
+                   "GITHUB_RUN_ID": "123"}
+            key = "2026-12-07:world"
+            with patch.dict("os.environ", env, clear=True), patch(
+                "shorts_release.OUT", out
+            ), patch("shorts_release.QUOTA", quota), patch("shorts_release.verify_media"), patch(
+                "shorts_release.git"
+            ), patch("shorts_release.persist") as persist, patch(
+                "post_youtube.publisher_from_env"
+            ) as publisher:
+                publish("world", key)
+                publisher.assert_not_called()
+                persist.assert_not_called()
+            self.assertEqual(json.loads((out / "youtube-receipt.json").read_text()),
+                             {"state": "quota_paused", "slot": key, "upload_attempted": False})
 
     def test_quota_pause_ends_at_pacific_midnight_in_both_seasons(self):
         for month, reset_hour in [(7, 7), (11, 8)]:

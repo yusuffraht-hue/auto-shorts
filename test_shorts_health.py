@@ -1,7 +1,7 @@
-from datetime import date
+from datetime import date, datetime, timezone
 import unittest
 
-from shorts_health import daily_report, one_run_per_slot, publishing_report
+from shorts_health import daily_report, one_run_per_slot, publishing_report, run_lookup_window
 
 
 class ShortsHealthTests(unittest.TestCase):
@@ -46,6 +46,30 @@ class ShortsHealthTests(unittest.TestCase):
         self.assertNotIn("pending-id", report)
         self.assertIn("| 20:00 | showcase | [success]", report)
         self.assertIn("| 21:00 | trending | No run found | No upload receipt |", report)
+
+    def test_a_green_job_without_receipt_is_not_healthy(self):
+        day = date(2026, 12, 6)
+        slots = [{"format": "kingdom", "time": "10:00"}]
+        runs = {f"{day}:kingdom": {"conclusion": "success", "html_url": "https://example.org/run"}}
+        self.assertFalse(publishing_report(day, slots, runs, {})[1])
+        receipt = {"state": "published", "video_id": "verified-id"}
+        self.assertTrue(publishing_report(day, slots, runs, {f"{day}:kingdom": receipt})[1])
+
+    def test_query_includes_late_evening_slots_after_utc_midnight(self):
+        day = date(2026, 12, 6)
+        start, end = run_lookup_window(day, [{"time": "21:00"}])
+        self.assertEqual(start, datetime(2026, 12, 6, 6, tzinfo=timezone.utc))
+        self.assertEqual(end, datetime(2026, 12, 7, 14, 59, 59, tzinfo=timezone.utc))
+
+    def test_receipt_run_is_not_hidden_by_successful_backup(self):
+        day = date(2026, 12, 6)
+        primary = {"id": 42, "display_title": "Short 0 14 * * *",
+                   "created_at": "2026-12-06T14:06:00Z", "conclusion": "failure"}
+        backup = {"id": 43, "display_title": "Short 19 14 * * *",
+                  "created_at": "2026-12-06T14:21:00Z", "conclusion": "success"}
+        key = f"{day}:world"
+        result = one_run_per_slot(day, [backup, primary], {key: {"run_id": "42"}})
+        self.assertEqual(result, {key: primary})
 
     def test_primary_and_backup_count_as_one_slot(self):
         runs = [
