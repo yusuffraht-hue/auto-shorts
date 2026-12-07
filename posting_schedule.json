@@ -28,10 +28,6 @@
     {
       "format": "showcase",
       "time": "20:00"
-    },
-    {
-      "format": "trending",
-      "time": "21:00"
     }
   ],
   "skip_if_quality_or_compliance_fails": true,

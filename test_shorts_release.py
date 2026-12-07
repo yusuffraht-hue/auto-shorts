@@ -10,21 +10,29 @@ from trend_video import select_topic
 
 
 class ShortsReleaseTests(unittest.TestCase):
-    def test_eight_slots_and_delayed_run_use_calgary_date(self):
+    def test_seven_slots_and_delayed_run_use_calgary_date(self):
         expected = {14: "world", 16: "kingdom", 18: "town", 20: "power", 22: "mystery",
-                    0: "analysis", 2: "showcase", 3: "trending"}
+                    0: "analysis", 2: "showcase"}
         for hour, kind in expected.items():
             with self.subTest(kind=kind):
                 creation = datetime(2026, 11, 27 if hour < 6 else 26, hour, 31, tzinfo=timezone.utc)
                 self.assertEqual(scheduled_slot(f"0 {hour} * * *", creation),
                                  {"format": kind, "key": f"2026-11-26:{kind}"})
         late_run = datetime(2026, 11, 27, 12, 36, tzinfo=timezone.utc)
-        slot = scheduled_slot("19 3 * * *", late_run)
-        self.assertEqual(slot, {"format": "trending", "key": "2026-11-26:trending"})
+        slot = scheduled_slot("19 2 * * *", late_run)
+        self.assertEqual(slot, {"format": "showcase", "key": "2026-11-26:showcase"})
         self.assertEqual(planned_slot_time(slot["key"]),
-                         datetime(2026, 11, 27, 3, tzinfo=timezone.utc))
+                         datetime(2026, 11, 27, 2, tzinfo=timezone.utc))
         with self.assertRaisesRegex(ValueError, "too late"):
-            scheduled_slot("0 3 * * *", datetime(2026, 11, 27, 15, tzinfo=timezone.utc))
+            scheduled_slot("0 2 * * *", datetime(2026, 11, 27, 14, tzinfo=timezone.utc))
+
+    def test_trending_production_slot_is_disabled(self):
+        now = datetime(2026, 12, 7, 3, 45, tzinfo=timezone.utc)
+        for cron in ("0 3 * * *", "19 3 * * *"):
+            with self.subTest(cron=cron), self.assertRaisesRegex(ValueError, "configured posting slot"):
+                scheduled_slot(cron, now)
+        with self.assertRaisesRegex(ValueError, "Unknown posting slot"):
+            recovery_slot("2026-12-06:trending", now)
 
     def test_dispatch_recovers_original_slot_only_in_the_due_window(self):
         key = "2026-11-26:showcase"

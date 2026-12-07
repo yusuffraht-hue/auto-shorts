@@ -1,4 +1,4 @@
-name: Eight-format production
+name: Seven-format production
 run-name: Short ${{ github.event.schedule || inputs.recovery_slot || inputs.format }}
 
 on:
@@ -11,7 +11,6 @@ on:
     - cron: "0 22 * * *"
     - cron: "0 0 * * *"
     - cron: "0 2 * * *"
-    - cron: "0 3 * * *"
     # Try the same slot again away from the top of the hour if GitHub misses it.
     - cron: "19 14 * * *"
     - cron: "19 16 * * *"
@@ -20,13 +19,12 @@ on:
     - cron: "19 22 * * *"
     - cron: "19 0 * * *"
     - cron: "19 2 * * *"
-    - cron: "19 3 * * *"
   workflow_dispatch:
     inputs:
       format:
         description: Episode format
         type: choice
-        options: [world, kingdom, town, power, mystery, analysis, showcase, trending]
+        options: [world, kingdom, town, power, mystery, analysis, showcase]
         required: true
       recovery_slot:
         description: Recover a due Calgary slot using YYYY-MM-DD:format
@@ -48,10 +46,11 @@ concurrency:
 jobs:
   render:
     if: >-
-      (github.event_name == 'workflow_dispatch' && !inputs.recovery_slot) ||
-      (vars.SHORTS_DAILY_ENABLED == 'true' && github.ref == 'refs/heads/main' &&
-       (github.event_name == 'schedule' ||
-        (inputs.recovery_slot && github.actor == github.repository_owner && !inputs.upload)))
+      inputs.format != 'trending' &&
+      ((github.event_name == 'workflow_dispatch' && !inputs.recovery_slot) ||
+       (vars.SHORTS_DAILY_ENABLED == 'true' && github.ref == 'refs/heads/main' &&
+        (github.event_name == 'schedule' ||
+         (inputs.recovery_slot && github.actor == github.repository_owner && !inputs.upload))))
     runs-on: ubuntu-24.04
     timeout-minutes: 55
     outputs:
@@ -89,7 +88,7 @@ jobs:
         run: |
           packages=(ffmpeg fonts-dejavu-core)
           case "$FORMAT" in
-            analysis|showcase|trending) ;;
+            analysis|showcase) ;;
             *) packages+=(blender) ;;
           esac
           sudo apt-get -o Acquire::Retries=1 update
@@ -97,7 +96,7 @@ jobs:
           pip install -r requirements.txt Pillow
           pip install faster-whisper==1.2.1 || echo 'Speech alignment unavailable, using fallback captions'
           case "$FORMAT" in
-            analysis|trending|showcase) ;;
+            analysis|showcase) ;;
             *) if [[ "$SHORTS_ANIMATION" == 1 ]]; then npm ci --prefix animation || echo 'Animation unavailable, using Blender'; fi ;;
           esac
           if [[ "$FORMAT" == showcase ]]; then

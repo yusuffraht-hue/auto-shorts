@@ -62,7 +62,7 @@ python -m unittest discover -v
 
 ## Eight daily Shorts
 
-The production workflow uses Alberta Time (UTC−6) with no end date. The Roblox game trend engine is separate from the Trending Topics Shorts.
+The production workflow uses Alberta Time (UTC−6) with no end date. The Roblox game trend engine operates separately.
 
 | Calgary time | Format |
 | --- | --- |
@@ -73,9 +73,8 @@ The production workflow uses Alberta Time (UTC−6) with no end date. The Roblox
 | 4 PM | Mystery Files |
 | 6 PM | Anime & Novel Stories |
 | 8 PM | Useful Web Lab Showcase |
-| 9 PM | Trending Topics |
 
-Render tests exercise local speech, FFmpeg, Blender or illustrated explainers, and the real Web Lab demo in an isolated browser. The showcase verifies a production deployment against the public release manifest and skips projects without a verified demo. Trending Topics uses a current Hacker News ranking to choose a sourced, reviewed tech explainer. It skips when none of the stories qualify.
+Render tests exercise local speech, FFmpeg, Blender or illustrated explainers, and the real Web Lab demo in an isolated browser. The showcase verifies a production deployment against the public release manifest and skips projects without a verified demo.
 
 Production jobs run when `SHORTS_DAILY_ENABLED=true`. Public publishing additionally requires `SHORTS_PUBLIC_VERIFIED=true` after a successful private canary from this workflow, and `COMPOSIO_ZERO_COST_CONFIRMED=true` after verifying that the Composio project has a hard $0 limit. Use the manual production dispatch with `upload=true` for the canary. Check the processed private video ID and disclosure in the workflow receipt. Showcase public publishing also requires the verified channel profile link flag. Keep Cloudflare inference disabled while free usage is unverified. The production renderer uses local media and one unused, reviewed script per story slot. Append new scripts to each format's ordered list in `editorial_reserve.json`. Anime and novel scripts need a matching reviewed topic and primary source in `editorial_topics.json`. The render check previews the newest entry in each list. If a list is exhausted, the production slot records a skip.
 
@@ -87,7 +86,7 @@ If neither GitHub cron starts, an external scheduler can request the original sl
 
 ### Animated Short preview
 
-The eight-format render check runs without upload credentials. It uses a reusable
+The seven-format render check runs without upload credentials. It uses a reusable
 Three.js scene for the five original story formats. The shot planner maps the reviewed
 story to known sets, camera movements, props, and effects. Blender remains the
 production fallback. Set `SHORTS_ANIMATION_ENABLED=true` after reviewing the
