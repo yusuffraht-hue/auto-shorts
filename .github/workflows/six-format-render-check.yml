@@ -7,6 +7,7 @@ on:
       - ".github/workflows/six-format-*.yml"
       - "blender/**"
       - "animation/**"
+      - "composition/**"
       - "caption_timing.py"
       - "shots.py"
       - "editorial*.json"
@@ -65,7 +66,21 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
-          python shorts_release.py render "$FORMAT"
+          if [[ "$FORMAT" == showcase ]]; then
+            python shorts_release.py render "$FORMAT"
+          else
+            ln -s "$GITHUB_WORKSPACE/animation/node_modules" composition/animation/node_modules
+            preview_series=town
+            if [[ "$FORMAT" == analysis ]]; then preview_series=anime; fi
+            if [[ "$FORMAT" == world ]]; then
+              (cd composition && PYTHONPATH="$GITHUB_WORKSPACE" python -m unittest discover)
+            fi
+            PYTHONPATH="$GITHUB_WORKSPACE" DRAFT_COMPOSITION_ONLY=1 LOCAL_MEDIA_ONLY=1 DRY_RUN=true \
+              SHORTS_OUTPUT="$GITHUB_WORKSPACE/out" SERIES="$preview_series" ORIGINAL_FORMAT="$FORMAT" \
+              EDITORIAL_RESERVE_ONLY=1 python composition/preview_engine.py
+            test ! -e out/youtube-pending.json
+            test ! -e out/youtube-receipt.json
+          fi
           if [[ "$FORMAT" == showcase && ! -s out/final.mp4 ]]; then
             python lab_promo.py --sample screenshot-cleaner
             cp out/lab-promo/final.mp4 out/final.mp4
