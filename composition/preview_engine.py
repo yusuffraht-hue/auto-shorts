@@ -472,13 +472,22 @@ def animate_town(data, audio, *, spec=None):
     return spec["shots"]
 
 
-def build_video(data, *, denoise=8, animate=False):
+def compose_named_experiment(animate):
+    return (animate and composition_mode() and editorial_preview()
+            and os.environ.get("TOWN_COAT_PREVIEW_TITLE")=="Grandma's Last Button")
+
+
+def build_video(data, *, denoise=8, animate=False, authored_plan=None):
     hero = data.get("hero") or "a friendly blocky toy character with a bright jacket"
     seed = random.randint(1, 10**6)  # one seed for the whole video keeps the look consistent
     composed_kind=data.get("_composed_kind") if composition_mode() else None
     visual_requirements = shots.has_visual_requirements(data)
     plan = None
-    if composed_kind and composed_kind!="analysis":
+    if authored_plan is not None:
+        if not compose_named_experiment(animate):
+            raise ValueError("Override plans require a named offline animation experiment")
+        plan=authored_plan
+    elif composed_kind and composed_kind!="analysis":
         if not animate:
             raise ValueError("Composed scenes require their animation renderer")
         plan=reviewed_registry.plan_for_validated(composed_kind,data)
@@ -506,7 +515,7 @@ def build_video(data, *, denoise=8, animate=False):
             animated_shots = animate_town(data, audio, spec=plan) if plan else animate_town(data, audio)
         except (OSError, ValueError, subprocess.SubprocessError) as error:
             print(f"Animation failed ({type(error).__name__})")
-            if composed_kind or visual_requirements or os.environ.get("RENDER_CHECK") == "1" or town_release_gate():
+            if plan or composed_kind or visual_requirements or os.environ.get("RENDER_CHECK") == "1" or town_release_gate():
                 raise
             blender_stills(data)
     clips = [make_clip(i, scene, hero, seed, data["style"], denoise=denoise,

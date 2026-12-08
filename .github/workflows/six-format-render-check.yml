@@ -87,6 +87,28 @@ jobs:
             python -c 'from pathlib import Path; from shorts_release import verify_media; verify_media(Path("out/final.mp4"))'
           fi
           test -s out/final.mp4 && test -s out/media-report.json
+      - name: Verify the named second Town preview without upload
+        if: matrix.format == 'town'
+        env:
+          TOWN_COAT_PREVIEW_TITLE: "Grandma's Last Button"
+        run: |
+          PYTHONPATH="$GITHUB_WORKSPACE" DRAFT_COMPOSITION_ONLY=1 LOCAL_MEDIA_ONLY=1 DRY_RUN=true \
+            SHORTS_OUTPUT="$GITHUB_WORKSPACE/out/coat" SERIES=town ORIGINAL_FORMAT=town \
+            python composition/preview_coat.py
+          test ! -e out/coat/youtube-pending.json
+          test ! -e out/coat/youtube-receipt.json
+      - uses: actions/upload-artifact@v7
+        if: matrix.format == 'town'
+        with:
+          name: render-town-coat-experiment
+          path: |
+            out/coat/final.mp4
+            out/coat/story.txt
+            out/coat/quality-report.json
+            out/coat/media-report.json
+            out/coat/animation-spec.json
+          retention-days: 2
+          if-no-files-found: error
       - uses: actions/upload-artifact@v7
         if: always()
         with:

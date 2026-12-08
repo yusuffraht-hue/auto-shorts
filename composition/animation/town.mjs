@@ -1,3 +1,4 @@
+import { buttonStage } from './button-stage.mjs';
 import { worldStage } from './world-stage.mjs';
 import { mysteryStage } from './mystery-stage.mjs';
 import { kingdomStage } from './kingdom-stage.mjs';
@@ -432,7 +433,7 @@ function roomDoorPair(parent, focusX) {
 const fog = new T.FogExp2(0x79a3cf, .05);
 scene.fog = fog;
 
-const episodeStages=[worldStage,mysteryStage,kingdomStage].map(make=>make({T,box,mesh,pool,circle}));
+const episodeStages=[worldStage,mysteryStage,kingdomStage,buttonStage].map(make=>make({T,box,mesh,pool,circle}));
 let episodeStage=null;
 
 function setup(next) {
