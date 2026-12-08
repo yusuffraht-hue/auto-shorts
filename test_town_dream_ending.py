@@ -20,9 +20,11 @@ class TownDreamEndingTest(unittest.TestCase):
         self.history = {"episodes": [], "works": {}, "log": {}}
         self.environment = {"SHORTS_ANIMATION": "1", "EDITORIAL_RESERVE_ONLY": "1", "ORIGINAL_FORMAT": "town"}
 
-    def test_exact_revised_script_has_a_paid_off_choice_and_no_old_review(self):
+    def test_exact_revised_script_has_a_paid_off_choice_and_a_fresh_review(self):
         self.assertTrue(quality.check(self.story)["passed"])
-        self.assertFalse(town_story_gate.review_ready(self.story))
+        self.assertTrue(town_story_gate.review_ready(self.story))
+        self.assertEqual(self.story["town_review"]["render_run"],
+                         "https://github.com/yusuffraht-hue/auto-shorts/actions/runs/47996298436")
         for seed in (1, 50):
             plan = shots.plan(self.story, seed, animation=True)["shots"]
             shots.verify_visual_requirements(self.story, plan)
@@ -47,10 +49,9 @@ class TownDreamEndingTest(unittest.TestCase):
             self.assertEqual(draft["title"], self.title)
             self.assertEqual(draft["scenes"][-1]["line"], "She woke up. The door locked.")
         with patch.dict("os.environ", {**self.environment, "RENDER_CHECK": "0",
-                                       "EDITORIAL_TEST_LATEST": "1", "EDITORIAL_PREVIEW_TITLE": self.title}), \
+                                       "EDITORIAL_TEST_LATEST": "1", "EDITORIAL_PREVIEW_TITLE": "I Traded My Way Home"}), \
              patch("shorts_release.production_records", return_value=[]):
-            with self.assertRaises(generate.NoEditorialReserve):
-                generate.write_script(copy.deepcopy(self.history))
+            self.assertEqual(generate.write_script(copy.deepcopy(self.history))["title"], self.title)
 
     def test_unknown_named_preview_does_not_render_another_story(self):
         with patch.dict("os.environ", {**self.environment, "RENDER_CHECK": "1",

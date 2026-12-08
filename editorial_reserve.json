@@ -1499,6 +1499,40 @@
       "story_cast": {
         "sister": "yellow jacket, blue pants and brown hair",
         "friend": "orange jacket, gray jeans and black hair"
+      },
+      "town_review": {
+        "story_sha256": "400fe9a3347dc1701e3186b677de641cb7fd97f11bcb958fb1a5d2c53618aee3",
+        "scores": {
+          "premise": 5,
+          "hook": 5,
+          "stakes": 5,
+          "agency": 5,
+          "payoff": 5,
+          "renderability": 5
+        },
+        "beats": {
+          "setup": "At sixteen, choosing a door permanently chooses the world visited in sleep.",
+          "problem": "The sister chose blue and did not wake after winter, and the first-dawn return door only carries one person.",
+          "choice": "The narrator turns away from the safe gold door, then holds the only return door for the sister instead of using it.",
+          "consequence": "The sister crosses; the one-use light goes out and the narrator remains at the dock.",
+          "ending": "The sister sits up awake holding the red scarf, while the blue door closes and latches; the rescue completed at a real price."
+        },
+        "render_run": "https://github.com/yusuffraht-hue/auto-shorts/actions/runs/47996298436",
+        "render_sha256": "6f9037706db38f8df1cbb179ea1fe915ce944690542e54736dcb3c44d7498cd2",
+        "visual_evidence": {
+          "hook": {
+            "second": 0.76,
+            "observed": "A birthday candle sits in front of two distinct gold and blue doors during the first line."
+          },
+          "action": {
+            "second": 18.0,
+            "observed": "The teal sibling stands by the open doorway as the sister in yellow physically steps through it."
+          },
+          "ending": {
+            "second": 21.03,
+            "observed": "The yellow sister has sat up in bed still holding the red scarf, beside the now-closed blue door with its latch visible."
+          }
+        }
       }
     },
     {

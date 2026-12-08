@@ -15,7 +15,8 @@ class TownStoryGateTest(unittest.TestCase):
     def approve(self):
         self.story["town_review"] = {
             "story_sha256": fingerprint(self.story),
-            "scores": {k: 4 for k in CRITERIA},
+            "scores": {k: 5 for k in CRITERIA},
+            "render_sha256": "a"*64,
             "beats": {k: f"This is evidence for {k}" for k in BEATS},
             "render_run": "https://github.com/yusuffraht-hue/auto-shorts/actions/runs/123",
             "visual_evidence": {
@@ -29,7 +30,7 @@ class TownStoryGateTest(unittest.TestCase):
         self.assertFalse(review_ready(self.story))
         self.approve()
         self.assertTrue(review_ready(self.story))
-        self.story["town_review"]["scores"]["payoff"] = 3
+        self.story["town_review"]["scores"]["payoff"] = 4
         self.assertFalse(review_ready(self.story))
 
     def test_any_change_to_source_invalidates_review(self):
@@ -43,6 +44,11 @@ class TownStoryGateTest(unittest.TestCase):
         self.approve()
         self.assertTrue(review_ready(self.story))
         self.story["story_cast"]["friend"] = "green shirt and orange pants"
+        self.assertFalse(review_ready(self.story))
+
+    def test_exact_render_digest_is_required(self):
+        self.approve()
+        self.story["town_review"]["render_sha256"] = "incorrect"
         self.assertFalse(review_ready(self.story))
 
     def test_invalid_render_url_fails_closed_instead_of_throwing(self):

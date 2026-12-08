@@ -5,6 +5,7 @@ must inspect the actual candidate render before writing a review record.
 """
 import hashlib
 import json
+import re
 from urllib.parse import urlparse
 
 CRITERIA = ("premise", "hook", "stakes", "agency", "payoff", "renderability")
@@ -32,8 +33,11 @@ def review_ready(story):
         return False
     score = review.get("scores")
     if not isinstance(score, dict) or any(
-        type(score.get(k)) is not int or not 4 <= score[k] <= 5 for k in CRITERIA
+        type(score.get(k)) is not int or score[k] != 5 for k in CRITERIA
     ):
+        return False
+    media = review.get("render_sha256")
+    if not isinstance(media, str) or not re.fullmatch(r"[a-f0-9]{64}", media):
         return False
     beats = review.get("beats")
     if not isinstance(beats, dict) or not all(text(beats.get(k)) for k in BEATS):
