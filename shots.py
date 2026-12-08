@@ -172,3 +172,26 @@ def animation_cue(setting, line, index, total, *, visual_prompt=""):
     if index == 0 or index == total-1:
         cue.setdefault("camera", "wide")
     return cue
+
+
+VISUAL_REQUIREMENT_FIELDS = frozenset({"setting", "prop", "effect", "pose", "camera"})
+
+
+def has_visual_requirements(story):
+    return any("visual_requirements" in scene for scene in story["scenes"])
+
+
+def verify_visual_requirements(story, storyboard):
+    """Check declared beats against a shot plan, not the rendered pixels."""
+    for number, (scene, shot) in enumerate(zip(story["scenes"], storyboard, strict=True), 1):
+        if "visual_requirements" not in scene:
+            continue
+        required = scene["visual_requirements"]
+        if not isinstance(required, dict) or not required or not all(
+            key in VISUAL_REQUIREMENT_FIELDS and isinstance(value, str) and value.strip()
+            for key, value in required.items()
+        ):
+            raise ValueError(f"Scene {number}: invalid visual_requirements")
+        for key, value in sorted(required.items()):
+            if shot.get(key) != value:
+                raise ValueError(f"Scene {number}: expected {key}={value}, planned {shot.get(key)}")

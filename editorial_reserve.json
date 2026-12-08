@@ -963,7 +963,8 @@
       "scenes": [
         {
           "line": "The library returned Nora's lunch twice.",
-          "image_prompt": "library a yellow lunchbox slides from a silver return slot"
+          "image_prompt": "library a yellow lunchbox slides from a silver return slot",
+          "visual_requirements": {"setting": "library", "prop": "lunchbox", "effect": "return_slide"}
         },
         {
           "line": "Nora hid behind the reading bench.",
@@ -975,31 +976,38 @@
         },
         {
           "line": "A tiny cart followed painted arrows.",
-          "image_prompt": "library a small rolling cart follows bright arrows across tiles"
+          "image_prompt": "library a small rolling cart follows bright arrows across tiles",
+          "visual_requirements": {"setting": "library", "prop": "cart", "effect": "cart_route"}
         },
         {
           "line": "Its wheels slipped on loose tape.",
-          "image_prompt": "library a tiny wheel catches loose tape near a floor seam"
+          "image_prompt": "library a tiny wheel catches loose tape near a floor seam",
+          "visual_requirements": {"setting": "library", "prop": "cart", "effect": "cart_tape"}
         },
         {
           "line": "Nora traced the arrow to lunchboxes.",
-          "image_prompt": "library Nora traces a crooked arrow toward stacked yellow lunchboxes"
+          "image_prompt": "library Nora traces a crooked arrow toward stacked yellow lunchboxes",
+          "visual_requirements": {"setting": "library", "prop": "route_arrow", "effect": "arrow_wrong"}
         },
         {
           "line": "She moved it beneath the returns.",
-          "image_prompt": "library Nora presses a painted arrow beneath the returns shelf"
+          "image_prompt": "library Nora presses a painted arrow beneath the returns shelf",
+          "visual_requirements": {"setting": "library", "prop": "route_arrow", "effect": "arrow_correct"}
         },
         {
           "line": "The cart carried every book upstairs.",
-          "image_prompt": "library books ride a small cart toward the wooden stairs"
+          "image_prompt": "library books ride a small cart toward the wooden stairs",
+          "visual_requirements": {"setting": "library", "prop": "cart", "effect": "cart_books"}
         },
         {
           "line": "Nora finally opened her sandwich box.",
-          "image_prompt": "library Nora opens a yellow sandwich box beside returned books"
+          "image_prompt": "library Nora opens a yellow sandwich box beside returned books",
+          "visual_requirements": {"setting": "library", "prop": "lunchbox", "effect": "open_lid"}
         },
         {
           "line": "Inside waited yesterday's missing library card.",
-          "image_prompt": "library a missing library card rests inside the yellow lunchbox"
+          "image_prompt": "library a missing library card rests inside the yellow lunchbox",
+          "visual_requirements": {"setting": "library", "prop": "lunchbox", "effect": "card_reveal"}
         }
       ]
     },

@@ -10,6 +10,7 @@ from llm import call_llm
 import editorial
 import series
 import quality
+import shots
 import shorts_release
 
 OUT = pathlib.Path(os.environ.get("SHORTS_OUTPUT", "out"))
@@ -78,6 +79,15 @@ def reserve_script(hist, meta):
         if not report["passed"]:
             print("Editorial reserve failed quality checks:", report["issues"])
             continue
+        if shots.has_visual_requirements(data):
+            if chosen_meta["series"] != "town" or os.environ.get("SHORTS_ANIMATION") != "1":
+                print("Skipping editorial script requiring the town animation renderer:", reserve_id)
+                continue
+            try:
+                shots.verify_visual_requirements(data, shots.plan(data, animation=True)["shots"])
+            except ValueError as error:
+                print("Skipping editorial script with unsupported visual beat:", reserve_id, error)
+                continue
         # A prepared upload can be reserved in the ledger without having entered episode history.
         candidate_history = deepcopy(hist) if reserved_keys else hist
         result = accepted_script(chosen_meta, data, candidate_history, report)
@@ -372,10 +382,9 @@ def blender_stills(data):
         print("blender stills failed, using AI images:", repr(e)[:200])
 
 
-def animate_town(data, audio):
-    import shots
-
-    spec = shots.plan(data, animation=True)
+def animate_town(data, audio, *, spec=None):
+    if spec is None:
+        spec = shots.plan(data, animation=True)
     preview = os.environ.get("RENDER_CHECK") == "1"
     spec.update(width=360 if preview else 540, height=640 if preview else 960)
     story = " ".join(scene["line"] for scene in data["scenes"]).casefold()
@@ -398,14 +407,21 @@ def animate_town(data, audio):
 def build_video(data, *, denoise=8, animate=False):
     hero = data.get("hero") or "a friendly blocky toy character with a bright jacket"
     seed = random.randint(1, 10**6)  # one seed for the whole video keeps the look consistent
+    visual_requirements = shots.has_visual_requirements(data)
+    plan = None
+    if visual_requirements:
+        if not animate:
+            raise ValueError("Required visual beats need the town animation renderer")
+        plan = shots.plan(data, seed=seed, animation=True)
+        shots.verify_visual_requirements(data, plan["shots"])
     audio = [scene_audio(i, scene) for i, scene in enumerate(data["scenes"])] if animate else None
     animated_shots = [None] * len(data["scenes"])
     if animate:
         try:
-            animated_shots = animate_town(data, audio)
+            animated_shots = animate_town(data, audio, spec=plan) if plan else animate_town(data, audio)
         except (OSError, ValueError, subprocess.SubprocessError) as error:
             print(f"Animation failed ({type(error).__name__})")
-            if os.environ.get("RENDER_CHECK") == "1":
+            if visual_requirements or os.environ.get("RENDER_CHECK") == "1":
                 raise
             blender_stills(data)
     clips = [make_clip(i, scene, hero, seed, data["style"], denoise=denoise,
