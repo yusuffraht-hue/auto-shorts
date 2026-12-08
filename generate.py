@@ -11,6 +11,8 @@ import editorial
 import series
 import quality
 import shorts_release
+import world_bridge_plan
+import world_story_gate
 
 OUT = pathlib.Path(os.environ.get("SHORTS_OUTPUT", "out"))
 OUT.mkdir(parents=True, exist_ok=True)
@@ -56,6 +58,10 @@ def reserve_script(hist, meta):
     preview = os.environ.get("EDITORIAL_TEST_LATEST") == "1" and os.environ.get("RENDER_CHECK") == "1"
     reserved_keys = set()
     if preview:
+        if meta["kind"] == "world":
+            preview_path = pathlib.Path(__file__).with_name("world_bridge_preview.json")
+            if preview_path.is_file():
+                scripts = [*scripts, json.loads(preview_path.read_text())]
         scripts = reversed(scripts)
     elif os.environ.get("EDITORIAL_RESERVE_ONLY") == "1":
         reserved_keys = {record.get("content_key") for record in shorts_release.production_records()}
@@ -64,6 +70,19 @@ def reserve_script(hist, meta):
         reserve_id = data["title"]
         if reserve_id in used:
             continue
+        if "world_animation" in data:
+            if (meta["kind"] != "world" or meta["series"] != "town"
+                    or os.environ.get("SHORTS_ANIMATION") != "1"):
+                print("Skipping story requiring reviewed World animation:", reserve_id)
+                continue
+            if not preview and not world_story_gate.review_ready(data):
+                print("Skipping animated World story without matching visual review:", reserve_id)
+                continue
+            try:
+                world_bridge_plan.plan(data)
+            except (AttributeError, ValueError):
+                print("Skipping animated World story with mismatched visual plan:", reserve_id)
+                continue
         chosen_meta = meta
         if meta["series"] == "anime":
             topic_id = data.get("topic_id")
@@ -254,17 +273,31 @@ def caption_font_size(text):
     return max(24, min(76, int(available_width / (estimated_width_per_character * length))))
 
 
-def scene_audio(i, scene):
+def scene_audio(i, scene, *, allow_pacing=False):
     path = OUT / f"s{i}.mp3"
     words = asyncio.run(tts_words(scene["line"], path))
     spoken = duration(path)
+    padding = .35
+    pace = scene.get("narration_pacing")
+    if (allow_pacing and isinstance(pace, str) and pace in {"tight", "action", "ending"} and not words
+            and os.environ.get("LOCAL_MEDIA_ONLY") == "1"):
+        from narration_pacing import trim_edges
+
+        try:
+            paced_path = trim_edges(path, spoken)
+        except (OSError, subprocess.SubprocessError, ValueError):
+            paced_path = path
+        if paced_path != path:
+            path = paced_path
+            spoken = duration(path)
+        padding = {"tight": .16, "action": .28, "ending": .41}[pace]
     if not words and os.environ.get("SHORTS_CAPTION_ALIGNMENT") == "1":
         from caption_timing import timings
 
         words = timings(path, scene["line"], spoken)
     if not words:
         words = even_words(scene["line"], spoken)
-    return path, spoken + .35, words
+    return path, spoken + padding, words
 
 
 def action_audio(shot, frames):
@@ -375,7 +408,7 @@ def blender_stills(data):
 def animate_town(data, audio):
     import shots
 
-    spec = shots.plan(data, animation=True)
+    spec = world_bridge_plan.plan(data) if "world_animation" in data else shots.plan(data, animation=True)
     preview = os.environ.get("RENDER_CHECK") == "1"
     spec.update(width=360 if preview else 540, height=640 if preview else 960)
     story = " ".join(scene["line"] for scene in data["scenes"]).casefold()
@@ -398,14 +431,19 @@ def animate_town(data, audio):
 def build_video(data, *, denoise=8, animate=False):
     hero = data.get("hero") or "a friendly blocky toy character with a bright jacket"
     seed = random.randint(1, 10**6)  # one seed for the whole video keeps the look consistent
-    audio = [scene_audio(i, scene) for i, scene in enumerate(data["scenes"])] if animate else None
+    if "world_animation" in data:
+        if not animate:
+            raise ValueError("Reviewed World animation cannot fall back to stills")
+        world_bridge_plan.plan(data)
+    audio = ([scene_audio(i, scene, allow_pacing=True) if "world_animation" in data
+              else scene_audio(i, scene) for i, scene in enumerate(data["scenes"])] if animate else None)
     animated_shots = [None] * len(data["scenes"])
     if animate:
         try:
             animated_shots = animate_town(data, audio)
         except (OSError, ValueError, subprocess.SubprocessError) as error:
             print(f"Animation failed ({type(error).__name__})")
-            if os.environ.get("RENDER_CHECK") == "1":
+            if os.environ.get("RENDER_CHECK") == "1" or "world_animation" in data:
                 raise
             blender_stills(data)
     clips = [make_clip(i, scene, hero, seed, data["style"], denoise=denoise,

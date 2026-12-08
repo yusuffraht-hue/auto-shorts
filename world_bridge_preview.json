@@ -1,0 +1,170 @@
+{
+  "title": "I Drew a Bridge and Lost Mine",
+  "description": "Every new bridge drawn on the town map erases the oldest. When the island flooded, Jun's only way home was first in line.",
+  "hero": "blocky teen in a purple jacket with gray pants and black hair",
+  "story_cast": {
+    "jun": "purple jacket, gray pants and black hair",
+    "neighbor": "yellow jacket, dark blue pants and brown hair",
+    "islander": "green jacket, black pants and black hair"
+  },
+  "full_story": "In our world, every line drawn on the town map becomes a bridge. In exchange, the oldest bridge crumples, as though it was made of paper. The first bridge my grandfather drew still led to my house. He made it crooked so the railing would miss an apple tree. I knew exactly which bridge would go.\n\nOne morning the river flooded the island. I could still see people at the top of the stone steps, but the next wave covered the step below them. The map only took one new line each sunrise. I held the pencil over the river. I could keep the road to my house, or give those people a road out.\n\nI drew to the island. My bridge folded in half and sank. Across the water, planks unrolled to meet the steps, and the two islanders ran over them. Then I looked back. Our kitchen light was still on. The crooked railing was gone. I could draw mine again tomorrow. But someone else would be left staring across the water.",
+  "scenes": [
+    {
+      "line": "Draw a bridge, and an old one dies.",
+      "image_prompt": "Dock a pencil draws a bridge as its miniature bends upward",
+      "visual_time": "day",
+      "visual_requirements": {
+        "setting": "dock",
+        "prop": "map",
+        "effect": "bridge_rule_reveal",
+        "time": "day",
+        "lead": "jun"
+      },
+      "visual_cast": [
+        "jun"
+      ],
+      "narration_pacing": "action"
+    },
+    {
+      "line": "Our town map always takes the oldest.",
+      "image_prompt": "Dock the oldest bridge line disappears when another line is drawn",
+      "visual_time": "day",
+      "visual_requirements": {
+        "setting": "dock",
+        "prop": "map",
+        "effect": "bridge_exchange_diagram",
+        "time": "day"
+      },
+      "narration_pacing": "tight"
+    },
+    {
+      "line": "Grandpa built my only bridge home.",
+      "image_prompt": "Dock Jun points across crooked bridge toward house with lit window",
+      "visual_time": "day",
+      "visual_requirements": {
+        "setting": "dock",
+        "prop": "bridge",
+        "effect": "old_bridge_home",
+        "time": "day",
+        "lead": "jun"
+      },
+      "visual_cast": [
+        "jun"
+      ],
+      "narration_pacing": "tight"
+    },
+    {
+      "line": "Then floodwater trapped two on the island.",
+      "image_prompt": "Dock floodwater surrounds the isolated island with nowhere to cross",
+      "visual_time": "day",
+      "visual_requirements": {
+        "setting": "dock",
+        "prop": "bridge",
+        "effect": "flood_island",
+        "time": "day",
+        "lead": "neighbor",
+        "partner": "islander"
+      },
+      "visual_cast": [
+        "neighbor",
+        "islander"
+      ],
+      "narration_pacing": "tight"
+    },
+    {
+      "line": "The water climbed their last dry steps.",
+      "image_prompt": "Dock yellow neighbor retreats as water covers the next stone step",
+      "visual_time": "day",
+      "visual_requirements": {
+        "setting": "dock",
+        "prop": "bridge",
+        "effect": "rising_steps",
+        "time": "day",
+        "lead": "neighbor"
+      },
+      "visual_cast": [
+        "neighbor"
+      ],
+      "narration_pacing": "action"
+    },
+    {
+      "line": "One line a day. Them or home.",
+      "image_prompt": "Dock Jun pauses with pencil over map beside a drying inkwell",
+      "visual_time": "day",
+      "visual_requirements": {
+        "setting": "dock",
+        "prop": "map",
+        "effect": "bridge_choice_pause",
+        "time": "day",
+        "lead": "jun"
+      },
+      "visual_cast": [
+        "jun"
+      ],
+      "narration_pacing": "tight"
+    },
+    {
+      "line": "I drew a bridge to the island.",
+      "image_prompt": "Dock Jun draws pencil line from safe shore to flooded island",
+      "visual_time": "day",
+      "visual_requirements": {
+        "setting": "dock",
+        "prop": "map",
+        "effect": "draw_island_bridge",
+        "time": "day",
+        "lead": "jun"
+      },
+      "visual_cast": [
+        "jun"
+      ],
+      "narration_pacing": "action"
+    },
+    {
+      "line": "Grandpa's bridge folded like wet paper.",
+      "image_prompt": "Dock old crooked home bridge folds into the river and sinks",
+      "visual_time": "day",
+      "visual_requirements": {
+        "setting": "dock",
+        "prop": "bridge",
+        "effect": "old_bridge_folds",
+        "time": "day"
+      },
+      "narration_pacing": "action"
+    },
+    {
+      "line": "They ran across the bridge I drew.",
+      "image_prompt": "Dock new planks unroll then yellow neighbor runs from island across",
+      "visual_time": "day",
+      "visual_requirements": {
+        "setting": "dock",
+        "prop": "bridge",
+        "effect": "new_bridge_crossing",
+        "time": "day",
+        "lead": "neighbor",
+        "partner": "islander"
+      },
+      "visual_cast": [
+        "neighbor",
+        "islander"
+      ],
+      "narration_pacing": "action"
+    },
+    {
+      "line": "My kitchen light burned across the river.",
+      "image_prompt": "Dock Jun watches warm house window where crooked bridge once stood",
+      "visual_time": "dusk",
+      "visual_requirements": {
+        "setting": "dock",
+        "prop": "bridge",
+        "effect": "home_isolated",
+        "time": "dusk",
+        "lead": "jun"
+      },
+      "visual_cast": [
+        "jun"
+      ],
+      "narration_pacing": "ending"
+    }
+  ],
+  "world_animation": "bridge_exchange_v1"
+}
