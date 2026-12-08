@@ -55,12 +55,17 @@ def reserve_script(hist, meta):
         scripts = [scripts]
     preview = os.environ.get("EDITORIAL_TEST_LATEST") == "1" and os.environ.get("RENDER_CHECK") == "1"
     reserved_keys = set()
-    if preview:
-        if meta["kind"] == "mystery":
-            path = pathlib.Path(__file__).with_name("mystery_preview.json")
-            if path.is_file():
-                candidate = json.loads(path.read_text())
+    if meta["kind"] == "mystery" and meta["series"] == "town":
+        from mystery_bell_plan import review_ready
+        path = pathlib.Path(__file__).with_name("mystery_preview.json")
+        if path.is_file():
+            candidate = json.loads(path.read_text())
+            if preview:
                 scripts = [s for s in scripts if s.get("title") != candidate["title"]] + [candidate]
+            elif os.environ.get("SHORTS_ANIMATION") == "1" and review_ready(candidate):
+                # Preserve the original title, order, and deduplication identity.
+                scripts = [candidate if s.get("title") == candidate["title"] else s for s in scripts]
+    if preview:
         scripts = reversed(scripts)
     elif os.environ.get("EDITORIAL_RESERVE_ONLY") == "1":
         reserved_keys = {record.get("content_key") for record in shorts_release.production_records()}
@@ -69,6 +74,16 @@ def reserve_script(hist, meta):
         reserve_id = data["title"]
         if reserve_id in used:
             continue
+        if "mystery_animation" in data:
+            from mystery_bell_plan import plan, review_ready
+            if (meta["kind"] != "mystery" or meta["series"] != "town"
+                    or os.environ.get("SHORTS_ANIMATION") != "1"
+                    or (not preview and not review_ready(data))):
+                continue
+            try:
+                plan(data)
+            except (ValueError, KeyError, AttributeError):
+                continue
         chosen_meta = meta
         if meta["series"] == "anime":
             topic_id = data.get("topic_id")

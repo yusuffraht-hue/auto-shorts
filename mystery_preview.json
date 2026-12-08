@@ -54,5 +54,32 @@
       "mystery_cue": "quiet_cup"
     }
   ],
-  "mystery_animation": "library_bell_v1"
+  "mystery_animation": "library_bell_v1",
+  "mystery_review": {
+    "story_sha256": "17da0f761bd285bdd206d2dc2164525b762557d59e5ce45dca5f917a2ae1ec92",
+    "render_sha256": "bcf1c46037494692b1e9abca18f98dee3e6e31eb1acecc70fff5e33bbf473e3e",
+    "run_url": "https://github.com/yusuffraht-hue/auto-shorts/actions/runs/48023752793",
+    "scores": {
+      "premise": 5,
+      "hook": 5,
+      "clues": 5,
+      "reveal": 5,
+      "ending": 5,
+      "renderability": 5
+    },
+    "visual_evidence": [
+      {
+        "second": 0.84,
+        "observation": "Night library, unattended brass bell moves and rings, without showing what pressed it."
+      },
+      {
+        "second": 18.72,
+        "observation": "The same pencil pivots from the shelf and presses the brass plunger; the second chime lands on the resulting motion."
+      },
+      {
+        "second": 21.12,
+        "observation": "Same night lighting and bell at rest; the pencil is visibly upright in the cup, out of reach."
+      }
+    ]
+  }
 }

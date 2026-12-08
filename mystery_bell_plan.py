@@ -49,3 +49,36 @@ def verify_decoded_audio(path):
     if not reading or not -36 <= float(reading[1]) <= -.2:
         raise ValueError("Mystery preview has missing or out-of-range decoded AAC peaks")
     return float(reading[1])
+
+
+def recipe_digest(data):
+    import hashlib
+    import json
+
+    keys=("title","description","full_story","scenes","mystery_animation")
+    recipe={k:data.get(k) for k in keys}
+    return hashlib.sha256(json.dumps(recipe,sort_keys=True,ensure_ascii=False,separators=(",",":")).encode()).hexdigest()
+
+
+def review_ready(data):
+    if not isinstance(data,dict) or data.get("mystery_animation")!="library_bell_v1":
+        return False
+    r=data.get("mystery_review")
+    if not isinstance(r,dict) or r.get("story_sha256")!=recipe_digest(data):
+        return False
+    if not re.fullmatch(r"[a-f0-9]{64}",str(r.get("render_sha256",""))):
+        return False
+    if not re.fullmatch(r"https://github\.com/yusuffraht-hue/auto-shorts/actions/runs/[0-9]+",str(r.get("run_url",""))):
+        return False
+    criteria=("premise","hook","clues","reveal","ending","renderability")
+    scores=r.get("scores")
+    if not isinstance(scores,dict) or any(type(scores.get(c)) is not int or scores[c]!=5 for c in criteria):
+        return False
+    evidence=r.get("visual_evidence")
+    if not isinstance(evidence,list) or len(evidence)!=3:
+        return False
+    if any(not isinstance(e,dict) or type(e.get("second")) not in (int,float)
+           or not isinstance(e.get("observation"),str) or len(e["observation"])<8 for e in evidence):
+        return False
+    a,b,c=[e["second"] for e in evidence]
+    return 0<=a<=1 and a<b<c<=180
