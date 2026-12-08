@@ -67,7 +67,7 @@ def scheduled_block(slot):
     return None
 
 
-def verify_media(path):
+def verify_media(path, *, write_report=True):
     probe = json.loads(subprocess.check_output([
         "ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", str(path),
     ], timeout=30))
@@ -80,7 +80,8 @@ def verify_media(path):
         raise ValueError("Expected a decodable vertical Short with narration")
     subprocess.run(["ffmpeg", "-v", "error", "-xerror", "-i", str(path), "-f", "null", "-"],
                    check=True, timeout=180)
-    dump(path.with_name("media-report.json"), probe)
+    if write_report:
+        dump(path.with_name("media-report.json"), probe)
 
 
 def authorized_recovery(slot):

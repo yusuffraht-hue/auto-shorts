@@ -61,7 +61,7 @@ def local_candidate(row):
             return False
         if media_hash(row["media_path"]) != row["sha256"]:
             return False
-        verify_media(Path(row["media_path"]))
+        verify_media(Path(row["media_path"]), write_report=False)
         return True
     except (KeyError, TypeError, OSError, ValueError, subprocess.SubprocessError):
         return False

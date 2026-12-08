@@ -22,9 +22,14 @@ private video and exact future publish time. An unknown reservation is for recon
 never an automatic re-upload. Past slots or new slots less than 12 hours out cannot use this
 ahead-scheduling path; the current live workflow is independent and unchanged.
 
-Next rollout gate: test the write and read-back against the configured $0 publisher with
-one editor-approved future video, reserve by intended slot and content before uploading,
-and verify public visibility after the target time. Never hand the provider a past time.
-Keep the current publishing workflow authoritative until the pilot is verified, and only
-then add tested ahead-scheduling and refill automation. No part of this planner writes a
-receipt, schedules an upload, changes settings or touches credentials.
+The companion adapter is not wired into any workflow. Offline tests use real Git repositories
+and a fake YouTube account: they verify that only one concurrent reservation wins, the current
+cron skips it, a never-published private video can receive a future time exactly once, and
+a due release becomes public only after an exact YouTube read-back. Failed or ambiguous
+uploads and status writes remain blocked for reconciliation.
+
+Next rollout gate: test one approved future video with the configured $0 publisher, an
+exclusive pilot job and the durable shared ledger. Save artifacts for reconciliation and
+verify the same hosted ID is public after the target time. Keep the current publishing
+workflow authoritative until the pilot is proven. The read-only planner itself does not
+write reports or receipts, schedule uploads, change settings or touch credentials.
