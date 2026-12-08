@@ -476,6 +476,7 @@ def compose_named_experiment(animate, title="Grandma's Last Button"):
     keys = {
         "Grandma's Last Button": "TOWN_COAT_PREVIEW_TITLE",
         "The Queen Who Moved Market Day": "KINGDOM_MARKET_PREVIEW_TITLE",
+        "The Park Where Shadows Stayed": "WORLD_SHADOW_PREVIEW_TITLE",
         "The Letters That Never Got Wet": "MYSTERY_LETTERS_PREVIEW_TITLE",
     }
     key = keys.get(title)

@@ -161,6 +161,32 @@ jobs:
             out/market/animation-spec.json
           retention-days: 2
           if-no-files-found: error
+      - name: Verify the named second World draft without upload
+        if: matrix.format == 'world' && github.event_name == 'pull_request'
+        env:
+          WORLD_SHADOW_PREVIEW_TITLE: "The Park Where Shadows Stayed"
+        run: |
+          set -o pipefail
+          node --test composition/animation/shadow-state.test.mjs
+          PYTHONPATH="$GITHUB_WORKSPACE" DRAFT_COMPOSITION_ONLY=1 LOCAL_MEDIA_ONLY=1 DRY_RUN=true \
+            SHORTS_OUTPUT="$GITHUB_WORKSPACE/out/shadow" SERIES=town ORIGINAL_FORMAT=world \
+            python composition/preview_shadow.py | tee "$RUNNER_TEMP/shadow-preview.log"
+          test "$(grep -c '^Narration: Kokoro ' "$RUNNER_TEMP/shadow-preview.log")" = 10
+          ! grep -q 'offline Flite fallback' "$RUNNER_TEMP/shadow-preview.log"
+          test ! -e out/shadow/youtube-pending.json
+          test ! -e out/shadow/youtube-receipt.json
+      - uses: actions/upload-artifact@v7
+        if: matrix.format == 'world' && github.event_name == 'pull_request'
+        with:
+          name: render-world-shadow-experiment
+          path: |
+            out/shadow/final.mp4
+            out/shadow/story.txt
+            out/shadow/quality-report.json
+            out/shadow/media-report.json
+            out/shadow/animation-spec.json
+          retention-days: 2
+          if-no-files-found: error
       - uses: actions/upload-artifact@v7
         if: always()
         with:
