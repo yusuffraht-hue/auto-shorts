@@ -18,6 +18,27 @@ class AnimationPlanTests(unittest.TestCase):
         self.assertEqual(shots[2]["prop"], "map")
         self.assertEqual(shots[0]["chars"][0], shots[2]["chars"][0])
 
+    def test_authored_library_return_stages_visible_lunchbox(self):
+        story = {"scenes": [
+            {"line": "The library returned Nora's lunch twice.",
+             "image_prompt": "library a yellow lunchbox slides from a silver return slot"},
+            {"line": "She found her card.", "image_prompt": "library an open yellow lunchbox"},
+        ]}
+        actual = plan(story, animation=True)["shots"]
+        self.assertEqual((actual[0]["camera"], actual[0]["prop"], actual[0]["effect"]),
+                         ("medium", "lunchbox", "return_slide"))
+        self.assertNotIn("effect", actual[-1])
+        self.assertEqual(plan(story)["shots"][0]["camera"], "wide")
+
+    def test_return_staging_requires_explicit_visual_action(self):
+        story = {"scenes": [
+            {"line": "A lunchbox slides from the return slot.", "image_prompt": "library open books"},
+            {"line": "She ate lunch.", "image_prompt": "library a yellow lunchbox on a bench"},
+            {"line": "Someone returns lunch.", "image_prompt": "park a lunchbox slides from a return slot"},
+        ]}
+        for shot in plan(story, animation=True)["shots"]:
+            self.assertNotEqual(shot.get("effect"), "return_slide")
+
     def test_google_feed_uses_only_reviewed_explainers(self):
         class Reply:
             content = (b"<rss><channel><item><title>Unrelated show</title></item>"

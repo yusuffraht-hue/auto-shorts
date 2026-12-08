@@ -120,7 +120,7 @@ def plan(data, seed=1, *, animation=False):
         shots.append({"id": i, "setting": setting, "time": tm, "camera": CAMS[i % len(CAMS)],
                       "pose": pose, "emotion": emo, "prop": prop, "chars": chars})
         if animation:
-            shots[-1].update(animation_cue(setting, line, i, len(data["scenes"])))
+            shots[-1].update(animation_cue(setting, line, i, len(data["scenes"]), visual_prompt=prompt))
     return {"width": 720, "height": 1280, "samples": 32, "shots": shots}
 
 
@@ -134,7 +134,13 @@ SCENE_PROPS = (
 )
 
 
-def animation_cue(setting, line, index, total):
+def animation_cue(setting, line, index, total, *, visual_prompt=""):
+    # Use the authored shot direction, not a broad topic match: a mention of
+    # lunch or books in narration is not evidence that this action belongs here.
+    if setting == "library" and re.search(r"\b(?:lunchbox|lunch box)\b", visual_prompt) and re.search(
+        r"\b(?:slides?|emerges?)\s+(?:out\s+)?from\b.*\breturn slot\b", visual_prompt
+    ):
+        return {"prop": "lunchbox", "effect": "return_slide", "camera": "medium"}
     cue = {}
     for prop, pattern in SCENE_PROPS:
         if re.search(pattern, line):

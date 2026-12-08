@@ -275,6 +275,22 @@ function setup(next) {
     mesh(new T.TorusGeometry(.13,.04,8,18), prop, 0xffc969, [0,.18,0], [1,1,1], .17);
     box(prop,0xffc969,[0,-.08,0],[.08,.36,.07],true,.17);
     box(prop,0xffc969,[.067,-.23,0],[.16,.064,.07],true,.17);
+  } else if (shot.prop === 'lunchbox' && shot.effect === 'return_slide') {
+    const chute = new T.Group();
+    moving.add(chute);
+    chute.position.set(zones[shot.setting]+.49,0,-.85);
+    box(chute,0x43536d,[0,.52,0],[1.15,1.04,.66],true);
+    box(chute,0x73829a,[0,1.54,0],[1.15,.16,.66],true);
+    for (const side of [-1,1])
+      box(chute,0x73829a,[side*.50,1.281,0],[.16,.46,.66],true);
+    box(chute,0x24273c,[0,1.281,-.31],[.89,.51,.055]);
+    box(chute,0xbbc9d2,[0,1.004,.72],[.89,.12,1.74],true);
+    box(prop,0xf7bb38,[0,0,0],[.54,.28,.40],true);
+    box(prop,0xffdb62,[0,.139,0],[.55,.08,.41],true);
+    box(prop,0x403850,[0,.021,.207],[.127,.106,.034],true);
+    box(prop,0x9d6234,[0,.254,0],[.24,.055,.082],true);
+    for (const side of [-1,1])
+      box(prop,0x9d6234,[side*.112,.213,0],[.054,.084,.082],true);
   } else if (shot.prop === 'book') {
     box(prop,0xac605b,[0,0,0],[.36,.46,.13],true);
     box(prop,0xf4dab4,[0,0,.018],[.31,.39,.13],true);
@@ -352,7 +368,8 @@ function frame(next, u, seconds) {
   ripple.material.opacity = colorReveal && u>.09 ? .52*(1-T.MathUtils.smoothstep(u,.37,.84)) : 0;
   hands.rotation.z = -reveal*1.04;
 
-  const running = shot.pose === 'run';
+  const returning = shot.prop === 'lunchbox' && shot.effect === 'return_slide';
+  const running = shot.pose === 'run' && !returning;
   const focusX = zones[shot.setting];
   const x = focusX + (running ? -1.25 + 2.5*u : 0);
   const z = -.47;
@@ -361,12 +378,13 @@ function frame(next, u, seconds) {
     const side = index % 2 === 1 ? 1 : -1;
     const runningActor = running && index === 0;
     const pointing = index === 0 && shot.pose === 'point';
-    const startled = index === 0 && (shot.pose === 'surprised' || shot.emotion === 'shock');
+    const reaction = returning && index === 0 ? T.MathUtils.smoothstep(u,.23,.54) : 0;
+    const startled = index === 0 && (shot.pose === 'surprised' || shot.emotion === 'shock' || reaction > .4);
     const stride = Math.sin(seconds*15);
-    actor.root.position.set(x+(index ? side*1.4 : 0),.028,z-index*.38);
+    actor.root.position.set(x+(returning ? -.73 : 0)+(index ? side*1.4 : 0),.028,z-index*.38);
     actor.root.rotation.y = runningActor ? .73 : -.10-index*.22;
     actor.rig.position.y = runningActor ? Math.abs(stride)*.10 : Math.sin(seconds*4+index)*.02;
-    actor.head.rotation.y = Math.sin(seconds*2.1+index)*.12;
+    actor.head.rotation.y = Math.sin(seconds*2.1+index)*.12 + reaction*.37;
     actor.arms[0].rotation.x = runningActor ? -.57*stride : (startled ? -1.22 : .09*Math.sin(seconds*4));
     actor.arms[1].rotation.x = pointing ? -1.47 : orb && !index ? -1.02 : runningActor ? .57*stride : -.1*Math.sin(seconds*4);
     actor.legs[0].rotation.x = runningActor ? .65*stride : 0;
@@ -376,7 +394,11 @@ function frame(next, u, seconds) {
     actor.mouth.scale.y = startled ? .084 : .048;
   });
 
-  if (shot.prop === 'door') {
+  if (returning) {
+    // A fixed tray and camera make the direction and landing legible on mute.
+    prop.position.set(focusX+.49,1.211,-.85+1.30*T.MathUtils.smoothstep(u,.06,.77));
+    prop.rotation.set(0,0,0);
+  } else if (shot.prop === 'door') {
     prop.position.set(focusX+1.03,0,-2.3);
     prop.rotation.set(0,-u*.42,0);
   } else if (shot.prop === 'bench') {
@@ -409,7 +431,10 @@ function frame(next, u, seconds) {
   const establishing = shot.setting === 'street' && cameraKey === 'wide';
   const followingOrb = spec.colorStory && orb && shot.setting === 'street'
     ? T.MathUtils.smoothstep(u,.60,.95) : 0;
-  if (spec.colorStory && shot.id === 0 && u < .24) {
+  if (returning) {
+    camera.position.set(focusX+.34,2.42,5.62-u*.20);
+    camera.lookAt(focusX-.10,1.28,-.34);
+  } else if (spec.colorStory && shot.id === 0 && u < .24) {
     camera.position.set(-.18,4.52,1.08-u*.63);
     camera.lookAt(-.9,4.29,-3.2);
   } else {
