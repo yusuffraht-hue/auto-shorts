@@ -56,6 +56,11 @@ def reserve_script(hist, meta):
     preview = os.environ.get("EDITORIAL_TEST_LATEST") == "1" and os.environ.get("RENDER_CHECK") == "1"
     reserved_keys = set()
     if preview:
+        if meta["kind"] == "kingdom":
+            path = pathlib.Path(__file__).with_name("ferry_revision_unreviewed.json")
+            if path.is_file():
+                candidate = json.loads(path.read_text())
+                scripts = [s for s in scripts if s.get("title") != candidate["title"]] + [candidate]
         scripts = reversed(scripts)
     elif os.environ.get("EDITORIAL_RESERVE_ONLY") == "1":
         reserved_keys = {record.get("content_key") for record in shorts_release.production_records()}
@@ -258,13 +263,19 @@ def scene_audio(i, scene):
     path = OUT / f"s{i}.mp3"
     words = asyncio.run(tts_words(scene["line"], path))
     spoken = duration(path)
+    padding=.35
+    if scene.get("kingdom_cue") and not words and os.environ.get("LOCAL_MEDIA_ONLY")=="1":
+        from narration_pacing import trim_edges
+        path=trim_edges(path,spoken)
+        spoken=duration(path)
+        padding=.31 if scene["kingdom_cue"] in ("ferry_bell_lost","ferry_signal_raise","ferry_boards") else .16
     if not words and os.environ.get("SHORTS_CAPTION_ALIGNMENT") == "1":
         from caption_timing import timings
 
         words = timings(path, scene["line"], spoken)
     if not words:
         words = even_words(scene["line"], spoken)
-    return path, spoken + .35, words
+    return path, spoken + padding, words
 
 
 def action_audio(shot, frames):
@@ -272,6 +283,9 @@ def action_audio(shot, frames):
     voice_only = [], ["-af", "loudnorm=I=-16:TP=-1.5:LRA=11,alimiter=limit=0.82:level=0,apad"]
     if shot is None:
         return voice_only
+    if shot.get("setting") == "ferry":
+        return [],["-af","loudnorm=I=-16:TP=-2:LRA=11,aresample=44100,"
+                         "alimiter=limit=0.65:level=0:latency=1,apad"]
 
     motion_duration = (frames - 1) / 25
     if shot.get("colorReveal") or (shot.get("effect") == "lift" and shot["prop"] not in {"bench", "door"}):
@@ -375,7 +389,11 @@ def blender_stills(data):
 def animate_town(data, audio):
     import shots
 
-    spec = shots.plan(data, animation=True)
+    if "kingdom_animation" in data:
+        from ferry_preview_plan import plan
+        spec = plan(data)
+    else:
+        spec = shots.plan(data, animation=True)
     preview = os.environ.get("RENDER_CHECK") == "1"
     spec.update(width=360 if preview else 540, height=640 if preview else 960)
     story = " ".join(scene["line"] for scene in data["scenes"]).casefold()
@@ -398,6 +416,11 @@ def animate_town(data, audio):
 def build_video(data, *, denoise=8, animate=False):
     hero = data.get("hero") or "a friendly blocky toy character with a bright jacket"
     seed = random.randint(1, 10**6)  # one seed for the whole video keeps the look consistent
+    if "kingdom_animation" in data:
+        if not animate:
+            raise ValueError("Kingdom ferry requires animation")
+        from ferry_preview_plan import plan
+        plan(data)
     audio = [scene_audio(i, scene) for i, scene in enumerate(data["scenes"])] if animate else None
     animated_shots = [None] * len(data["scenes"])
     if animate:
@@ -405,7 +428,7 @@ def build_video(data, *, denoise=8, animate=False):
             animated_shots = animate_town(data, audio)
         except (OSError, ValueError, subprocess.SubprocessError) as error:
             print(f"Animation failed ({type(error).__name__})")
-            if os.environ.get("RENDER_CHECK") == "1":
+            if os.environ.get("RENDER_CHECK") == "1" or "kingdom_animation" in data:
                 raise
             blender_stills(data)
     clips = [make_clip(i, scene, hero, seed, data["style"], denoise=denoise,
@@ -416,6 +439,9 @@ def build_video(data, *, denoise=8, animate=False):
     final = OUT / "final.mp4"
     subprocess.run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(lst),
                     "-c", "copy", "-movflags", "+faststart", str(final)], check=True, capture_output=True)
+    if "kingdom_animation" in data:
+        from ferry_preview_plan import verify_decoded_audio
+        verify_decoded_audio(final)
     return final
 
 
