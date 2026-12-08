@@ -67,7 +67,7 @@ def scheduled_block(slot):
     return None
 
 
-def verify_media(path):
+def verify_media(path, *, write_report=True):
     probe = json.loads(subprocess.check_output([
         "ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", str(path),
     ], timeout=30))
@@ -80,7 +80,8 @@ def verify_media(path):
         raise ValueError("Expected a decodable vertical Short with narration")
     subprocess.run(["ffmpeg", "-v", "error", "-xerror", "-i", str(path), "-f", "null", "-"],
                    check=True, timeout=180)
-    dump(path.with_name("media-report.json"), probe)
+    if write_report:
+        dump(path.with_name("media-report.json"), probe)
 
 
 def authorized_recovery(slot):
@@ -182,12 +183,13 @@ def publish(kind, slot):
     mode = os.environ["PUBLISH_MODE"]
     if mode not in ("canary", "public") or os.environ.get("GITHUB_RUN_ATTEMPT") != "1":
         raise RuntimeError("Publishing requires an authorized first attempt")
+    if os.environ.get("COMPOSIO_ZERO_COST_CONFIRMED") != "true":
+        raise RuntimeError("Publishing is disabled until a hard $0 Composio limit is verified")
     if mode == "public" and (
         kind not in FORMATS or not re.fullmatch(r"\d{4}-\d{2}-\d{2}:" + kind, slot)
         or (os.environ.get("GITHUB_EVENT_NAME") != "schedule" and not authorized_recovery(slot))
         or os.environ.get("GITHUB_REF") != "refs/heads/main"
         or os.environ.get("SHORTS_PUBLIC_VERIFIED") != "true"
-        or os.environ.get("COMPOSIO_ZERO_COST_CONFIRMED") != "true"
     ):
         raise RuntimeError("Public mode requires a verified scheduled or recovery run on main")
     manifest_path = OUT / "youtube-pending.json"
@@ -214,11 +216,15 @@ def publish(kind, slot):
         if field in manifest:
             record[field] = manifest[field]
 
+    receipt = OUT / "youtube-receipt.json"
+    if receipt.exists():
+        raise RuntimeError("An upload receipt already exists for this render. Check it before proceeding.")
     if mode == "public":
         git("fetch", "origin", "main")
         git("merge", "--ff-only", "origin/main")
         if QUOTA.exists() and quota_active(json.loads(QUOTA.read_text()), datetime.now(timezone.utc)):
             print("YouTube quota is paused until its daily reset")
+            dump(receipt, {"state": "quota_paused", "slot": slot, "upload_attempted": False})
             return
         if already_reserved(kind, slot, key, manifest, production_records()):
             print("Slot or content already reserved")
@@ -232,17 +238,18 @@ def publish(kind, slot):
             print("Skipped because the original Calgary posting day ended")
             return
 
-    receipt = OUT / "youtube-receipt.json"
     publisher = publisher_from_env()
     try:
         publisher.preflight()
     except YouTubeQuotaExceeded as error:
-        dump(receipt, {"state": "quota_exhausted", "reason": str(error)})
+        dump(receipt, {"state": "quota_exhausted", "slot": slot,
+                       "upload_attempted": False, "reason": str(error)})
         if mode == "public":
             save_quota_block()
         raise
     except RuntimeError as error:
-        dump(receipt, {"state": "preflight_blocked", "reason": str(error)})
+        dump(receipt, {"state": "preflight_blocked", "slot": slot,
+                       "upload_attempted": False, "reason": str(error)})
         raise
 
     if mode == "public":
