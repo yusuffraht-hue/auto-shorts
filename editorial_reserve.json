@@ -2007,6 +2007,74 @@
         }
       ],
       "topic_id": "witch-learning"
+    },
+    {
+      "title": "When a Painting Becomes a World",
+      "description": "A spoiler-light take on The Artist Who Paints Dungeons. Official Korean synopsis: https://ridibooks.com/books/6305000001",
+      "topic_id": "painter-frame-world",
+      "full_story": "In The Artist Who Paints Dungeons, the hook isn't a stronger sword. It's a blank canvas big enough to live in. The publisher's synopsis starts with Seo Jio, an art teacher who dies in a fire and is pulled into a portrait. Inside it he can create life and open doors to other dimensions. Helping the people he meets gradually brings him closer to the truth about his death.\n\nWhat interests me is how that power changes the question a fantasy hero asks. Winning a fight is usually about beating whatever's in front of you. An artist has to decide what deserves the space and what should stay empty. For a world maker, that choice matters even more: what lives here, and who gets a way out? That's my reading of the premise, not a scene from the comic. The frame doesn't just contain the world. It changes where the story can go.",
+      "scenes": [
+        {
+          "line": "What if a portrait became a world?",
+          "image_prompt": "Original gallery frame contains a small blue horizon and sun",
+          "analysis_visual_cue": "frame_world",
+          "narration_pacing": "action"
+        },
+        {
+          "line": "Seo Jio starts as an art teacher.",
+          "image_prompt": "Abstract art classroom with easel and lit drawing board",
+          "analysis_visual_cue": "art_class",
+          "narration_pacing": "tight"
+        },
+        {
+          "line": "A fire ends his ordinary life.",
+          "image_prompt": "Illustrated orange flame silhouette with smoke and no human figure",
+          "analysis_visual_cue": "fire_smoke",
+          "narration_pacing": "tight"
+        },
+        {
+          "line": "He gets pulled into a portrait.",
+          "image_prompt": "Anonymous figure moves toward frame shown as a simple diagram",
+          "analysis_visual_cue": "inside_portrait",
+          "narration_pacing": "action"
+        },
+        {
+          "line": "Inside it, he can create life.",
+          "image_prompt": "Original seed and sprout linked by a clear directional arrow",
+          "analysis_visual_cue": "make_life",
+          "narration_pacing": "tight"
+        },
+        {
+          "line": "He can open doors between dimensions.",
+          "image_prompt": "Two illustrated doorways joined with an arc between colors",
+          "analysis_visual_cue": "linked_portals",
+          "narration_pacing": "tight"
+        },
+        {
+          "line": "Creation is the power I’m watching.",
+          "image_prompt": "Original oval palette with colored paints and diagonal brush",
+          "analysis_visual_cue": "paint_to_build",
+          "narration_pacing": "tight"
+        },
+        {
+          "line": "An artist decides what gets space.",
+          "image_prompt": "Two distinct paths end inside the same painted landscape",
+          "analysis_visual_cue": "choose_paths",
+          "narration_pacing": "tight"
+        },
+        {
+          "line": "His power helps people he meets.",
+          "image_prompt": "Two anonymous figures meet along a single illustrated path",
+          "analysis_visual_cue": "meeting_paths",
+          "narration_pacing": "tight"
+        },
+        {
+          "line": "To me, the frame becomes a door.",
+          "image_prompt": "Gallery frame opens onto an original landscape with a walkway",
+          "analysis_visual_cue": "frame_as_door",
+          "narration_pacing": "ending"
+        }
+      ]
     }
   ]
 }
