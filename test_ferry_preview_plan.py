@@ -56,6 +56,29 @@ class SequenceTests(unittest.TestCase):
                 self.assertEqual(chosen["title"],self.story["title"])
                 self.assertEqual(len(p.plan(chosen)["shots"]),10)
 
+    def test_headroom_leaves_valid_file_and_refuses_bad_repair(self):
+        import tempfile
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory() as tmp:
+            f=Path(tmp)/"clip.mp4"
+            f.write_bytes(b"original")
+            with patch("ferry_preview_plan.decoded_peak",return_value=-3.0),patch("ferry_preview_plan.subprocess.run") as run:
+                self.assertEqual(p.ensure_audio_headroom(f),-3.0)
+                run.assert_not_called()
+            def simulate_encode(cmd,**kwargs):
+                self.assertIn("copy",cmd)
+                self.assertIn("volume=-5.10dB:precision=double",cmd)
+                Path(cmd[-1]).write_bytes(b"audio revision")
+            with patch("ferry_preview_plan.decoded_peak",side_effect=[2.0,-2.8]),patch("ferry_preview_plan.subprocess.run",side_effect=simulate_encode):
+                self.assertEqual(p.ensure_audio_headroom(f),-2.8)
+                self.assertEqual(f.read_bytes(),b"audio revision")
+            with patch("ferry_preview_plan.decoded_peak",side_effect=[2.0,.6]),patch("ferry_preview_plan.subprocess.run",side_effect=simulate_encode):
+                with self.assertRaises(ValueError):
+                    p.ensure_audio_headroom(f)
+                self.assertEqual(f.read_bytes(),b"audio revision")
+                self.assertFalse(f.with_name("clip.audio-check.mp4").exists())
+
     def test_clipped_final_audio_is_rejected(self):
         with patch("ferry_preview_plan.subprocess.run",return_value=CompletedProcess([],0,"","True peak:\n Peak: 0.6 dBFS")):
             with self.assertRaises(ValueError):

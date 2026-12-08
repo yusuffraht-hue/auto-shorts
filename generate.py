@@ -440,8 +440,8 @@ def build_video(data, *, denoise=8, animate=False):
     subprocess.run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(lst),
                     "-c", "copy", "-movflags", "+faststart", str(final)], check=True, capture_output=True)
     if "kingdom_animation" in data:
-        from ferry_preview_plan import verify_decoded_audio
-        verify_decoded_audio(final)
+        from ferry_preview_plan import ensure_audio_headroom
+        ensure_audio_headroom(final)
     return final
 
 

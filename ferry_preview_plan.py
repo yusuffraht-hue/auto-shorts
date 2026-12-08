@@ -1,6 +1,7 @@
 """Ten named actions for a scene-matched Ferry Kingdom episode."""
 import re
 import subprocess
+from pathlib import Path
 from shots import look
 
 CUES = (
@@ -41,12 +42,40 @@ def plan(episode):
         raise ValueError("Ferry actions are missing, duplicated or out of order")
     return {"width":540,"height":960,"samples":32,"shots":shots}
 
-def verify_decoded_audio(path):
-    """Only accept the final encoded AAC when its decoded true peak is safe."""
+def decoded_peak(path):
+    """Measure reconstructed AAC true peaks, not pre-encode audio."""
     summary=subprocess.run(["ffmpeg","-nostats","-hide_banner","-i",str(path),"-vn",
         "-af","ebur128=peak=true","-f","null","-"],check=True,capture_output=True,text=True,timeout=40
     ).stderr.rsplit("True peak:",1)
     reading = re.search(r"\bPeak:\s*(-?\d+(?:\.\d+)?) dBFS", summary[1]) if len(summary)==2 else None
-    if not reading or not -36.0<=float(reading[1])<=-.2:
-        raise ValueError("Kingdom ferry has missing or out-of-range decoded AAC peaks")
+    if not reading:
+        raise ValueError("Kingdom ferry has no measurable decoded AAC peak")
     return float(reading[1])
+
+
+def verify_decoded_audio(path):
+    peak=decoded_peak(path)
+    if not -36.0<=peak<=-.2:
+        raise ValueError(f"Kingdom ferry decoded AAC peak is {peak:.1f} dBFS")
+    return peak
+
+
+def ensure_audio_headroom(path):
+    """Attenuate only if needed, then verify the final MP4 before replacing it."""
+    path=Path(path)
+    peak=decoded_peak(path)
+    if -36.0<=peak<=-.2:
+        return peak
+    if not -.2<peak<=6:
+        raise ValueError(f"Kingdom ferry decoded AAC peak is {peak:.1f} dBFS")
+    candidate=path.with_name(path.stem+".audio-check.mp4")
+    gain=-3.1-peak
+    try:
+        subprocess.run(["ffmpeg","-v","error","-y","-i",str(path),"-map","0:v:0","-map","0:a:0",
+            "-c:v","copy","-af",f"volume={gain:.2f}dB:precision=double","-c:a","aac","-b:a","160k",
+            "-movflags","+faststart",str(candidate)],check=True,capture_output=True,timeout=90)
+        corrected=verify_decoded_audio(candidate)
+        candidate.replace(path)
+        return corrected
+    finally:
+        candidate.unlink(missing_ok=True)
