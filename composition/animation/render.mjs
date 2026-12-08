@@ -12,6 +12,7 @@ const spec = JSON.parse(await readFile(specPath, 'utf8'));
 const root = fileURLToPath(new URL('.', import.meta.url));
 const output = resolve(outputPath);
 const scripts = new Set([
+  '/market-stage.mjs','/wagon-state.mjs',
   '/letter-stage.mjs', '/envelope-path.mjs', '/letter-actors.mjs',
   '/index.html', '/town.mjs', '/button-stage.mjs', '/world-stage.mjs', '/kingdom-stage.mjs', '/mystery-stage.mjs', '/node_modules/three/build/three.module.js',
   '/node_modules/three/build/three.core.js',

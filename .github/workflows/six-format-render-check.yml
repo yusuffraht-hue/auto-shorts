@@ -135,6 +135,32 @@ jobs:
             out/letters/animation-spec.json
           retention-days: 2
           if-no-files-found: error
+      - name: Verify the named second Kingdom draft without upload
+        if: matrix.format == 'kingdom' && github.event_name == 'pull_request'
+        env:
+          KINGDOM_MARKET_PREVIEW_TITLE: "The Queen Who Moved Market Day"
+        run: |
+          set -o pipefail
+          node --test composition/animation/wagon-state.test.mjs
+          PYTHONPATH="$GITHUB_WORKSPACE" DRAFT_COMPOSITION_ONLY=1 LOCAL_MEDIA_ONLY=1 DRY_RUN=true \
+            SHORTS_OUTPUT="$GITHUB_WORKSPACE/out/market" SERIES=town ORIGINAL_FORMAT=kingdom \
+            python composition/preview_market.py | tee "$RUNNER_TEMP/market-preview.log"
+          test "$(grep -c '^Narration: Kokoro ' "$RUNNER_TEMP/market-preview.log")" = 10
+          ! grep -q 'offline Flite fallback' "$RUNNER_TEMP/market-preview.log"
+          test ! -e out/market/youtube-pending.json
+          test ! -e out/market/youtube-receipt.json
+      - uses: actions/upload-artifact@v7
+        if: matrix.format == 'kingdom' && github.event_name == 'pull_request'
+        with:
+          name: render-kingdom-market-experiment
+          path: |
+            out/market/final.mp4
+            out/market/story.txt
+            out/market/quality-report.json
+            out/market/media-report.json
+            out/market/animation-spec.json
+          retention-days: 2
+          if-no-files-found: error
       - uses: actions/upload-artifact@v7
         if: always()
         with:
