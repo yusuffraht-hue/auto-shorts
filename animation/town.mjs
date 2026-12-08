@@ -122,7 +122,7 @@ box(tower,0x433455,[0,4.47,1.28],[.107,.36,.041],true);
 // Distinct sets stay in one world so repeated locations retain their layout.
 const zones = {
   street: .2, park: -13, market: 12, classroom: 31, house: 49,
-  library: 67, underground: 85
+  library: 67, underground: 85, dock: 106
 };
 for (const x of [10.8, 13.8, 16.2]) {
   box(world, 0x81556b, [x,.73,-2.98], [1.60,1.40,.82], true);
@@ -169,6 +169,24 @@ for (const [name, wall, floor] of [
     }
   }
 }
+
+// Reusable original dock built from local primitives.
+const dockX = zones.dock;
+box(world,0x263c63,[dockX,-.21,-1.5],[28,.25,33]);
+for (let plank=0; plank<14; plank++)
+  box(world,[0x80596e,0x916579,0x735267][plank%3],[dockX,.017,2.72-plank*.42],[3.85,.12,.40],true);
+for (const x of [-1.83,1.83]) for (const z of [-2.78,-.82,1.80]) {
+  box(world,0x49384f,[dockX+x,.41,z],[.22,.96,.22],true);
+  box(world,0xa37383,[dockX+x,.93,z],[.28,.06,.27],true);
+}
+for (let i=0; i<18; i++)
+  box(world,[0x4d7895,0x426585,0x537f9b][i%3],
+      [dockX+(i%2 ? -1 : 1)*(2.07+(i%6)*.68),-.077,2.0-i*.46],[.58+(i%3)*.24,.015,.028],true,.14);
+for (let i=0; i<7; i++)
+  box(world,0x3a4166,[dockX-6+i*1.9,.08,-11.2-(i%3)*.75],[1.12+(i%2)*.82,.63,1.17],true);
+box(world,0x49384f,[dockX+1.53,1.12,-2.89],[.19,2.24,.20],true);
+box(world,0x49384f,[dockX+1.27,2.18,-2.89],[.69,.12,.15],true);
+box(world,0xf4c480,[dockX+1.02,1.98,-2.86],[.20,.24,.20],true,.65);
 
 const pulseOrigin = new T.Vector3(-.9, 3.7, -3.15);
 world.updateMatrixWorld(true);
@@ -312,7 +330,48 @@ function tapeArrow(parent, x, z) {
 }
 
 let actors = [], shot, prop, orb, lunchLid, details = [], cartWheels = [];
-let routeMarker, tapeFlap, routeHand;
+let routeMarker, tapeFlap, routeHand, pairPanels, scarfTail;
+
+function knottedScarf(parent) {
+  const red = 0xb93457, hem = 0xe67a80;
+  for (const side of [-1,1])
+    box(parent,red,[side*.087,.03,.01],[.18,.15,.14],true).rotation.z = side*.28;
+  box(parent,0xe06478,[0,.02,.065],[.14,.13,.115],true);
+  const tail = new T.Group();
+  parent.add(tail);
+  tail.position.set(.04,.02,.044);
+  box(tail,red,[.085,-.25,.023],[.21,.50,.085],true).rotation.z = .26;
+  box(tail,hem,[.139,-.463,.053],[.19,.064,.037],true).rotation.z = .26;
+  for (const dx of [-.053,0,.053])
+    box(tail,hem,[.143+dx,-.511,.048],[.022,.086,.032],true).rotation.z = .26;
+  return tail;
+}
+
+function roomDoorPair(parent, focusX) {
+  const panels = [];
+  const z = -1.65;
+  box(parent,0x5a4b65,[focusX,1.49,z-.35],[3.45,2.98,.29],true);
+  box(parent,0x866671,[focusX,.13,z-.10],[3.35,.24,.80],true);
+  for (const [dx,color,recess,accent] of [[-.76,0xd39b55,0xf0bd71,0xffd696],[.76,0x3878b5,0x38306b,0x7da8ee]]) {
+    const x = focusX+dx;
+    box(parent,recess,[x,1.28,z-.16],[1.07,2.30,.052],true,.35);
+    if (dx > 0) {
+      for (const [i,tint] of [0x6ec6db,0x419abe,0x315884].entries())
+        box(parent,tint,[x,1.51-i*.34,z-.129],[.99,.30,.022],false,.23);
+    }
+    for (const side of [-1,1]) box(parent,accent,[x+side*.55,1.27,z],[.12,2.42,.135],true,.24);
+    box(parent,accent,[x,2.45,z],[1.20,.13,.15],true,.24);
+    box(parent,accent,[x,2.69,z-.08],[.44,.18,.15],true,.46);
+    const hinge = new T.Group();
+    parent.add(hinge);
+    hinge.position.set(x-.50,.144,z+.053);
+    box(hinge,color,[.50,1.09,0],[1.00,2.19,.13],true);
+    box(hinge,accent,[.50,1.46,.072],[.69,.56,.038],true,.12);
+    box(hinge,0x46354c,[.84,.99,.092],[.17,.055,.096],true);
+    panels.push(hinge);
+  }
+  return panels;
+}
 const fog = new T.FogExp2(0x79a3cf, .05);
 scene.fog = fog;
 
@@ -326,8 +385,40 @@ function setup(next) {
   orb = shot.prop === 'orb';
   lunchLid = null;
   cartWheels = [];
-  routeMarker = tapeFlap = routeHand = null;
-  if (orb) {
+  routeMarker = tapeFlap = routeHand = pairPanels = scarfTail = null;
+  if (shot.prop === 'scarf' && shot.effect === 'shared_scarf') {
+    box(prop,0xb93457,[0,0,0],[1.36,.11,.18],true);
+    for (const side of [-1,1]) {
+      box(prop,0xe67a80,[side*.60,0,.004],[.07,.12,.19],true);
+      for (const z of [-.058,0,.058])
+        box(prop,0xe67a80,[side*.70,-.035,z],[.105,.052,.026],true);
+    }
+  } else if (shot.prop === 'scarf') {
+    scarfTail = knottedScarf(prop);
+    const x = zones[shot.setting]+.76;
+    box(moving,0x4b3b54,[x,.69,.39],[.29,1.24,.28],true);
+    box(moving,0xa37383,[x,1.32,.39],[.36,.075,.36],true);
+  } else if (shot.prop === 'empty_bed') {
+    const x = zones[shot.setting]+.62;
+    box(moving,0x5f455b,[x,.35,-.46],[1.33,.44,2.23],true);
+    box(moving,0xe3d9df,[x,.64,-.46],[1.27,.21,2.15],true);
+    box(moving,0x62819b,[x,.77,-.12],[1.29,.11,1.46],true);
+    box(moving,0xf2e3d5,[x,.81,-1.24],[.85,.17,.53],true);
+    box(moving,0xb93457,[x+.12,.85,.44],[.44,.076,.39],true).rotation.y = -.22;
+    for (const dx of [-.11,-.03,.05,.13])
+      box(moving,0xe67a80,[x+.12+dx,.86,.66],[.041,.041,.09],true).rotation.y = -.22;
+  } else if (shot.prop === 'door_pair') {
+    const x = zones[shot.setting];
+    pairPanels = roomDoorPair(moving,x);
+    if (shot.effect === 'door_birthday') {
+      box(moving,0x896371,[x-.33,.94,.87],[.98,.10,.70],true);
+      box(moving,0x5f4358,[x-.33,.44,.87],[.20,.88,.18],true);
+      mesh(circle,moving,0xe4b68a,[x-.33,1.09,.87],[.33,.22,.33]);
+      mesh(circle,moving,0xf9dfbd,[x-.33,1.21,.87],[.33,.045,.33]);
+      box(moving,0x6aaeac,[x-.33,1.32,.87],[.051,.18,.054],true);
+      mesh(pool,moving,0xffd082,[x-.33,1.44,.87],[.044,.072,.046],.85);
+    }
+  } else if (orb) {
     mesh(new T.IcosahedronGeometry(1,1), prop, 0x81fff1, [0,0,0], [.23,.23,.23], 1);
     for (let i=0;i<7;i++) {
       mesh(pool, prop, 0xc6fff8, [.39*Math.cos(i*.9),.11*Math.sin(i*2),.31*Math.sin(i*.9)], [.025,.025,.025], 1);
@@ -364,8 +455,19 @@ function setup(next) {
     box(prop,0xb68979,[0,.52,0],[1.72,.13,.57],true);
     for (const x of [-.65,.65]) box(prop,0x403854,[x,.24,0],[.13,.49,.38]);
   } else if (shot.prop === 'bell') {
-    mesh(new T.ConeGeometry(.23,.34,24,1,true),prop,0xf0bc65,[0,.05,0],[1,1,1],.11);
-    mesh(pool,prop,0x9c674f,[0,-.13,0],[.067,.067,.067]);
+    if (shot.effect === 'dock_bell_warning') {
+      const x = zones[shot.setting]+1.83;
+      box(moving,0x49384f,[x+.40,1.55,-1.48],[.19,3.04,.22],true);
+      box(moving,0x49384f,[x+.03,2.99,-1.48],[.96,.15,.22],true);
+      box(moving,0xbb916c,[x-.10,2.76,-1.48],[.066,.42,.067],true);
+      const profile = [[.23,-.13],[.23,-.10],[.19,-.08],[.15,.07],[.12,.14],[.06,.18]]
+        .map(([r,h]) => new T.Vector2(r,h));
+      mesh(new T.LatheGeometry(profile,20),prop,0xffcd6d,[0,0,0],[1,1,1],.24);
+      mesh(pool,prop,0xd78e53,[0,-.135,0],[.042,.076,.042]);
+    } else {
+      mesh(new T.ConeGeometry(.23,.34,24,1,true),prop,0xf0bc65,[0,.05,0],[1,1,1],.11);
+      mesh(pool,prop,0x9c674f,[0,-.13,0],[.067,.067,.067]);
+    }
   } else if (shot.prop === 'pencil') {
     const stem = box(prop,0xdd9f53,[0,0,0],[.41,.057,.060],true);
     stem.rotation.z = .16;
@@ -467,6 +569,16 @@ function frame(next, u, seconds) {
   ripple.material.opacity = colorReveal && u>.09 ? .52*(1-T.MathUtils.smoothstep(u,.37,.84)) : 0;
   hands.rotation.z = -reveal*1.04;
 
+  const dockScarf = shot.setting === 'dock' && shot.effect === 'dock_scarf';
+  const birthdayDoor = shot.effect === 'door_birthday';
+  const emptyBed = shot.effect === 'sleep_absence';
+  const siblingHush = shot.effect === 'sibling_hush';
+  const bellWarning = shot.effect === 'dock_bell_warning';
+  const hush = siblingHush ? T.MathUtils.smoothstep(u,.07,.48) : 0;
+  const indicate = bellWarning ? T.MathUtils.smoothstep(u,.14,.62) : 0;
+  const scarfPull = shot.setting === 'dock' && shot.effect === 'shared_scarf';
+  const grab = scarfPull ? T.MathUtils.smoothstep(u,.06,.63) : 0;
+  const tug = scarfPull ? .055*Math.sin(seconds*11)*T.MathUtils.smoothstep(u,.60,.92) : 0;
   const returning = shot.prop === 'lunchbox' && shot.effect === 'return_slide';
   const opening = lunchLid && shot.effect === 'open_lid';
   const cardReveal = lunchLid && shot.effect === 'card_reveal';
@@ -476,7 +588,11 @@ function frame(next, u, seconds) {
   const cartTravel = snag
     ? .69*T.MathUtils.smoothstep(u,.04,.44)-.13*T.MathUtils.smoothstep(u,.50,.83)
     : 2.2*T.MathUtils.smoothstep(u,.03,.92);
-  const running = shot.pose === 'run' && !lunchLid && !rollingCart;
+  const choosingBlue = pairPanels && shot.effect === 'choose_blue_door';
+  const offeringGold = pairPanels && shot.effect === 'offer_gold_door';
+  const doorWalk = choosingBlue ? T.MathUtils.smoothstep(u,.11,.55) : 0;
+  const reachDoor = choosingBlue ? T.MathUtils.smoothstep(u,.50,.74) : 0;
+  const running = shot.pose === 'run' && !lunchLid && !rollingCart && !pairPanels;
   const focusX = zones[shot.setting];
   const x = focusX + (running ? -1.25 + 2.5*u : 0);
   const z = -.47;
@@ -484,7 +600,7 @@ function frame(next, u, seconds) {
   actors.forEach((actor, index) => {
     const side = index % 2 === 1 ? 1 : -1;
     const runningActor = running && index === 0;
-    const pointing = index === 0 && shot.pose === 'point';
+    const pointing = index === 0 && shot.pose === 'point' && !bellWarning;
     const reaction = returning && index === 0 ? T.MathUtils.smoothstep(u,.23,.54) : 0;
     const startled = index === 0 && (shot.pose === 'surprised' || shot.emotion === 'shock' || reaction > .4);
     const stride = Math.sin(seconds*15);
@@ -498,12 +614,77 @@ function frame(next, u, seconds) {
     actor.arms[1].rotation.x = reach ? -.82*reach-openingProgress*.52 : pointing ? -1.47 : orb && !index ? -1.02 : runningActor ? .57*stride : -.1*Math.sin(seconds*4);
     actor.legs[0].rotation.x = runningActor ? .65*stride : 0;
     actor.legs[1].rotation.x = -actor.legs[0].rotation.x;
+    if (pairPanels) {
+      if (index === 0 && choosingBlue) {
+        actor.root.position.set(focusX-.62+1.05*doorWalk,.026,.47-doorWalk*1.58);
+        actor.root.rotation.y = 2.40+doorWalk*.64;
+        const walkCycle = Math.sin(seconds*12)*(1-T.MathUtils.smoothstep(u,.50,.60));
+        actor.legs[0].rotation.x = .44*walkCycle;
+        actor.legs[1].rotation.x = -.44*walkCycle;
+        actor.arms[0].rotation.x = -.99*reachDoor-.40*walkCycle;
+        actor.arms[1].rotation.x = .40*walkCycle;
+      } else if (index === 0 && birthdayDoor) {
+        actor.root.position.set(focusX+.49,.026,.03);
+        actor.root.rotation.y = -2.56;
+      } else if (index === 0 && offeringGold) {
+        actor.root.position.set(focusX+.61,.026,.24);
+        actor.root.rotation.y = -2.38;
+      } else if (index === 1 && offeringGold) {
+        actor.root.position.set(focusX-1.23,.026,-.91);
+        actor.root.rotation.y = .52;
+        actor.arms[1].rotation.x = -1.06;
+      } else {
+        actor.root.position.set(focusX+index*.50,.026,.39+index*.11);
+        actor.root.rotation.y = 2.85;
+      }
+    }
+    if (emptyBed && index === 0) {
+      actor.root.position.set(focusX-.63,.080,-.11);
+      actor.root.rotation.y = .55;
+      actor.head.rotation.y = .22;
+      actor.head.rotation.x = .13+.20*T.MathUtils.smoothstep(u,.14,.75);
+    }
+    if (dockScarf && index === 0) {
+      actor.root.position.set(focusX-.56,.080,.02);
+      actor.root.rotation.y = .43;
+      actor.head.rotation.y = .29+.07*Math.sin(seconds*2.1);
+    }
+    if (scarfPull && index < 2) {
+      const facing = index ? 1 : -1;
+      actor.root.position.set(focusX+facing*(1.22-.125*grab),.080,.02);
+      actor.root.rotation.y = -facing*.18;
+      actor.head.rotation.y = -facing*.18;
+      const hand = actor.arms[index ? 0 : 1];
+      hand.rotation.z = -facing*.86*grab;
+      hand.rotation.x = -.92*grab;
+    }
+    if ((siblingHush || bellWarning) && index < 2) {
+      actor.root.position.set(focusX+(index ? .44 : -.57)-(bellWarning ? .55 : 0),.081,index ? -.07 : .29);
+      actor.root.rotation.y = index ? .10 : .35;
+      actor.head.rotation.y = bellWarning ? .15+.39*indicate : index ? -.18 : .25;
+      if (index === 1 && siblingHush) {
+        actor.arms[0].rotation.set(-2.64*hush,0,1.12*hush);
+      }
+      if (index === 1 && bellWarning)
+        actor.arms[1].rotation.set(-1.94*indicate,0,.94*indicate);
+    }
     const blink = Math.abs((seconds+.15*index)%3.1-2.77)<.056;
     actor.eyes.forEach(eye => eye.scale.y = blink ? .014 : .084);
     actor.mouth.scale.y = startled ? .084 : .048;
   });
 
-  if (returning) {
+  if (bellWarning) {
+    prop.position.set(focusX+1.73,2.40,-1.48);
+    prop.rotation.set(0,0,0);
+  } else if (scarfPull) {
+    prop.position.set(focusX+tug,1.28+.15*grab,.44);
+    prop.rotation.set(0,.02,-.07+.09*grab+tug);
+  } else if (dockScarf) {
+    prop.position.set(focusX+.76,1.10,.56);
+    prop.rotation.set(0,.16,0);
+    scarfTail.rotation.z = .20+.21*Math.sin(seconds*3.4);
+    scarfTail.rotation.x = .17*Math.sin(seconds*2.8);
+  } else if (returning) {
     // A fixed tray and camera make the direction and landing legible on mute.
     prop.position.set(focusX+.49,1.211,-.85+1.30*T.MathUtils.smoothstep(u,.06,.77));
     prop.rotation.set(0,0,0);
@@ -545,6 +726,10 @@ function frame(next, u, seconds) {
   lantern.position.copy(orbLamp.position);
   lantern.scale.setScalar(orb ? .83 : 1.8);
   lantern.material.uniforms.strength.value = spotlight ? .70 : reveal*(1-reveal);
+  if (pairPanels) {
+    pairPanels[0].rotation.y = offeringGold ? 1.19 : 0;
+    pairPanels[1].rotation.y = choosingBlue ? 1.24*T.MathUtils.smoothstep(u,.60,.91) : 0;
+  }
   if (routeMarker) {
     const turn = routeHand ? T.MathUtils.smoothstep(u,.42,.72) : 0;
     routeMarker.rotation.y = (1-turn)*Math.PI/2;
@@ -560,7 +745,28 @@ function frame(next, u, seconds) {
   const establishing = shot.setting === 'street' && cameraKey === 'wide';
   const followingOrb = spec.colorStory && orb && shot.setting === 'street'
     ? T.MathUtils.smoothstep(u,.60,.95) : 0;
-  if (returning) {
+  if (birthdayDoor) {
+    camera.position.set(focusX+.19,2.46,5.86-u*.26);
+    camera.lookAt(focusX+.03,1.44,-.72);
+  } else if (emptyBed) {
+    camera.position.set(focusX+.60,2.71,4.48-u*.24);
+    camera.lookAt(focusX+.17,1.15,-.21);
+  } else if (siblingHush) {
+    camera.position.set(focusX+.19,2.39,4.94-u*.20);
+    camera.lookAt(focusX+.01,1.53,.11);
+  } else if (bellWarning) {
+    camera.position.set(focusX+.28,2.86,7.30);
+    camera.lookAt(focusX+.24,1.70,-.43);
+  } else if (scarfPull) {
+    camera.position.set(focusX+.12,2.40,6.80-u*.19);
+    camera.lookAt(focusX,1.40,.08);
+  } else if (dockScarf) {
+    camera.position.set(focusX+.20,2.46,5.01-u*.27);
+    camera.lookAt(focusX+.22,1.24,.45);
+  } else if (pairPanels) {
+    camera.position.set(focusX+.04,2.90,6.08-u*.23);
+    camera.lookAt(focusX+.12,1.45,-1.10);
+  } else if (returning) {
     camera.position.set(focusX+.34,2.42,5.62-u*.20);
     camera.lookAt(focusX-.10,1.28,-.34);
   } else if (opening) {

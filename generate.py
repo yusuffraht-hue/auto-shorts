@@ -12,6 +12,7 @@ import series
 import quality
 import shots
 import shorts_release
+import town_story_gate
 
 OUT = pathlib.Path(os.environ.get("SHORTS_OUTPUT", "out"))
 OUT.mkdir(parents=True, exist_ok=True)
@@ -44,6 +45,15 @@ def accepted_script(meta, data, hist, report):
     return data
 
 
+def town_release_gate():
+    return (os.environ.get("ORIGINAL_FORMAT") == "town"
+            and os.environ.get("EDITORIAL_RESERVE_ONLY") == "1")
+
+
+def editorial_preview():
+    return os.environ.get("EDITORIAL_TEST_LATEST") == "1" and os.environ.get("RENDER_CHECK") == "1"
+
+
 class NoEditorialReserve(RuntimeError):
     """A production slot has no unused, eligible story."""
 
@@ -54,7 +64,7 @@ def reserve_script(hist, meta):
     scripts = entries.get(meta["kind"], [])
     if isinstance(scripts, dict):
         scripts = [scripts]
-    preview = os.environ.get("EDITORIAL_TEST_LATEST") == "1" and os.environ.get("RENDER_CHECK") == "1"
+    preview = editorial_preview()
     reserved_keys = set()
     if preview:
         scripts = reversed(scripts)
@@ -62,8 +72,14 @@ def reserve_script(hist, meta):
         reserved_keys = {record.get("content_key") for record in shorts_release.production_records()}
     used = {episode.get("reserve_id") for episode in hist["episodes"]}
     for data in scripts:
+        if not isinstance(data, dict) or not isinstance(data.get("title"), str) or not data["title"].strip():
+            print("Skipping malformed editorial reserve entry")
+            continue
         reserve_id = data["title"]
         if reserve_id in used:
+            continue
+        if town_release_gate() and not preview and not town_story_gate.review_ready(data):
+            print("Skipping Town story without matching visual review:", reserve_id)
             continue
         chosen_meta = meta
         if meta["series"] == "anime":
@@ -110,6 +126,8 @@ def write_script(hist):
             raise NoEditorialReserve(str(error)) from error
         if data := reserve_script(hist, meta):
             return data
+        if town_release_gate():
+            raise NoEditorialReserve("No unused Town story passed the story and visual review")
         raise NoEditorialReserve("No unused editorial reserve passed the quality gate")
     avoid = set()
     last_provider_error = None
@@ -421,7 +439,7 @@ def build_video(data, *, denoise=8, animate=False):
             animated_shots = animate_town(data, audio, spec=plan) if plan else animate_town(data, audio)
         except (OSError, ValueError, subprocess.SubprocessError) as error:
             print(f"Animation failed ({type(error).__name__})")
-            if visual_requirements or os.environ.get("RENDER_CHECK") == "1":
+            if visual_requirements or os.environ.get("RENDER_CHECK") == "1" or town_release_gate():
                 raise
             blender_stills(data)
     clips = [make_clip(i, scene, hero, seed, data["style"], denoise=denoise,
@@ -521,6 +539,12 @@ if __name__ == "__main__":
     else:
         animate = SERIES == "town" and os.environ.get("SHORTS_ANIMATION") == "1"
         if not animate:
+            if town_release_gate():
+                print("Skipping Town: verified animation renderer is disabled")
+                (OUT / "quality-report.json").write_text(json.dumps({
+                    "passed": False, "state": "skipped", "reason": "town_animation_disabled",
+                }))
+                raise SystemExit(0)
             blender_stills(data)
         video = build_video(data, denoise=24, animate=animate)
     dry_run = os.environ.get("DRY_RUN", "false").lower() == "true"

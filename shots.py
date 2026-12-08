@@ -1,4 +1,5 @@
 """Turn story scenes into Blender shot specs using simple keyword rules (no extra LLM calls)."""
+import hashlib
 import random
 import re
 
@@ -34,6 +35,32 @@ def look(hero_text, seed):
     pants = pants or rnd.choice([(0.15, 0.2, 0.5), (0.2, 0.2, 0.25), (0.35, 0.3, 0.25)])
     return {"role": "hero", "shirt": shirt, "pants": pants, "skin": rnd.choice(SKINS),
             "hair": hair or rnd.choice(HAIRS)}
+
+
+def _authored_look(identity, description):
+    material = f"{identity}\0{description}".encode()
+    seed = int.from_bytes(hashlib.blake2b(material, digest_size=8).digest(), "big")
+    return {**look(description, seed), "identity": identity}
+
+
+def _authored_cast(data, scene, number):
+    if "visual_cast" not in scene:
+        return None
+    identities = scene["visual_cast"]
+    cast = data.get("story_cast", {})
+    if not isinstance(cast, dict) or not isinstance(identities, list) or not 1 <= len(identities) <= 2:
+        raise ValueError(f"Scene {number}: invalid visual_cast")
+    result = []
+    for identity in identities:
+        if not isinstance(identity, str) or not re.fullmatch(r"[a-z][a-z0-9_]{0,31}", identity):
+            raise ValueError(f"Scene {number}: invalid character identity")
+        description = data.get("hero") if identity == "hero" else cast.get(identity)
+        if not isinstance(description, str) or not description.strip():
+            raise ValueError(f"Scene {number}: missing look for {identity}")
+        result.append(_authored_look(identity, description))
+    if len({actor["identity"] for actor in result}) != len(result):
+        raise ValueError(f"Scene {number}: duplicate visual_cast identity")
+    return result
 
 
 def plan(data, seed=1, *, animation=False):
@@ -72,7 +99,7 @@ def plan(data, seed=1, *, animation=False):
         else:
             setting = "street"
         if animation and first and first[0] in (
-            "street", "park", "classroom", "house", "market", "underground", "library"
+            "street", "park", "classroom", "house", "market", "underground", "library", "dock"
         ):
             setting = first[0]
             inside_underground = setting == "underground"
@@ -120,7 +147,17 @@ def plan(data, seed=1, *, animation=False):
         shots.append({"id": i, "setting": setting, "time": tm, "camera": CAMS[i % len(CAMS)],
                       "pose": pose, "emotion": emo, "prop": prop, "chars": chars})
         if animation:
-            shots[-1].update(animation_cue(setting, line, i, len(data["scenes"]), visual_prompt=prompt))
+            shot = shots[-1]
+            if "visual_time" in sc:
+                if sc["visual_time"] not in ("day", "dusk", "night"):
+                    raise ValueError(f"Scene {i+1}: invalid visual_time")
+                shot["time"] = sc["visual_time"]
+            shot.update(animation_cue(setting, line, i, len(data["scenes"]), visual_prompt=prompt))
+            if authored := _authored_cast(data, sc, i+1):
+                shot["chars"] = authored
+                shot["lead"] = authored[0]["identity"]
+                if len(authored) == 2:
+                    shot["partner"] = authored[1]["identity"]
     return {"width": 720, "height": 1280, "samples": 32, "shots": shots}
 
 
@@ -156,6 +193,32 @@ def animation_cue(setting, line, index, total, *, visual_prompt=""):
             return {"prop": "route_arrow", "effect": "arrow_wrong", "camera": "closeup"}
         if re.search(r"\bpress(?:es)?\b.*\barrow\b.*\breturns?\b", visual_prompt):
             return {"prop": "route_arrow", "effect": "arrow_correct", "camera": "closeup"}
+    if setting == "dock":
+        if re.search(r"\b(?:finger|hand)\b.*\blips\b", visual_prompt):
+            return {"prop": "none", "effect": "sibling_hush", "camera": "medium"}
+        if re.search(r"\bpoints?\b.*\bbell\b", visual_prompt):
+            return {"prop": "bell", "effect": "dock_bell_warning", "pose": "point", "camera": "medium"}
+    if setting == "dock" and re.search(r"\bhands?\b.*\bgrab\b.*\bscarf\b", visual_prompt):
+        return {"prop": "scarf", "effect": "shared_scarf", "camera": "medium"}
+    if setting == "dock" and re.search(r"\bscarf\b", visual_prompt) and re.search(
+        r"\b(?:tied|knots?|knotted)\b.*\bpost\b", visual_prompt
+    ):
+        return {"prop": "scarf", "effect": "dock_scarf", "camera": "medium"}
+    if setting == "house" and re.search(r"\bbirthday candle\b.*\bdoors\b", visual_prompt):
+        return {"prop": "door_pair", "effect": "door_birthday", "camera": "medium"}
+    if setting == "house" and re.search(r"\bempty\b.*\bbed\b", visual_prompt) and re.search(
+        r"\bscarf\b", visual_prompt
+    ):
+        return {"prop": "empty_bed", "effect": "sleep_absence", "camera": "medium"}
+    if setting == "house" and re.search(r"\bdoor\b", visual_prompt):
+        if re.search(r"\b(?:touches|chooses)\b.*\bblue door\b", visual_prompt):
+            return {"prop": "door_pair", "effect": "choose_blue_door", "camera": "medium"}
+        if re.search(r"\bholds\b.*\bgold door open\b", visual_prompt):
+            return {"prop": "door_pair", "effect": "offer_gold_door", "camera": "medium"}
+    if setting == "house" and re.search(r"\btwo doors\b", visual_prompt) and re.search(
+        r"\bgold\b.*\bblue\b", visual_prompt
+    ):
+        return {"prop": "door_pair", "effect": "door_choice", "camera": "wide"}
     cue = {}
     for prop, pattern in SCENE_PROPS:
         if re.search(pattern, line):
@@ -174,7 +237,7 @@ def animation_cue(setting, line, index, total, *, visual_prompt=""):
     return cue
 
 
-VISUAL_REQUIREMENT_FIELDS = frozenset({"setting", "prop", "effect", "pose", "camera"})
+VISUAL_REQUIREMENT_FIELDS = frozenset({"setting", "prop", "effect", "pose", "camera", "lead", "partner", "time"})
 
 
 def has_visual_requirements(story):

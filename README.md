@@ -4,7 +4,7 @@ A free-first pipeline for two separate vertical-video series. Each series has it
 
 ## Series
 
-- **Original stories** — rotating In This Town, World Simulator, Kingdom Simulator, Power Archive and Mystery Files formats.
+- **Original stories** — rotating In This Town, World Simulator, Kingdom Simulator and Mystery Files formats.
 - **Anime & Novel Stories** — evidence-based analysis using reviewed topic records; no unsupported recaps or fan what-if episodes.
 
 The pipeline creates a script, narration, scene images, captions and a vertical MP4 using FFmpeg.
@@ -12,7 +12,7 @@ The pipeline creates a script, narration, scene images, captions and a vertical 
 ## GitHub Actions workflows
 
 - **Six-format render check** makes and decodes one MP4 per format and saves each video, story and probe report as a short-lived artifact.
-- **Six-format production** has daily start slots at 08:00, 10:00, 12:00, 14:00, 16:00 and 18:00 Alberta Time. Enable the schedule after upload verification by setting the repository variable `YOUTUBE_SIX_FORMATS=true`. This also turns off the two legacy schedules and their legacy OAuth retry job. GitHub may start a slot late.
+- **Six-format production** has daily start slots at 08:00, 10:00, 12:00, 16:00, 18:00 and 20:00 Alberta Time. Enable the schedule after upload verification by setting the repository variable `YOUTUBE_SIX_FORMATS=true`. This also turns off the two legacy schedules and their legacy OAuth retry job. GitHub may start a slot late.
 - Manual production runs default to render-only. Select **Upload and verify one private YouTube video** to test Composio. Manual uploads stay private and leave episode history alone.
 - **Pipeline checks** runs Python syntax checks and offline unit tests.
 
@@ -60,7 +60,7 @@ python -m unittest discover -v
 - YouTube monetization is reviewed at the channel level. Repetitive, mass-produced or minimally varied AI content may be ineligible even when every upload is technically original.
 - If the creator is under 18, AdSense for YouTube requires an approved account belonging to a parent or guardian over 18; do not create an AdSense account in a minor's name.
 
-## Eight daily Shorts
+## Six scheduled Shorts slots
 
 The production workflow uses Alberta Time (UTC−6) with no end date. The Roblox game trend engine operates separately.
 
@@ -69,10 +69,11 @@ The production workflow uses Alberta Time (UTC−6) with no end date. The Roblox
 | 8 AM | World Simulator |
 | 10 AM | Kingdom Simulator |
 | 12 PM | In This Town |
-| 2 PM | Power Archive |
 | 4 PM | Mystery Files |
 | 6 PM | Anime & Novel Stories |
 | 8 PM | Useful Web Lab Showcase |
+
+Power Archive and Trending Topics are not scheduled. Adapt strong power ideas into fresh World Simulator stories when they make sense for a whole community. Existing stories and publishing records are kept.
 
 Render tests exercise local speech, FFmpeg, Blender or illustrated explainers, and the real Web Lab demo in an isolated browser. The showcase verifies a production deployment against the public release manifest and skips projects without a verified demo.
 
@@ -86,11 +87,11 @@ If neither GitHub cron starts, an external scheduler can request the original sl
 
 ### Animated Short preview
 
-The seven-format render check runs without upload credentials. It uses a reusable
-Three.js scene for the five original story formats. The shot planner maps the reviewed
+The six-format render check runs without upload credentials. It uses a reusable
+Three.js scene for the four original story formats. The shot planner maps the reviewed
 story to known sets, camera movements, props, and effects. Blender remains the
 production fallback. Set `SHORTS_ANIMATION_ENABLED=true` after reviewing the
-render-check artifacts to enable the new renderer for the five formats.
+render-check artifacts to enable the new renderer for the four story formats.
 
 The scheduled production and render-check workflows try CPU speech recognition
 for captions when the narrating voice does not provide timestamps. The captions

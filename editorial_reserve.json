@@ -1343,6 +1343,152 @@
         }
       ],
       "hero": "brown hair teal jacket dark trousers"
+    },
+    {
+      "title": "The World My Sister Picked",
+      "description": "A teenager gets one choice of dream world and takes the door his sister vanished behind.",
+      "hero": "a blocky teenager wearing a teal jacket, gray trousers, and black hair",
+      "full_story": "At sixteen, everyone in town chose the world they would visit when they fell asleep. There was no second choice. My sister took the blue door. After winter began, she stopped waking up. Her red scarf was still folded at the end of her bed the morning the adults stopped looking.\n\nOn my birthday my best friend held the gold door open. I wanted to walk through it with him. Instead I put my hand on the blue handle. I heard the gold door shut behind me.\n\nThat night I woke on a crooked dock. A red scarf was knotted around a post. I had almost pulled the knot loose when someone grabbed the other end. It was my sister. I wanted to shout, but she put a finger to her lips and pointed to a bell suspended above the water.\n\n“Wake up before that rings,” she said.",
+      "scenes": [
+        {
+          "line": "At sixteen, we pick our sleep world.",
+          "image_prompt": "house a birthday candle glows before two gold and blue doors",
+          "visual_cast": [
+            "hero"
+          ],
+          "visual_requirements": {
+            "prop": "door_pair",
+            "effect": "door_birthday",
+            "lead": "hero"
+          }
+        },
+        {
+          "line": "No one ever gets to choose twice.",
+          "image_prompt": "house two doors gold and blue stand at the choosing ceremony",
+          "visual_requirements": {
+            "effect": "door_choice"
+          },
+          "visual_cast": [
+            "hero"
+          ]
+        },
+        {
+          "line": "My sister chose the blue door.",
+          "image_prompt": "house an older sister touches the blue door handle at night",
+          "visual_requirements": {
+            "effect": "choose_blue_door",
+            "lead": "sister"
+          },
+          "visual_cast": [
+            "sister"
+          ]
+        },
+        {
+          "line": "Last winter, she stopped waking up.",
+          "image_prompt": "house her red scarf lies on the empty winter bed",
+          "visual_cast": [
+            "hero"
+          ],
+          "visual_requirements": {
+            "prop": "empty_bed",
+            "effect": "sleep_absence",
+            "lead": "hero",
+            "time": "night"
+          },
+          "visual_time": "night"
+        },
+        {
+          "line": "My friend opened the safe door.",
+          "image_prompt": "house a friend holds the gold door open toward a warm room",
+          "visual_requirements": {
+            "effect": "offer_gold_door",
+            "partner": "friend"
+          },
+          "visual_cast": [
+            "hero",
+            "friend"
+          ]
+        },
+        {
+          "line": "I took the blue handle instead.",
+          "image_prompt": "house two doors the hero chooses the blue door handle instead",
+          "visual_requirements": {
+            "effect": "choose_blue_door",
+            "lead": "hero"
+          },
+          "visual_cast": [
+            "hero"
+          ]
+        },
+        {
+          "line": "I woke beside her red scarf.",
+          "image_prompt": "dock a red scarf knots around a post above dark water",
+          "visual_requirements": {
+            "setting": "dock",
+            "prop": "scarf",
+            "lead": "hero",
+            "time": "night"
+          },
+          "visual_cast": [
+            "hero"
+          ],
+          "visual_time": "night"
+        },
+        {
+          "line": "Someone grabbed the other end.",
+          "image_prompt": "dock two different hands grab the same red scarf by a lantern",
+          "visual_requirements": {
+            "setting": "dock",
+            "effect": "shared_scarf",
+            "lead": "hero",
+            "partner": "sister",
+            "time": "night"
+          },
+          "visual_cast": [
+            "hero",
+            "sister"
+          ],
+          "visual_time": "night"
+        },
+        {
+          "line": "My sister signaled me to stay quiet.",
+          "image_prompt": "dock my older sister raises a finger to her lips",
+          "visual_requirements": {
+            "setting": "dock",
+            "effect": "sibling_hush",
+            "lead": "hero",
+            "partner": "sister",
+            "time": "night"
+          },
+          "visual_cast": [
+            "hero",
+            "sister"
+          ],
+          "visual_time": "night"
+        },
+        {
+          "line": "Wake up before the bell rings.",
+          "image_prompt": "dock the older sister urgently points to a bell above water",
+          "visual_requirements": {
+            "setting": "dock",
+            "prop": "bell",
+            "pose": "point",
+            "lead": "hero",
+            "partner": "sister",
+            "time": "night",
+            "effect": "dock_bell_warning"
+          },
+          "visual_cast": [
+            "hero",
+            "sister"
+          ],
+          "visual_time": "night"
+        }
+      ],
+      "story_cast": {
+        "sister": "yellow jacket, blue pants and brown hair",
+        "friend": "orange jacket, gray jeans and black hair"
+      }
     }
   ],
   "power": [

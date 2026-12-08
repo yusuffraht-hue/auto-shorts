@@ -1,6 +1,6 @@
 import unittest
 
-from shots import plan
+from shots import plan, verify_visual_requirements
 from trend_video import google_topic
 
 
@@ -70,6 +70,68 @@ class AnimationPlanTests(unittest.TestCase):
         actual = plan(story, animation=True)["shots"]
         self.assertEqual([x.get("effect") for x in actual],
                          ["cart_tape", "arrow_wrong", "arrow_correct", None])
+
+    def test_pair_of_dream_doors_stays_tied_to_explicit_authored_actions(self):
+        story = {"scenes": [
+            {"line": "I had one choice.", "image_prompt": "house two doors gold and blue stand at the choosing ceremony"},
+            {"line": "My friend showed me inside.", "image_prompt": "house a friend holds the gold door open toward a warm room"},
+            {"line": "I chose blue.", "image_prompt": "house two doors the hero chooses the blue door handle instead"},
+            {"line": "I chose blue.", "image_prompt": "house a normal blue door stands near the bedroom wall"},
+        ]}
+        scenes = plan(story, animation=True)["shots"]
+        self.assertEqual([s.get("effect") for s in scenes],
+                         ["door_choice", "offer_gold_door", "choose_blue_door", None])
+
+    def test_only_authored_dock_scarf_uses_the_dock_scene(self):
+        story = {"scenes": [
+            {"line": "I woke beside her red scarf.", "image_prompt": "dock a red scarf knots around a post above dark water"},
+            {"line": "A scarf lay there.", "image_prompt": "house a red scarf knots around a post near a winter bed"},
+        ]}
+        planned = plan(story, animation=True)["shots"]
+        self.assertEqual((planned[0]["setting"], planned[0]["prop"], planned[0]["effect"]),
+                         ("dock", "scarf", "dock_scarf"))
+        self.assertNotEqual(planned[1].get("prop"), "scarf")
+
+    def test_authored_cast_identity_is_stable_across_roles_and_seeds(self):
+        story = {"hero": "teal jacket and black hair",
+                 "story_cast": {"sister": "yellow jacket, blue pants and brown hair"},
+                 "scenes": [
+                     {"line": "She chose the blue door.",
+                      "image_prompt": "house my sister touches the blue door handle at night",
+                      "visual_cast": ["sister"], "visual_requirements": {"lead": "sister"}},
+                     {"line": "Someone grabbed the scarf.",
+                      "image_prompt": "dock two different hands grab the same red scarf by a lantern",
+                      "visual_cast": ["hero", "sister"], "visual_time": "night",
+                      "visual_requirements": {"lead": "hero", "partner": "sister", "effect": "shared_scarf", "time": "night"}},
+                 ]}
+        first = plan(story, seed=13, animation=True)["shots"]
+        replay = plan(story, seed=849, animation=True)["shots"]
+        self.assertEqual(first[0]["chars"][0], first[1]["chars"][1])
+        self.assertEqual(first[0]["chars"][0], replay[1]["chars"][1])
+        verify_visual_requirements(story, replay)
+        story["scenes"][1]["visual_cast"] = ["hero", "stranger"]
+        with self.assertRaisesRegex(ValueError, "missing look for stranger"):
+            plan(story, animation=True)
+
+    def test_dock_warning_needs_authored_hush_and_bell_actions(self):
+        story = {"scenes": [
+            {"line": "My sister signaled me to stay quiet.", "image_prompt": "dock an older girl raises a finger to her lips"},
+            {"line": "Wake up before the bell rings.", "image_prompt": "dock the older sister urgently points to a bell above water"},
+            {"line": "She pointed past a bell.", "image_prompt": "library the glass shelf reflects a bell"},
+        ]}
+        planned = plan(story, animation=True)["shots"]
+        self.assertEqual(planned[0]["effect"], "sibling_hush")
+        self.assertEqual((planned[1]["effect"],planned[1]["prop"],planned[1]["pose"]),
+                         ("dock_bell_warning","bell","point"))
+        self.assertNotEqual(planned[2].get("effect"),"dock_bell_warning")
+
+    def test_opening_rule_and_absence_get_authored_visual_anchors(self):
+        story = {"scenes": [
+            {"line": "At sixteen we choose a world.", "image_prompt": "house a birthday candle glows before two gold and blue doors"},
+            {"line": "She stopped waking up.", "image_prompt": "house her red scarf lies on the empty winter bed"},
+        ]}
+        planned = plan(story, animation=True)["shots"]
+        self.assertEqual([x["effect"] for x in planned], ["door_birthday","sleep_absence"])
 
     def test_google_feed_uses_only_reviewed_explainers(self):
         class Reply:

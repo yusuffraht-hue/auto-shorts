@@ -44,6 +44,7 @@ class VisualRequirementTests(unittest.TestCase):
         with (patch.object(generate, "SERIES", "town"),
               patch.dict(os.environ, {"EDITORIAL_RESERVE_ONLY": "1", "ORIGINAL_FORMAT": "town",
                                       "SHORTS_ANIMATION": "0", "EDITORIAL_TEST_LATEST": "0"}),
+              patch.object(generate.town_story_gate, "review_ready", return_value=True),
               patch.object(generate.shorts_release, "production_records", return_value=[])):
             selected = generate.write_script({"episodes": [], "works": {}, "log": {}})
         self.assertNotEqual(selected["title"], library_story()["title"])
