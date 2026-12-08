@@ -1488,6 +1488,41 @@
       "story_cast": {
         "sister": "yellow jacket, blue pants and brown hair",
         "friend": "orange jacket, gray jeans and black hair"
+      },
+      "town_review": {
+        "story_sha256": "2901df22a954896c9279b2db59069b6fdb2103882ee8413e478a54ce4fbcc077",
+        "scores": {
+          "premise": 5,
+          "hook": 4,
+          "stakes": 4,
+          "agency": 5,
+          "payoff": 4,
+          "renderability": 4
+        },
+        "beats": {
+          "setup": "At sixteen a teenager must choose one world to visit every night, with no second choice.",
+          "problem": "His sister chose blue and stopped waking up. He can stay with his friend or risk following her.",
+          "choice": "He leaves the offered gold doorway and walks to blue.",
+          "consequence": "He arrives on the dock, where the same red scarf is held by his missing sister.",
+          "ending": "The sister is alive and points to the bell he must wake before."
+        },
+        "render_run": "https://github.com/yusuffraht-hue/auto-shorts/actions/runs/47971742954",
+        "render_commit": "547287f1c147ef4f03f8bb946fa2196f56d88c11",
+        "render_sha256": "10940449ea1de945ff57127a03dab7c5a3080f75c9f665f612f75d94f1830f99",
+        "visual_evidence": {
+          "hook": {
+            "second": 0.88,
+            "observed": "A lit birthday candle and two clearly different doors are already in the first second, before the choice."
+          },
+          "action": {
+            "second": 15.45,
+            "observed": "The lead leaves the lit gold doorway his friend offers and reaches the blue handle."
+          },
+          "ending": {
+            "second": 25.55,
+            "observed": "The same yellow-jacket sister seen holding the red scarf points at a bell attached to its dock post."
+          }
+        }
       }
     }
   ],
