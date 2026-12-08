@@ -57,11 +57,13 @@ def reserve_script(hist, meta):
         scripts = [scripts]
     preview = os.environ.get("EDITORIAL_TEST_LATEST") == "1" and os.environ.get("RENDER_CHECK") == "1"
     reserved_keys = set()
+    if meta["kind"] == "world":
+        bridge_path = pathlib.Path(__file__).with_name("world_bridge_preview.json")
+        if bridge_path.is_file():
+            bridge = json.loads(bridge_path.read_text())
+            if preview or world_story_gate.review_ready(bridge):
+                scripts = [*scripts, bridge]
     if preview:
-        if meta["kind"] == "world":
-            preview_path = pathlib.Path(__file__).with_name("world_bridge_preview.json")
-            if preview_path.is_file():
-                scripts = [*scripts, json.loads(preview_path.read_text())]
         scripts = reversed(scripts)
     elif os.environ.get("EDITORIAL_RESERVE_ONLY") == "1":
         reserved_keys = {record.get("content_key") for record in shorts_release.production_records()}

@@ -14,7 +14,9 @@ import world_story_gate
 
 class BridgeTests(unittest.TestCase):
     def setUp(self):
-        self.story=json.loads(Path(__file__).with_name("world_bridge_preview.json").read_text())
+        self.reviewed=json.loads(Path(__file__).with_name("world_bridge_preview.json").read_text())
+        self.story=copy.deepcopy(self.reviewed)
+        self.story.pop("world_review", None)
         self.history={"episodes":[],"works":{},"log":{}}
 
     def test_cast_and_order_preserved(self):
@@ -32,7 +34,7 @@ class BridgeTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,f"Scene {i+1}"):
                 world_bridge_plan.plan(s)
 
-    def test_preview_is_separate_from_production_reserve(self):
+    def test_reviewed_world_is_selected_when_older_scripts_are_used(self):
         settings={"ORIGINAL_FORMAT":"world","EDITORIAL_RESERVE_ONLY":"1","SHORTS_ANIMATION":"1"}
         with patch.dict(os.environ,settings,clear=True):
             meta=series.build("town",self.history)
@@ -41,6 +43,12 @@ class BridgeTests(unittest.TestCase):
                 result=generate.reserve_script(copy.deepcopy(self.history),meta)
                 self.assertEqual(result["title"],self.story["title"])
                 self.assertEqual(len(world_bridge_plan.plan(result)["shots"]),10)
+            reserve=json.loads(Path(__file__).with_name("editorial_reserve.json").read_text())
+            history={**self.history, "episodes":[{"reserve_id":s["title"]} for s in reserve["world"]]}
+            selected=generate.reserve_script(copy.deepcopy(history),meta)
+            self.assertEqual(selected["title"],self.story["title"])
+            with patch.dict(os.environ,{"SHORTS_ANIMATION":"0"}):
+                self.assertIsNone(generate.reserve_script(copy.deepcopy(history),meta))
 
     def test_world_candidate_without_review_or_disabled_animation_fails_closed(self):
         settings={"ORIGINAL_FORMAT":"world","SHORTS_ANIMATION":"1"}

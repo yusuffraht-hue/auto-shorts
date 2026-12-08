@@ -166,5 +166,39 @@
       "narration_pacing": "ending"
     }
   ],
-  "world_animation": "bridge_exchange_v1"
+  "world_animation": "bridge_exchange_v1",
+  "world_review": {
+    "story_sha256": "573774a12b7e4ec0baa6ed453e8e1986081ff1590fd6c8ba1f8537b8e89643b1",
+    "render_sha256": "11765fc7b3fec5987978439b4628869b3b298019e8e59030926fcaabbb736293",
+    "render_run": "https://github.com/yusuffraht-hue/auto-shorts/actions/runs/48017412431",
+    "scores": {
+      "premise": 5,
+      "hook": 5,
+      "stakes": 5,
+      "agency": 5,
+      "payoff": 5,
+      "renderability": 5
+    },
+    "beats": {
+      "setup": "The town map produces a new bridge, but always erases the oldest one.",
+      "problem": "Water climbs the steps where two neighbors are stranded; the oldest crossing is Jun’s only bridge to Grandpa’s house.",
+      "choice": "Jun puts the only daily pencil line on the island crossing instead of preserving his own route.",
+      "consequence": "The orange home crossing physically collapses, while the two islanders escape over the new turquoise footbridge.",
+      "ending": "The warm kitchen light remains visible behind an empty span of river where his grandpa’s railing used to be."
+    },
+    "visual_evidence": {
+      "hook": {
+        "second": 0.82,
+        "observed": "The first caption says DRAW A BRIDGE as the pencil and first turquoise panels appear next to the older orange path."
+      },
+      "action": {
+        "second": 18.19,
+        "observed": "Grandpa’s crooked bridge bends into the river; there is a visible gap between the house and the near shore."
+      },
+      "ending": {
+        "second": 23.85,
+        "observed": "Jun stands on the bank facing the same lit kitchen and tree. There is no bridge between them."
+      }
+    }
+  }
 }
