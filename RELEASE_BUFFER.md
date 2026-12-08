@@ -47,3 +47,17 @@ The shared Git adapter now reads the newest duplicate and quota state before the
 provider preflight, then repeats both checks during the compare-and-swap reservation.
 An elapsed hold is only permission to consider a preflight, not evidence the quota is
 back. No additional call, retry, auto-reschedule, or production wiring is included.
+
+### Prove the artifact and rehearse one safe handoff
+
+The local provenance validator accepts the pinned successful PR-render attempt,
+the PR head, the distinct merge checkout that actually ran, the named job with its
+matching digest/upload log, and the exact non-expired artifact ID. A generic render
+from the very same job is not interchangeable. The fixture is from a real offline
+render; any future execution workflow must retrieve GitHub metadata independently
+and verify it, not trust data supplied by archive or operator text alone.
+
+`pilot_rehearsal.rehearse` then uses only a temp local Git repository and a dummy
+video account. It tests a single private upload and schedule in the simulation,
+expiration/duplicate blocking and lost-response reconciliation. No production
+workflow trigger, account ID, credentials, or provider network code is included.
