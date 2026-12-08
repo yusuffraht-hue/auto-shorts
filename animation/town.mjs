@@ -272,6 +272,39 @@ function character(c) {
   return {root,rig,head,eyes,mouth,arms,legs};
 }
 
+const keyCabinetStates = new Set(['key_swap','tomorrow_label','trade_wait','key_paid']);
+let exchangeLights = [];
+let exchangeSignGeometry, exchangeSignMaterial;
+function labelTomorrow(parent) {
+  if (!exchangeSignMaterial) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 640;
+    canvas.height = 144;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#163443';
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle = '#fff6dc';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = 'bold 92px sans-serif';
+    ctx.fillText('TOMORROW',320,74);
+    const texture = new T.CanvasTexture(canvas);
+    texture.colorSpace = T.SRGBColorSpace;
+    exchangeSignGeometry = new T.PlaneGeometry(.90,.204);
+    exchangeSignMaterial = new T.MeshBasicMaterial({map:texture,toneMapped:false});
+  }
+  const sign = new T.Mesh(exchangeSignGeometry,exchangeSignMaterial);
+  sign.position.set(0,1.256,.245);
+  parent.add(sign);
+}
+
+function makeKey(parent, redTag = false) {
+  mesh(new T.TorusGeometry(.13,.04,8,18), parent, 0xffc969, [0,.18,0], [1,1,1], .17);
+  box(parent,0xffc969,[0,-.08,0],[.08,.36,.07],true,.17);
+  box(parent,0xffc969,[.067,-.23,0],[.16,.064,.07],true,.17);
+  if (redTag) box(parent,0xff3f4d,[.16,.22,.032],[.22,.17,.07],true,.20);
+}
+
 function makeLunchbox(parent, withCard) {
   box(parent,0xf7bb38,[0,-.10,0],[.54,.08,.40],true);
   for (const side of [-1,1]) {
@@ -330,7 +363,7 @@ function tapeArrow(parent, x, z) {
 }
 
 let actors = [], shot, prop, orb, lunchLid, details = [], cartWheels = [];
-let routeMarker, tapeFlap, routeHand, pairPanels, scarfTail;
+let routeMarker, tapeFlap, routeHand, pairPanels, scarfTail, gateHinge;
 
 function knottedScarf(parent) {
   const red = 0xb93457, hem = 0xe67a80;
@@ -385,7 +418,7 @@ function setup(next) {
   orb = shot.prop === 'orb';
   lunchLid = null;
   cartWheels = [];
-  routeMarker = tapeFlap = routeHand = pairPanels = scarfTail = null;
+  routeMarker = tapeFlap = routeHand = pairPanels = scarfTail = gateHinge = null;
   if (shot.prop === 'scarf' && shot.effect === 'shared_scarf') {
     box(prop,0xb93457,[0,0,0],[1.36,.11,.18],true);
     for (const side of [-1,1]) {
@@ -423,10 +456,64 @@ function setup(next) {
     for (let i=0;i<7;i++) {
       mesh(pool, prop, 0xc6fff8, [.39*Math.cos(i*.9),.11*Math.sin(i*2),.31*Math.sin(i*.9)], [.025,.025,.025], 1);
     }
+  } else if (shot.prop === 'locked_gate' && ['tagged_key_open','gate_rattle','empty_key_hook'].includes(shot.effect)) {
+    const x = zones[shot.setting], gateZ = -.72;
+    for (const dx of [-.81,.81]) {
+      box(moving,0x526477,[x+dx,1.31,gateZ],[.18,2.62,.23],true);
+      box(moving,0xbc8e71,[x+Math.sign(dx)*1.64,1.42,gateZ-.10],[1.48,2.84,.24],true);
+    }
+    box(moving,0x526477,[x,2.63,gateZ],[1.76,.17,.23],true);
+    box(moving,0x8fdaad,[x,.075,gateZ-.60],[1.46,.08,1.18],true,.20);
+    gateHinge = new T.Group();
+    moving.add(gateHinge);
+    gateHinge.position.set(x-.72,.09,gateZ);
+    for (const i of [0,1,2,3,4,5])
+      box(gateHinge,0x526b8c,[.10+i*.24,1.14,0],[.072,2.26,.085],true);
+    for (const y of [.11,1.02,2.27])
+      box(gateHinge,0x5c7794,[.73,y,0],[1.45,.085,.11],true);
+    box(moving,0xcf965e,[x+.81,1.46,gateZ+.15],[.24,.24,.15],true,.18);
+    box(moving,0x352437,[x+.81,1.46,gateZ+.235],[.07,.08,.025],true);
+    box(moving,0xcf965e,[x+.81,1.46,gateZ-.14],[.24,.24,.15],true,.18);
+    if (shot.effect === 'tagged_key_open') makeKey(prop,true);
+    if (shot.effect === 'empty_key_hook') {
+      box(moving,0xe14958,[x+1.07,1.76,gateZ+.295],[.31,.30,.08],true,.24);
+      mesh(new T.TorusGeometry(.073,.018,8,20,Math.PI*1.45),moving,0xffd392,
+        [x+1.07,1.754,gateZ+.352],[1,1,1],.18).rotation.z=.63;
+      box(moving,0xffbf78,[x+1.071,1.83,gateZ+.353],[.046,.09,.064],true,.18);
+    }
+  } else if (shot.prop === 'key_exchange' && keyCabinetStates.has(shot.effect)) {
+    const cabinet = new T.Group();
+    const x = zones[shot.setting];
+    moving.add(cabinet);
+    cabinet.position.set(x,0,0);
+    box(cabinet,0x37536b,[0,.88,-.22],[1.62,1.76,.77],true);
+    for (const y of [1.63,1.00]) {
+      box(cabinet,0xc49158,[0,y,.20],[1.13,.29,.12],true);
+      box(cabinet,0x141522,[0,y,.27],[.88,.16,.045],true);
+      box(cabinet,0x9cbdc1,[0,y-.104,.54],[1.00,.052,.64],true);
+    }
+    box(cabinet,0x72b8c1,[0,1.88,-.20],[1.65,.25,.80],true);
+    labelTomorrow(cabinet);
+    exchangeLights = [1.62,1.00].map(y=>{
+      const color = y>1.4 ? 0xffca55 : 0xff4c5e;
+      return mesh(pool,cabinet,color,[.67,y,.22],[.077,.077,.077],.9);
+    });
+    for (let i=0;i<2;i++) {
+      const key = new T.Group();
+      prop.add(key);
+      makeKey(key,i===1);
+      key.rotation.set(-Math.PI/2,0,i===1 ? .31 : -.25);
+    }
   } else if (shot.prop === 'key') {
-    mesh(new T.TorusGeometry(.13,.04,8,18), prop, 0xffc969, [0,.18,0], [1,1,1], .17);
-    box(prop,0xffc969,[0,-.08,0],[.08,.36,.07],true,.17);
-    box(prop,0xffc969,[.067,-.23,0],[.16,.064,.07],true,.17);
+    makeKey(prop, ['key_handoff_red','key_through_gate'].includes(shot.effect));
+    if (shot.effect === 'key_through_gate') {
+      const x = zones[shot.setting], z = -.12;
+      for (const dz of [-.95,-.71,-.47,-.23,.41,.65])
+        box(moving,0x526b8c,[x,1.27,z+dz],[.082,2.28,.074],true);
+      for (const y of [.16,.95,2.41])
+        box(moving,0x5c7794,[x,y,z-.15],[.11,.085,1.65],true);
+      box(moving,0x526477,[x,1.29,z-.99],[.19,2.54,.17],true);
+    }
   } else if (shot.prop === 'lunchbox') {
     lunchLid = makeLunchbox(prop, shot.effect === 'card_reveal');
     if (shot.effect === 'return_slide') {
@@ -521,6 +608,19 @@ function setup(next) {
     box(prop,0xdab08a,[0,.08,0],[.74,.05,.14]);
     for (const x of [-.47,.47]) box(prop,0xd9a17e,[x,.14,.1],[.29,.25,.29],true);
     details.push(mesh(pool,prop,0xffe9a1,[-.48,.17,0],[.065,.065,.065],.75));
+  } else if (shot.prop === 'door' && shot.effect === 'home_locked_out') {
+    const x = zones[shot.setting], z = -.94;
+    prop.position.set(x,0,z);
+    box(prop,0x453752,[0,1.48,-.39],[3.8,2.99,.22],true);
+    box(prop,0xc09180,[.37,1.35,-.16],[1.25,2.58,.22],true);
+    box(prop,0x5f526f,[.37,1.32,-.015],[1.07,2.39,.13],true);
+    box(prop,0xffbb71,[.37,1.86,.06],[.60,.63,.04],true,.65);
+    for (const off of [-.75,.75])
+      box(prop,0x968793,[.37+off,1.33,.06],[.13,2.42,.16],true);
+    box(prop,0xefbc77,[.72,1.03,.104],[.14,.19,.13],true,.21);
+    box(prop,0x2d293a,[.72,1.005,.183],[.048,.065,.035],true);
+    box(prop,0x968793,[.03,.22,.32],[2.48,.27,.80],true);
+    box(prop,0x8d716f,[.03,.078,.64],[2.56,.16,.85],true);
   } else if (shot.prop === 'door') {
     box(prop,0x75506b,[0,1.08,0],[1.23,2.16,.19],true);
     box(prop,0xe6b286,[.43,1.08,.12],[.09,.09,.09],true);
@@ -573,6 +673,25 @@ function frame(next, u, seconds) {
   const birthdayDoor = shot.effect === 'door_birthday';
   const emptyBed = shot.effect === 'sleep_absence';
   const siblingHush = shot.effect === 'sibling_hush';
+  const keySwap = shot.effect === 'key_swap';
+  const keyCabinet = shot.prop === 'key_exchange' && keyCabinetStates.has(shot.effect);
+  const gateHandoff = shot.effect === 'key_through_gate';
+  const homeLocked = shot.effect === 'home_locked_out';
+  const goldPalm = shot.effect === 'gold_key_palm';
+  const present = T.MathUtils.smoothstep(u,.10,.53);
+  const keyHandoff = ['key_handoff','key_handoff_red','key_through_gate'].includes(shot.effect) && actors.length === 2;
+  const gateRattle = shot.effect === 'gate_rattle';
+  const gateHook = shot.effect === 'empty_key_hook';
+  const gateUnlock = shot.effect === 'tagged_key_open';
+  const grip = gateRattle ? T.MathUtils.smoothstep(u,.03,.29) : 0;
+  const shake = grip*Math.sin(u*38)*Math.sin(Math.PI*u);
+  const gateOpen = gateUnlock ? T.MathUtils.smoothstep(u,.45,.71) : 0;
+  const gateWalk = gateUnlock ? T.MathUtils.smoothstep(u,.64,.95) : 0;
+  const gateInsert = gateUnlock ? T.MathUtils.smoothstep(u,.06,.32) : 0;
+  const gateTurn = gateUnlock ? T.MathUtils.smoothstep(u,.32,.45) : 0;
+  const offer = T.MathUtils.smoothstep(u,.12,.53);
+  const accept = T.MathUtils.smoothstep(u,.31,.53);
+  const retract = T.MathUtils.smoothstep(u,.61,.91);
   const bellWarning = shot.effect === 'dock_bell_warning';
   const hush = siblingHush ? T.MathUtils.smoothstep(u,.07,.48) : 0;
   const indicate = bellWarning ? T.MathUtils.smoothstep(u,.14,.62) : 0;
@@ -668,12 +787,107 @@ function frame(next, u, seconds) {
       if (index === 1 && bellWarning)
         actor.arms[1].rotation.set(-1.94*indicate,0,.94*indicate);
     }
+    if (gateRattle && index === 0) {
+      actor.root.position.set(focusX+.11+.043*shake,.028,-1.31+.14*grip);
+      actor.root.rotation.y = .06*shake;
+      actor.rig.position.y = .033*shake;
+      actor.head.rotation.y = -.09+.08*shake;
+      actor.arms.forEach((arm,i)=>{
+        const handTarget = new T.Vector3(focusX+(i ? .34 : -.37),1.49+.027*shake,-.70);
+        const aim = arm.parent.worldToLocal(handTarget).sub(arm.position).normalize();
+        arm.quaternion.setFromUnitVectors(new T.Vector3(0,-1,0),aim);
+        arm.quaternion.slerp(new T.Quaternion(),1-grip);
+      });
+    } else if (gateHook && index === 0) {
+      actor.root.position.set(focusX+.24,.029,.08);
+      actor.root.rotation.y = 2.31;
+      actor.head.rotation.y = -.16;
+      const hand = actor.arms[0];
+      const reach = T.MathUtils.smoothstep(u,.13,.62);
+      const target = hand.parent.worldToLocal(new T.Vector3(focusX+1.02,1.70,-.28));
+      hand.quaternion.setFromUnitVectors(new T.Vector3(0,-1,0),target.sub(hand.position).normalize());
+      hand.quaternion.slerp(new T.Quaternion(),1-reach);
+    } else if (gateUnlock && index === 0) {
+      const walk = Math.sin(u*79)*Math.sin(Math.PI*gateWalk);
+      actor.root.position.set(focusX+.80-.60*gateWalk,.032+.03*Math.abs(walk),-1.33+1.76*gateWalk);
+      actor.root.rotation.y = .55*(1-gateWalk)+.13*gateWalk;
+      actor.head.rotation.y = -.16*(1-gateWalk);
+      actor.legs[0].rotation.x = .55*walk;
+      actor.legs[1].rotation.x = -.55*walk;
+      const arm = actor.arms[0];
+      const lock = arm.parent.worldToLocal(new T.Vector3(focusX+.79,1.46,-.79));
+      const aim = lock.sub(arm.position).normalize();
+      arm.quaternion.setFromUnitVectors(new T.Vector3(0,-1,0),aim);
+      arm.quaternion.slerp(new T.Quaternion(),gateWalk);
+    }
+    if (goldPalm && index === 0) {
+      actor.root.position.set(focusX-.28,.035,.07);
+      actor.root.rotation.y = .12;
+      actor.head.rotation.x = .25*present;
+      actor.head.rotation.y = .28*present;
+      actor.arms[1].rotation.set(-1.32*present,0,.26*present);
+    }
+    if (homeLocked && index === 0) {
+      const settle = T.MathUtils.smoothstep(u,.04,.45);
+      actor.root.position.set(focusX-.55,.18-.36*settle,-.09+.12*settle);
+      actor.root.rotation.y = .17;
+      actor.legs.forEach(leg=>leg.rotation.x=-1.36*settle);
+      actor.arms[1].rotation.set(-1.30*present,0,.18*present);
+      actor.head.rotation.x = .17+.14*present;
+      actor.head.rotation.y = .21;
+    }
+    if (keyCabinet) actor.root.visible = false;
+    if (keyHandoff) {
+      actor.root.position.set(focusX+(index ? .95 : -.95),.028,gateHandoff && index ? -.09 : .05);
+      actor.root.rotation.y = 0;
+      actor.rig.position.y = 0;
+      actor.head.rotation.y = index ? -.41 : .41;
+      actor.head.rotation.x = .16;
+      const hand = actor.arms[index ? 0 : 1];
+      const progress = (index ? accept : offer)*(1-retract);
+      const direction = new T.Vector3(
+        (index ? -1 : 1)*(.11+.74*progress),
+        index ? -.66+.55*progress+.30*retract : -.48+.37*progress-.18*retract,
+        .54-.16*progress+.24*retract
+      ).normalize();
+      hand.quaternion.setFromUnitVectors(new T.Vector3(0,-1,0),direction);
+    }
     const blink = Math.abs((seconds+.15*index)%3.1-2.77)<.056;
     actor.eyes.forEach(eye => eye.scale.y = blink ? .014 : .084);
     actor.mouth.scale.y = startled ? .084 : .048;
   });
 
-  if (bellWarning) {
+  if (gateHinge) {
+    gateHinge.rotation.y = gateRattle ? .039*shake : 1.41*gateOpen;
+    prop.position.set(focusX+.66+.105*gateInsert,1.49,-1.10+.33*gateInsert);
+    prop.rotation.set(1.20+.37*gateInsert,.45+gateTurn*1.04,.18+.40*gateInsert);
+    prop.visible = gateUnlock && u<.68;
+  } else if (goldPalm) {
+    prop.position.copy(actors[0].arms[1].localToWorld(new T.Vector3(0,-.49,.14)));
+    prop.position.z += .10;
+    prop.rotation.set(.24,0,-.56);
+  } else if (homeLocked) {
+    // The closed door is fixed; don't apply the generic door-opening motion.
+  } else if (keyCabinet) {
+    prop.position.set(focusX,0,0);
+    const deposit = T.MathUtils.smoothstep(u,.06,.43);
+    const payout = shot.effect === 'key_paid' ? 1 : T.MathUtils.smoothstep(u,.52,.89);
+    prop.children[0].position.set(.03,1.61,.96-.81*deposit);
+    prop.children[0].visible = keySwap && u < .40;
+    prop.children[1].position.set(-.01,.99,.18+.77*payout);
+    prop.children[1].visible = shot.effect === 'key_paid' || (keySwap && u > .55);
+    const ready = shot.effect === 'trade_wait' || (keySwap && u < .48);
+    const paid = prop.children[1].visible;
+    exchangeLights[0].material = mat(ready ? 0xffca55 : 0x635248,ready ? .9 : 0);
+    exchangeLights[1].material = mat(paid ? 0xff4c5e : 0x583746,paid ? .9 : 0);
+  } else if (keyHandoff) {
+    const from = actors[0].arms[1].localToWorld(new T.Vector3(0,-.458,.127));
+    const to = actors[1].arms[0].localToWorld(new T.Vector3(0,-.458,.127));
+    const transfer = T.MathUtils.smoothstep(u,.53,.61);
+    prop.position.copy(from).lerp(to,transfer);
+    prop.position.z += .11;
+    prop.rotation.set(0,0,-.77+1.45*transfer);
+  } else if (bellWarning) {
     prop.position.set(focusX+1.73,2.40,-1.48);
     prop.rotation.set(0,0,0);
   } else if (scarfPull) {
@@ -745,7 +959,38 @@ function frame(next, u, seconds) {
   const establishing = shot.setting === 'street' && cameraKey === 'wide';
   const followingOrb = spec.colorStory && orb && shot.setting === 'street'
     ? T.MathUtils.smoothstep(u,.60,.95) : 0;
-  if (birthdayDoor) {
+  if (gateHinge) {
+    if (gateRattle) {
+      camera.position.set(focusX+.19,2.20,4.76-u*.32);
+      camera.lookAt(focusX+.04,1.47,-.60);
+    } else if (gateHook) {
+      camera.position.set(focusX+1.18,2.45,3.91-u*.19);
+      camera.lookAt(focusX+.79,1.52,-.45);
+    } else {
+      camera.position.set(focusX-.69,2.37,6.03);
+      camera.lookAt(focusX+.26,1.34,-.50);
+    }
+  } else if (keyCabinet) {
+    if (shot.effect === 'tomorrow_label') {
+      camera.position.set(focusX+.29,1.71,3.13-u*.10);
+      camera.lookAt(focusX,1.28,.19);
+    } else if (shot.effect === 'key_paid') {
+      camera.position.set(focusX+.62,1.98,3.37);
+      camera.lookAt(focusX,.99,.36);
+    } else {
+      camera.position.set(focusX+.65,2.44,3.73);
+      camera.lookAt(focusX,1.35,.26);
+    }
+  } else if (goldPalm) {
+    camera.position.set(focusX+.25,2.29,3.93-u*.18);
+    camera.lookAt(focusX+.16,1.47,.11);
+  } else if (homeLocked) {
+    camera.position.set(focusX+.24,2.11,5.18-u*.14);
+    camera.lookAt(focusX+.02,1.24,-.28);
+  } else if (keyHandoff) {
+    camera.position.set(focusX+(gateHandoff ? 1.71 : .04),2.22,6.12-u*.16);
+    camera.lookAt(focusX,1.53,.16);
+  } else if (birthdayDoor) {
     camera.position.set(focusX+.19,2.46,5.86-u*.26);
     camera.lookAt(focusX+.03,1.44,-.72);
   } else if (emptyBed) {

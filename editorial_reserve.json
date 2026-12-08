@@ -1524,6 +1524,154 @@
           }
         }
       }
+    },
+    {
+      "title": "I Traded My Way Home",
+      "description": "When a library gate traps Imani, the only thing Salma can trade for tomorrow's spare is her house key.",
+      "hero": "A blocky teenager with an orange jacket and black hair",
+      "story_cast": {
+        "salma": "orange jacket and black hair",
+        "imani": "blue jacket and brown hair"
+      },
+      "full_story": "The library gate shut with Imani still on the other side. She grabbed the bars and shook them. The librarian had already gone home with the only red-tagged key. We'd be waiting till morning for it back.\n\nNext to the returns desk sat a box with two slots. The bottom one was marked TOMORROW. It could give you something you would find the next day, but only if you put something you owned into the top. Nothing that went in ever came out again. I tried my pockets. All I had was my own gold house key.\n\nI heard Imani shake the bars again. I fed my key into the top slot. The library key slid out of the bottom, red tag and all. I passed it to Imani. She turned it in the lock and walked out.\n\nTen minutes later I pulled on my own front door. Locked. I sat down on the step. Worth it.",
+      "scenes": [
+        {
+          "line": "The library locked Imani inside.",
+          "image_prompt": "Library Imani shakes the closed gate bars with both hands",
+          "visual_requirements": {
+            "setting": "library",
+            "prop": "locked_gate",
+            "effect": "gate_rattle",
+            "lead": "imani",
+            "time": "day"
+          },
+          "visual_cast": [
+            "imani"
+          ],
+          "visual_time": "day"
+        },
+        {
+          "line": "The librarian had the only key.",
+          "image_prompt": "Library Salma points at an empty red hook beside the lock",
+          "visual_requirements": {
+            "setting": "library",
+            "prop": "locked_gate",
+            "effect": "empty_key_hook",
+            "lead": "salma",
+            "time": "day"
+          },
+          "visual_cast": [
+            "salma"
+          ],
+          "visual_time": "day"
+        },
+        {
+          "line": "Our lost-and-found could borrow from tomorrow.",
+          "image_prompt": "Library machine has TOMORROW stamped above its lower return slot",
+          "visual_requirements": {
+            "setting": "library",
+            "prop": "key_exchange",
+            "effect": "tomorrow_label",
+            "time": "day"
+          },
+          "visual_time": "day"
+        },
+        {
+          "line": "But it kept whatever you gave.",
+          "image_prompt": "Library machine top slot glows gold while the bottom waits dark",
+          "visual_requirements": {
+            "setting": "library",
+            "prop": "key_exchange",
+            "effect": "trade_wait",
+            "time": "day"
+          },
+          "visual_time": "day"
+        },
+        {
+          "line": "All I had was my house key.",
+          "image_prompt": "Library Salma shows a gold key on her open palm",
+          "visual_requirements": {
+            "setting": "library",
+            "prop": "key",
+            "effect": "gold_key_palm",
+            "lead": "salma",
+            "time": "day"
+          },
+          "visual_cast": [
+            "salma"
+          ],
+          "visual_time": "day"
+        },
+        {
+          "line": "I traded my only way home.",
+          "image_prompt": "Library gold key slides into upper slot before red-tagged key slides out below",
+          "visual_requirements": {
+            "setting": "library",
+            "prop": "key_exchange",
+            "effect": "key_swap",
+            "time": "day"
+          },
+          "visual_time": "day"
+        },
+        {
+          "line": "Tomorrow's library key came back early.",
+          "image_prompt": "Library red-tagged key rests in the bottom tray under TOMORROW",
+          "visual_requirements": {
+            "setting": "library",
+            "prop": "key_exchange",
+            "effect": "key_paid",
+            "time": "day"
+          },
+          "visual_time": "day"
+        },
+        {
+          "line": "I handed Imani the red key.",
+          "image_prompt": "Library Salma passes the red-tagged key through closed gate bars to Imani",
+          "visual_requirements": {
+            "setting": "library",
+            "prop": "key",
+            "effect": "key_through_gate",
+            "lead": "salma",
+            "partner": "imani",
+            "time": "day"
+          },
+          "visual_cast": [
+            "salma",
+            "imani"
+          ],
+          "visual_time": "day"
+        },
+        {
+          "line": "She unlocked the gate and walked out.",
+          "image_prompt": "Library red-tagged key turns in lock before gate opens and Imani crosses",
+          "visual_requirements": {
+            "setting": "library",
+            "prop": "locked_gate",
+            "effect": "tagged_key_open",
+            "lead": "imani",
+            "time": "day"
+          },
+          "visual_cast": [
+            "imani"
+          ],
+          "visual_time": "day"
+        },
+        {
+          "line": "I spent that night locked out.",
+          "image_prompt": "House Salma sits by her locked front door holding up an empty palm",
+          "visual_requirements": {
+            "setting": "house",
+            "prop": "door",
+            "effect": "home_locked_out",
+            "lead": "salma",
+            "time": "night"
+          },
+          "visual_cast": [
+            "salma"
+          ],
+          "visual_time": "night"
+        }
+      ]
     }
   ],
   "power": [

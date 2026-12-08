@@ -153,7 +153,12 @@ def plan(data, seed=1, *, animation=False):
                     raise ValueError(f"Scene {i+1}: invalid visual_time")
                 shot["time"] = sc["visual_time"]
             shot.update(animation_cue(setting, line, i, len(data["scenes"]), visual_prompt=prompt))
-            if authored := _authored_cast(data, sc, i+1):
+            authored = _authored_cast(data, sc, i+1)
+            if shot.get("effect") in {"key_handoff", "key_handoff_red", "key_through_gate"} and len(authored or ()) != 2:
+                shot.pop("effect")
+            if shot.get("effect") in {"tagged_key_open","gate_rattle","empty_key_hook","gold_key_palm","home_locked_out"} and len(authored or ()) != 1:
+                shot.pop("effect")
+            if authored:
                 shot["chars"] = authored
                 shot["lead"] = authored[0]["identity"]
                 if len(authored) == 2:
@@ -174,6 +179,50 @@ SCENE_PROPS = (
 def animation_cue(setting, line, index, total, *, visual_prompt=""):
     # Use the authored shot direction, not a broad topic match: a mention of
     # lunch or books in narration is not evidence that this action belongs here.
+    if setting == "library" and re.search(
+        r"\bpasses?\b.*\bred-tagged key\b.*\bthrough\b.*\bgate bars\b",
+        visual_prompt,
+    ):
+        return {"prop": "key", "effect": "key_through_gate", "camera": "medium"}
+    if setting == "library" and re.search(r"\bgold key\b.*\bopen palm\b", visual_prompt):
+        return {"prop": "key", "effect": "gold_key_palm", "camera": "medium"}
+    if setting == "house" and re.search(
+        r"\bsits?\b.*\blocked front door\b.*\bempty palm\b", visual_prompt,
+    ):
+        return {"prop": "door", "effect": "home_locked_out", "camera": "medium"}
+    if (
+        setting in {"library", "classroom", "house", "market"}
+        and re.search(r"\b(?:hands?|passes?|gives?)\b.*\bkey\b.*\bto\b", visual_prompt)
+    ):
+        effect = "key_handoff_red" if re.search(r"\bred-tagged key\b", visual_prompt) else "key_handoff"
+        return {"prop": "key", "effect": effect, "camera": "medium"}
+    if setting == "library":
+        gate = (
+            ("gate_rattle", r"\bshakes?\b.*\bclosed gate bars\b"),
+            ("empty_key_hook", r"\bpoints?\b.*\bempty red hook\b.*\block\b"),
+        )
+        for effect, pattern in gate:
+            if re.search(pattern, visual_prompt):
+                return {"prop": "locked_gate", "effect": effect, "camera": "medium"}
+    if setting == "library" and re.search(
+        r"\bred-tagged key\b.*\bturns?\b.*\block\b.*\bgate\b.*\bopens?\b",
+        visual_prompt,
+    ):
+        return {"prop": "locked_gate", "effect": "tagged_key_open", "camera": "medium"}
+    if setting == "library":
+        cabinet = (
+            ("key_paid", r"\bred-tagged key\b.*\brests\b.*\b(?:bottom|lower) tray\b"),
+            ("trade_wait", r"\btop slot\b.*\bglows? gold\b.*\bbottom\b.*\bdark\b"),
+            ("tomorrow_label", r"\bmachin(?:e|ery)\b.*\btomorrow\b.*\bl(?:ower|ow)\b.*\bslot\b"),
+        )
+        for effect, pattern in cabinet:
+            if re.search(pattern, visual_prompt):
+                return {"prop": "key_exchange", "effect": effect, "camera": "closeup"}
+    if setting == "library" and re.search(
+        r"\bgold key\b.*\binto\b.*\bslot\b.*\bred(?:-tagged)? key\b.*\bout\b",
+        visual_prompt,
+    ):
+        return {"prop": "key_exchange", "effect": "key_swap", "camera": "closeup"}
     if setting == "library" and re.search(r"\b(?:lunch\s?box|sandwich box)\b", visual_prompt):
         if re.search(r"\b(?:slides?|emerges?)\s+(?:out\s+)?from\b.*\breturn slot\b", visual_prompt):
             return {"prop": "lunchbox", "effect": "return_slide", "camera": "medium"}
