@@ -363,7 +363,7 @@ function tapeArrow(parent, x, z) {
 }
 
 let actors = [], shot, prop, orb, lunchLid, details = [], cartWheels = [];
-let routeMarker, tapeFlap, routeHand, pairPanels, scarfTail, gateHinge;
+let routeMarker, tapeFlap, routeHand, pairPanels, scarfTail, gateHinge, returnLeaf, returnGlow, returnLight, returnLock;
 
 function knottedScarf(parent) {
   const red = 0xb93457, hem = 0xe67a80;
@@ -378,6 +378,27 @@ function knottedScarf(parent) {
   for (const dx of [-.053,0,.053])
     box(tail,hem,[.143+dx,-.511,.048],[.022,.086,.032],true).rotation.z = .26;
   return tail;
+}
+
+function returnDoor(parent, x, y, z) {
+  const blue = 0x407bbe;
+  box(parent,0x689ace,[x- .60,y+1.33,z],[.16,2.53,.16],true,.22);
+  box(parent,0x689ace,[x+ .60,y+1.33,z],[.16,2.53,.16],true,.22);
+  box(parent,0x8ecaff,[x,y+2.61,z],[1.37,.16,.18],true,.30);
+  box(parent,0x456593,[x,y+.085,z],[1.35,.16,.81],true);
+  const glowMaterial = new T.MeshBasicMaterial({color:0xffdb99,transparent:true,opacity:0,depthWrite:false,toneMapped:false});
+  const glow = new T.Mesh(new T.PlaneGeometry(1.0,2.39),glowMaterial);
+  parent.add(glow);
+  glow.position.set(x,y+1.35,z-.11);
+  const hinge = new T.Group();
+  parent.add(hinge);
+  hinge.position.set(x-.51,y+.16,z+.05);
+  box(hinge,blue,[.51,1.15,0],[1.02,2.29,.14],true,.09);
+  box(hinge,0xa2c9fc,[.51,1.53,.079],[.69,.59,.035],true,.17);
+  box(hinge,0xf4c675,[.89,1.13,.12],[.15,.10,.12],true,.23);
+  const bulb = mesh(pool,parent,0xffd68b,[x,y+2.605,z+.12],[.123,.079,.040],.88);
+  bulb.visible = false;
+  return [hinge,glow,bulb];
 }
 
 function roomDoorPair(parent, focusX) {
@@ -418,7 +439,7 @@ function setup(next) {
   orb = shot.prop === 'orb';
   lunchLid = null;
   cartWheels = [];
-  routeMarker = tapeFlap = routeHand = pairPanels = scarfTail = gateHinge = null;
+  routeMarker = tapeFlap = routeHand = pairPanels = scarfTail = gateHinge = returnLeaf = returnGlow = returnLight = returnLock = null;
   if (shot.prop === 'scarf' && shot.effect === 'shared_scarf') {
     box(prop,0xb93457,[0,0,0],[1.36,.11,.18],true);
     for (const side of [-1,1]) {
@@ -440,6 +461,21 @@ function setup(next) {
     box(moving,0xb93457,[x+.12,.85,.44],[.44,.076,.39],true).rotation.y = -.22;
     for (const dx of [-.11,-.03,.05,.13])
       box(moving,0xe67a80,[x+.12+dx,.86,.66],[.041,.041,.09],true).rotation.y = -.22;
+  } else if (shot.prop === 'door' && shot.effect === 'dream_return_ending') {
+    const x = zones[shot.setting], bed = x+.77;
+    box(moving,0x57475d,[bed,.36,-.64],[1.27,.45,2.29],true);
+    box(moving,0xded5d6,[bed,.64,-.64],[1.24,.21,2.11],true);
+    box(moving,0x62819b,[bed,.76,-.12],[1.27,.12,1.21],true);
+    box(moving,0xf4e1d2,[bed,.78,-1.42],[.91,.14,.63],true);
+    box(moving,0x716080,[bed,.96,-1.79],[1.30,.55,.15],true);
+    [returnLeaf,returnGlow,returnLight] = returnDoor(moving,x-.80,.07,-1.74);
+    returnLock = new T.Group();
+    returnLock.position.set(.87,1.37,.12);
+    returnLeaf.add(returnLock);
+    box(returnLock,0xefbc70,[0,0,0],[.21,.05,.06],true,.22);
+    scarfTail = knottedScarf(prop);
+  } else if (shot.prop === 'door' && ['return_door_dawn','return_door_release'].includes(shot.effect)) {
+    [returnLeaf,returnGlow,returnLight] = returnDoor(moving,zones[shot.setting]+.38,.09,-.91);
   } else if (shot.prop === 'door_pair') {
     const x = zones[shot.setting];
     pairPanels = roomDoorPair(moving,x);
@@ -670,6 +706,14 @@ function frame(next, u, seconds) {
   hands.rotation.z = -reveal*1.04;
 
   const dockScarf = shot.setting === 'dock' && shot.effect === 'dock_scarf';
+  const returnRelease = shot.effect === 'return_door_release';
+  const bedroomWake = shot.effect === 'dream_return_ending';
+  const awake = bedroomWake ? T.MathUtils.smoothstep(u,.09,.54) : 0;
+  const returnOpen = returnLeaf ? (returnRelease
+    ? 1-T.MathUtils.smoothstep(u,.76,.97) : bedroomWake ? 1-T.MathUtils.smoothstep(u,.42,.78)
+    : T.MathUtils.smoothstep(u,.17,.72)) : 0;
+  const sisterCross = returnRelease ? T.MathUtils.smoothstep(u,.20,.78) : 0;
+  if (returnLeaf) returnLeaf.rotation.y = 1.67*returnOpen;
   const birthdayDoor = shot.effect === 'door_birthday';
   const emptyBed = shot.effect === 'sleep_absence';
   const siblingHush = shot.effect === 'sibling_hush';
@@ -787,6 +831,41 @@ function frame(next, u, seconds) {
       if (index === 1 && bellWarning)
         actor.arms[1].rotation.set(-1.94*indicate,0,.94*indicate);
     }
+    if (bedroomWake && index === 0) {
+      actor.root.position.set(focusX+.77,.39-.45*awake,-.05);
+      actor.root.rotation.y = -.12-.16*awake;
+      actor.rig.position.y = 0;
+      actor.rig.rotation.x = -1.24*(1-awake);
+      actor.head.rotation.y = -.11-.46*awake;
+      actor.arms[1].rotation.set(-.42-1.14*awake,0,-.22*awake);
+      actor.legs.forEach(leg=>leg.rotation.x=-.12-1.46*awake);
+    } else if (returnLeaf && index < 2) {
+      if (index === 0) {
+        actor.root.position.set(focusX-(returnRelease ? .74 : 1.00),.086,.10);
+        actor.root.rotation.y = .73;
+        actor.head.rotation.y = .32;
+        if (returnRelease) {
+          const grip = new T.Vector3(.91,1.15,.13);
+          returnLeaf.localToWorld(grip);
+          const arm = actor.arms[1];
+          const aim = arm.parent.worldToLocal(grip).sub(arm.position).normalize();
+          const keep = 1-T.MathUtils.smoothstep(u,.74,.91);
+          arm.quaternion.setFromUnitVectors(new T.Vector3(0,-1,0),aim);
+          arm.quaternion.slerp(new T.Quaternion(),1-keep);
+        }
+      } else if (returnRelease) {
+        const stride = Math.sin(u*73)*Math.sin(Math.PI*sisterCross);
+        actor.root.position.set(focusX+1.18-.79*sisterCross,.086+Math.abs(stride)*.04,.17-1.90*sisterCross);
+        actor.root.rotation.y = -2.47-.35*sisterCross;
+        actor.legs[0].rotation.x = .47*stride;
+        actor.legs[1].rotation.x = -.47*stride;
+        actor.root.visible = sisterCross < .71;
+      } else {
+        actor.root.position.set(focusX+1.16,.086,.13);
+        actor.root.rotation.y = -.39;
+        actor.head.rotation.y = -.25;
+      }
+    }
     if (gateRattle && index === 0) {
       actor.root.position.set(focusX+.11+.043*shake,.028,-1.31+.14*grip);
       actor.root.rotation.y = .06*shake;
@@ -866,6 +945,10 @@ function frame(next, u, seconds) {
     prop.position.copy(actors[0].arms[1].localToWorld(new T.Vector3(0,-.49,.14)));
     prop.position.z += .10;
     prop.rotation.set(.24,0,-.56);
+  } else if (bedroomWake) {
+    prop.position.copy(actors[0].arms[1].localToWorld(new T.Vector3(0,-.45,.16)));
+    prop.position.z += .09;
+    scarfTail.rotation.z = -.09+.04*Math.sin(u*10);
   } else if (homeLocked) {
     // The closed door is fixed; don't apply the generic door-opening motion.
   } else if (keyCabinet) {
@@ -940,6 +1023,12 @@ function frame(next, u, seconds) {
   lantern.position.copy(orbLamp.position);
   lantern.scale.setScalar(orb ? .83 : 1.8);
   lantern.material.uniforms.strength.value = spotlight ? .70 : reveal*(1-reveal);
+  if (returnLeaf) {
+    returnLeaf.rotation.y = 1.67*returnOpen;
+    returnGlow.material.opacity = .94*returnOpen;
+    returnLight.visible = returnRelease ? u<.79 : bedroomWake ? u<.63 : u>.42;
+    if (returnLock) returnLock.rotation.z = 1.57*(1-T.MathUtils.smoothstep(u,.78,.91));
+  }
   if (pairPanels) {
     pairPanels[0].rotation.y = offeringGold ? 1.19 : 0;
     pairPanels[1].rotation.y = choosingBlue ? 1.24*T.MathUtils.smoothstep(u,.60,.91) : 0;
@@ -959,7 +1048,15 @@ function frame(next, u, seconds) {
   const establishing = shot.setting === 'street' && cameraKey === 'wide';
   const followingOrb = spec.colorStory && orb && shot.setting === 'street'
     ? T.MathUtils.smoothstep(u,.60,.95) : 0;
-  if (gateHinge) {
+  if (returnLeaf) {
+    if (bedroomWake) {
+      camera.position.set(focusX+.39,2.83,6.95-u*.14);
+      camera.lookAt(focusX+.10,1.45,-.47);
+    } else {
+      camera.position.set(focusX+.11,2.68,7.37-u*.18);
+      camera.lookAt(focusX+.03,1.46,-.26);
+    }
+  } else if (gateHinge) {
     if (gateRattle) {
       camera.position.set(focusX+.19,2.20,4.76-u*.32);
       camera.lookAt(focusX+.04,1.47,-.60);

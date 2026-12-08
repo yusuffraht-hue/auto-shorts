@@ -54,7 +54,8 @@ class TownKeyStoryTests(unittest.TestCase):
             self.assertEqual(generate.write_script(copy.deepcopy(hist))["title"], self.story["title"])
         with patch.dict("os.environ", {**common, "RENDER_CHECK": "0", "EDITORIAL_TEST_LATEST": "0"}), \
              patch("shorts_release.production_records", return_value=[]):
-            self.assertNotEqual(generate.write_script(copy.deepcopy(hist))["title"], self.story["title"])
+            with self.assertRaises(generate.NoEditorialReserve):
+                generate.write_script(copy.deepcopy(hist))
 
 
 if __name__ == "__main__":

@@ -1346,12 +1346,12 @@
     },
     {
       "title": "The World My Sister Picked",
-      "description": "A teenager gets one choice of dream world and takes the door his sister vanished behind.",
+      "description": "At sixteen, you pick one dream world forever. I chose the one my sister never woke from.",
       "hero": "a blocky teenager wearing a teal jacket, gray trousers, and black hair",
-      "full_story": "At sixteen, everyone in town chose the world they would visit when they fell asleep. There was no second choice. My sister took the blue door. After winter began, she stopped waking up. Her red scarf was still folded at the end of her bed the morning the adults stopped looking.\n\nOn my birthday my best friend held the gold door open. I wanted to walk through it with him. Instead I put my hand on the blue handle. I heard the gold door shut behind me.\n\nThat night I woke on a crooked dock. A red scarf was knotted around a post. I had almost pulled the knot loose when someone grabbed the other end. It was my sister. I wanted to shout, but she put a finger to her lips and pointed to a bell suspended above the water.\n\n“Wake up before that rings,” she said.",
+      "full_story": "On your sixteenth birthday, two doors appear. The world you step into will be there every night you fall asleep. There is no switching. My sister chose blue last winter and never woke. On my birthday, my friend held open the gold door. I nearly followed him. Then I touched blue.\n\nI found her on a drowned street where a dock was all that stuck out of the water. She was holding our red scarf. Behind me, the blue door opened onto my actual bedroom. It was only there because this was my first night. My sister grabbed my hand. One person could use the door before sunrise. Then it would vanish.\n\nI could wake up and tell everyone I'd finally found her. Or she could wake up herself. I held the door open and sent her through. On the other side she sat up. On this side I heard the lock click.",
       "scenes": [
         {
-          "line": "At sixteen, we pick our sleep world.",
+          "line": "At sixteen, you pick one dream world.",
           "image_prompt": "house a birthday candle glows before two gold and blue doors",
           "visual_cast": [
             "hero"
@@ -1360,20 +1360,22 @@
             "prop": "door_pair",
             "effect": "door_birthday",
             "lead": "hero"
-          }
+          },
+          "narration_pacing": "action"
         },
         {
-          "line": "No one ever gets to choose twice.",
+          "line": "And you're stuck with it forever.",
           "image_prompt": "house two doors gold and blue stand at the choosing ceremony",
           "visual_requirements": {
             "effect": "door_choice"
           },
           "visual_cast": [
             "hero"
-          ]
+          ],
+          "narration_pacing": "tight"
         },
         {
-          "line": "My sister chose the blue door.",
+          "line": "My sister picked blue last winter.",
           "image_prompt": "house an older sister touches the blue door handle at night",
           "visual_requirements": {
             "effect": "choose_blue_door",
@@ -1381,10 +1383,11 @@
           },
           "visual_cast": [
             "sister"
-          ]
+          ],
+          "narration_pacing": "tight"
         },
         {
-          "line": "Last winter, she stopped waking up.",
+          "line": "She never woke up after that.",
           "image_prompt": "house her red scarf lies on the empty winter bed",
           "visual_cast": [
             "hero"
@@ -1395,10 +1398,11 @@
             "lead": "hero",
             "time": "night"
           },
-          "visual_time": "night"
+          "visual_time": "night",
+          "narration_pacing": "tight"
         },
         {
-          "line": "My friend opened the safe door.",
+          "line": "My friend held the safe door.",
           "image_prompt": "house a friend holds the gold door open toward a warm room",
           "visual_requirements": {
             "effect": "offer_gold_door",
@@ -1407,10 +1411,11 @@
           "visual_cast": [
             "hero",
             "friend"
-          ]
+          ],
+          "narration_pacing": "tight"
         },
         {
-          "line": "I took the blue handle instead.",
+          "line": "I picked blue to find her.",
           "image_prompt": "house two doors the hero chooses the blue door handle instead",
           "visual_requirements": {
             "effect": "choose_blue_door",
@@ -1418,24 +1423,11 @@
           },
           "visual_cast": [
             "hero"
-          ]
-        },
-        {
-          "line": "I woke beside her red scarf.",
-          "image_prompt": "dock a red scarf knots around a post above dark water",
-          "visual_requirements": {
-            "setting": "dock",
-            "prop": "scarf",
-            "lead": "hero",
-            "time": "night"
-          },
-          "visual_cast": [
-            "hero"
           ],
-          "visual_time": "night"
+          "narration_pacing": "action"
         },
         {
-          "line": "Someone grabbed the other end.",
+          "line": "I found her holding our red scarf.",
           "image_prompt": "dock two different hands grab the same red scarf by a lantern",
           "visual_requirements": {
             "setting": "dock",
@@ -1448,81 +1440,65 @@
             "hero",
             "sister"
           ],
-          "visual_time": "night"
+          "visual_time": "night",
+          "narration_pacing": "tight"
         },
         {
-          "line": "My sister signaled me to stay quiet.",
-          "image_prompt": "dock my older sister raises a finger to her lips",
-          "visual_requirements": {
-            "setting": "dock",
-            "effect": "sibling_hush",
-            "lead": "hero",
-            "partner": "sister",
-            "time": "night"
-          },
+          "line": "My birthday door could send one back.",
+          "image_prompt": "dock one blue return door lights up at sunrise facing the siblings",
           "visual_cast": [
             "hero",
             "sister"
           ],
-          "visual_time": "night"
-        },
-        {
-          "line": "Wake up before the bell rings.",
-          "image_prompt": "dock the older sister urgently points to a bell above water",
+          "visual_time": "dusk",
           "visual_requirements": {
             "setting": "dock",
-            "prop": "bell",
-            "pose": "point",
+            "prop": "door",
+            "effect": "return_door_dawn",
             "lead": "hero",
             "partner": "sister",
-            "time": "night",
-            "effect": "dock_bell_warning"
+            "time": "dusk"
           },
+          "narration_pacing": "tight"
+        },
+        {
+          "line": "I held it open for her.",
+          "image_prompt": "dock hero holds blue return door while sister crosses into the bedroom",
           "visual_cast": [
             "hero",
             "sister"
           ],
-          "visual_time": "night"
+          "visual_time": "dusk",
+          "visual_requirements": {
+            "setting": "dock",
+            "prop": "door",
+            "effect": "return_door_release",
+            "lead": "hero",
+            "partner": "sister",
+            "time": "dusk"
+          },
+          "narration_pacing": "action"
+        },
+        {
+          "line": "She woke up. The door locked.",
+          "image_prompt": "house sister sits up clutching red scarf as blue bedroom doorway shuts",
+          "visual_cast": [
+            "sister"
+          ],
+          "visual_time": "dusk",
+          "visual_requirements": {
+            "setting": "house",
+            "prop": "door",
+            "effect": "dream_return_ending",
+            "lead": "sister",
+            "time": "dusk"
+          },
+          "narration_pacing": "ending"
         }
       ],
       "story_cast": {
         "sister": "yellow jacket, blue pants and brown hair",
         "friend": "orange jacket, gray jeans and black hair"
-      },
-      "town_review": {
-        "story_sha256": "2901df22a954896c9279b2db59069b6fdb2103882ee8413e478a54ce4fbcc077",
-        "scores": {
-          "premise": 5,
-          "hook": 4,
-          "stakes": 4,
-          "agency": 5,
-          "payoff": 4,
-          "renderability": 4
-        },
-        "beats": {
-          "setup": "At sixteen a teenager must choose one world to visit every night, with no second choice.",
-          "problem": "His sister chose blue and stopped waking up. He can stay with his friend or risk following her.",
-          "choice": "He leaves the offered gold doorway and walks to blue.",
-          "consequence": "He arrives on the dock, where the same red scarf is held by his missing sister.",
-          "ending": "The sister is alive and points to the bell he must wake before."
-        },
-        "render_run": "https://github.com/yusuffraht-hue/auto-shorts/actions/runs/47971742954",
-        "render_commit": "547287f1c147ef4f03f8bb946fa2196f56d88c11",
-        "render_sha256": "10940449ea1de945ff57127a03dab7c5a3080f75c9f665f612f75d94f1830f99",
-        "visual_evidence": {
-          "hook": {
-            "second": 0.88,
-            "observed": "A lit birthday candle and two clearly different doors are already in the first second, before the choice."
-          },
-          "action": {
-            "second": 15.45,
-            "observed": "The lead leaves the lit gold doorway his friend offers and reaches the blue handle."
-          },
-          "ending": {
-            "second": 25.55,
-            "observed": "The same yellow-jacket sister seen holding the red scarf points at a bell attached to its dock post."
-          }
-        }
       }
     },
     {
@@ -1536,7 +1512,7 @@
       "full_story": "The library gate shut with Imani still on the other side. She grabbed the bars and shook them. The librarian had already gone home with the only red-tagged key. We'd be waiting till morning for it back.\n\nNext to the returns desk sat a box with two slots. The bottom one was marked TOMORROW. It could give you something you would find the next day, but only if you put something you owned into the top. Nothing that went in ever came out again. I tried my pockets. All I had was my own gold house key.\n\nI heard Imani shake the bars again. I fed my key into the top slot. The library key slid out of the bottom, red tag and all. I passed it to Imani. She turned it in the lock and walked out.\n\nTen minutes later I pulled on my own front door. Locked. I sat down on the step. Worth it.",
       "scenes": [
         {
-          "line": "The library locked Imani inside.",
+          "line": "My house key was her only way out.",
           "image_prompt": "Library Imani shakes the closed gate bars with both hands",
           "visual_requirements": {
             "setting": "library",
@@ -1548,7 +1524,8 @@
           "visual_cast": [
             "imani"
           ],
-          "visual_time": "day"
+          "visual_time": "day",
+          "narration_pacing": "action"
         },
         {
           "line": "The librarian had the only key.",
@@ -1563,7 +1540,8 @@
           "visual_cast": [
             "salma"
           ],
-          "visual_time": "day"
+          "visual_time": "day",
+          "narration_pacing": "tight"
         },
         {
           "line": "Our lost-and-found could borrow from tomorrow.",
@@ -1574,7 +1552,8 @@
             "effect": "tomorrow_label",
             "time": "day"
           },
-          "visual_time": "day"
+          "visual_time": "day",
+          "narration_pacing": "tight"
         },
         {
           "line": "But it kept whatever you gave.",
@@ -1585,7 +1564,8 @@
             "effect": "trade_wait",
             "time": "day"
           },
-          "visual_time": "day"
+          "visual_time": "day",
+          "narration_pacing": "tight"
         },
         {
           "line": "All I had was my house key.",
@@ -1600,7 +1580,8 @@
           "visual_cast": [
             "salma"
           ],
-          "visual_time": "day"
+          "visual_time": "day",
+          "narration_pacing": "tight"
         },
         {
           "line": "I traded my only way home.",
@@ -1611,7 +1592,8 @@
             "effect": "key_swap",
             "time": "day"
           },
-          "visual_time": "day"
+          "visual_time": "day",
+          "narration_pacing": "action"
         },
         {
           "line": "Tomorrow's library key came back early.",
@@ -1622,7 +1604,8 @@
             "effect": "key_paid",
             "time": "day"
           },
-          "visual_time": "day"
+          "visual_time": "day",
+          "narration_pacing": "tight"
         },
         {
           "line": "I handed Imani the red key.",
@@ -1639,7 +1622,8 @@
             "salma",
             "imani"
           ],
-          "visual_time": "day"
+          "visual_time": "day",
+          "narration_pacing": "tight"
         },
         {
           "line": "She unlocked the gate and walked out.",
@@ -1654,7 +1638,8 @@
           "visual_cast": [
             "imani"
           ],
-          "visual_time": "day"
+          "visual_time": "day",
+          "narration_pacing": "action"
         },
         {
           "line": "I spent that night locked out.",
@@ -1669,7 +1654,8 @@
           "visual_cast": [
             "salma"
           ],
-          "visual_time": "night"
+          "visual_time": "night",
+          "narration_pacing": "ending"
         }
       ]
     }

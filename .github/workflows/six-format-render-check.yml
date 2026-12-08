@@ -8,6 +8,7 @@ on:
       - "blender/**"
       - "animation/**"
       - "caption_timing.py"
+      - "narration_pacing.py"
       - "shots.py"
       - "editorial*.json"
       - "generate.py"
@@ -65,6 +66,9 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
+          if [[ "$FORMAT" == town ]]; then
+            export EDITORIAL_PREVIEW_TITLE="The World My Sister Picked"
+          fi
           python shorts_release.py render "$FORMAT"
           if [[ "$FORMAT" == showcase && ! -s out/final.mp4 ]]; then
             python lab_promo.py --sample screenshot-cleaner

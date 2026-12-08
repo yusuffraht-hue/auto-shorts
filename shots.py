@@ -158,6 +158,10 @@ def plan(data, seed=1, *, animation=False):
                 shot.pop("effect")
             if shot.get("effect") in {"tagged_key_open","gate_rattle","empty_key_hook","gold_key_palm","home_locked_out"} and len(authored or ()) != 1:
                 shot.pop("effect")
+            if shot.get("effect") in {"return_door_dawn", "return_door_release"} and len(authored or ()) != 2:
+                shot.pop("effect")
+            if shot.get("effect") == "dream_return_ending" and len(authored or ()) != 1:
+                shot.pop("effect")
             if authored:
                 shot["chars"] = authored
                 shot["lead"] = authored[0]["identity"]
@@ -243,6 +247,11 @@ def animation_cue(setting, line, index, total, *, visual_prompt=""):
         if re.search(r"\bpress(?:es)?\b.*\barrow\b.*\breturns?\b", visual_prompt):
             return {"prop": "route_arrow", "effect": "arrow_correct", "camera": "closeup"}
     if setting == "dock":
+        if re.search(r"\bblue return door\b.*\blights? up\b.*\bsunrise\b", visual_prompt):
+            return {"prop": "door", "effect": "return_door_dawn", "camera": "medium"}
+        if re.search(r"\bholds?\b.*\bblue return door\b.*\bcrosses?\b", visual_prompt):
+            return {"prop": "door", "effect": "return_door_release", "camera": "medium"}
+    if setting == "dock":
         if re.search(r"\b(?:finger|hand)\b.*\blips\b", visual_prompt):
             return {"prop": "none", "effect": "sibling_hush", "camera": "medium"}
         if re.search(r"\bpoints?\b.*\bbell\b", visual_prompt):
@@ -253,6 +262,10 @@ def animation_cue(setting, line, index, total, *, visual_prompt=""):
         r"\b(?:tied|knots?|knotted)\b.*\bpost\b", visual_prompt
     ):
         return {"prop": "scarf", "effect": "dock_scarf", "camera": "medium"}
+    if setting == "house" and re.search(
+        r"\bsits? up\b.*\bred scarf\b.*\bblue bedroom doorway\b.*\bshuts?\b", visual_prompt
+    ):
+        return {"prop": "door", "effect": "dream_return_ending", "camera": "medium"}
     if setting == "house" and re.search(r"\bbirthday candle\b.*\bdoors\b", visual_prompt):
         return {"prop": "door_pair", "effect": "door_birthday", "camera": "medium"}
     if setting == "house" and re.search(r"\bempty\b.*\bbed\b", visual_prompt) and re.search(

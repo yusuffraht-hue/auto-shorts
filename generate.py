@@ -67,7 +67,9 @@ def reserve_script(hist, meta):
     preview = editorial_preview()
     reserved_keys = set()
     if preview:
-        scripts = reversed(scripts)
+        title = os.environ.get("EDITORIAL_PREVIEW_TITLE")
+        scripts = (item for item in reversed(scripts) if not title or
+                   (isinstance(item, dict) and item.get("title") == title))
     elif os.environ.get("EDITORIAL_RESERVE_ONLY") == "1":
         reserved_keys = {record.get("content_key") for record in shorts_release.production_records()}
     used = {episode.get("reserve_id") for episode in hist["episodes"]}
@@ -286,13 +288,27 @@ def scene_audio(i, scene):
     path = OUT / f"s{i}.mp3"
     words = asyncio.run(tts_words(scene["line"], path))
     spoken = duration(path)
+    padding = .35
+    pace = scene.get("narration_pacing")
+    if (isinstance(pace, str) and pace in {"tight", "action", "ending"} and not words
+            and os.environ.get("LOCAL_MEDIA_ONLY") == "1"):
+        from narration_pacing import trim_edges
+
+        try:
+            paced_path = trim_edges(path, spoken)
+        except (OSError, subprocess.SubprocessError, ValueError):
+            paced_path = path
+        if paced_path != path:
+            path = paced_path
+            spoken = duration(path)
+        padding = {"tight": .16, "action": .28, "ending": .41}[pace]
     if not words and os.environ.get("SHORTS_CAPTION_ALIGNMENT") == "1":
         from caption_timing import timings
 
         words = timings(path, scene["line"], spoken)
     if not words:
         words = even_words(scene["line"], spoken)
-    return path, spoken + .35, words
+    return path, spoken + padding, words
 
 
 def action_audio(shot, frames):
