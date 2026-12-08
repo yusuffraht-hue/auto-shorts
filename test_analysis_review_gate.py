@@ -44,3 +44,19 @@ class AnalysisReviewTests(unittest.TestCase):
             draft=self.approved_fixture()
             draft["analysis_review"].update(changes)
             self.assertFalse(gate.review_ready(draft,[self.topic]))
+
+    def test_reserved_review_survives_normalization_but_generated_flag_is_removed(self):
+        import generate
+        import series
+
+        hist = {"episodes": [], "works": {}, "log": {}}
+        meta = series.build_anime(hist, avoid=["stone-science","witch-learning","spy-comedy"])
+        story=self.approved_fixture()
+        story["_verified_analysis_reserve"]=True
+        untrusted=generate.accepted_script(meta,deepcopy(story),deepcopy(hist),{"passed":True})
+        self.assertNotIn("_verified_analysis_reserve",untrusted)
+        approved=generate.accepted_script(meta,deepcopy(story),deepcopy(hist),{"passed":True},
+                                           reviewed_analysis=gate.review_ready(story,[self.topic]))
+        self.assertTrue(approved["_verified_analysis_reserve"])
+        self.assertNotEqual(approved["title"],story["title"])
+        self.assertFalse(gate.review_ready(approved,[self.topic]))
