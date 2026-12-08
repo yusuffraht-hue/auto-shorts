@@ -56,6 +56,25 @@ class SequenceTests(unittest.TestCase):
                 self.assertEqual(chosen["title"],self.story["title"])
                 self.assertEqual(len(p.plan(chosen)["shots"]),10)
 
+    def test_reviewed_ferry_keeps_existing_identity_and_precedence(self):
+        import json
+        from pathlib import Path
+        reserve=json.loads(Path("editorial_reserve.json").read_text())["kingdom"]
+        pos=next(i for i,entry in enumerate(reserve) if entry["title"]==self.story["title"])
+        h={"episodes":[{"reserve_id":x["title"],"title":x["title"]} for x in reserve[:pos]],"works":{},"log":{}}
+        with patch.dict(os.environ,{"ORIGINAL_FORMAT":"kingdom","SHORTS_ANIMATION":"1"},clear=True):
+            meta=series.build("town",h)
+            recent=generate.reserve_script(copy.deepcopy(h),meta)
+            self.assertEqual(recent["title"],self.story["title"])
+            self.assertEqual(recent["kingdom_animation"],"ferry_return_signal_v1")
+            with patch.dict(os.environ,{"SHORTS_ANIMATION":"0"}):
+                self.assertNotIn("kingdom_animation",generate.reserve_script(copy.deepcopy(h),meta))
+            h["episodes"].append({"reserve_id":self.story["title"]})
+            self.assertNotEqual(generate.reserve_script(copy.deepcopy(h),meta)["title"],self.story["title"])
+        changed=copy.deepcopy(self.story)
+        changed["scenes"][7]["line"]="This wasn't the reviewed narration."
+        self.assertFalse(p.review_ready(changed))
+
     def test_headroom_leaves_valid_file_and_refuses_bad_repair(self):
         import tempfile
         from pathlib import Path

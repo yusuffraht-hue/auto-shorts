@@ -55,5 +55,32 @@
     }
   ],
   "hero": "blocky young ferryman's daughter, blue jacket, brown pants, black hair",
-  "kingdom_animation": "ferry_return_signal_v1"
+  "kingdom_animation": "ferry_return_signal_v1",
+  "kingdom_review": {
+    "story_sha256": "efdfc3c3fbd2dfcd538210b782a48b68de4581b1f0007a671d61659da5ee86f2",
+    "render_sha256": "2411b234dba1e696a877fa0382de1254ccb8e8f3113e0cd787bd19650bb3d858",
+    "run_url": "https://github.com/yusuffraht-hue/auto-shorts/actions/runs/48032146032",
+    "scores": {
+      "premise": 5,
+      "hook": 5,
+      "stakes": 5,
+      "agency": 5,
+      "payoff": 5,
+      "renderability": 5
+    },
+    "visual_evidence": [
+      {
+        "second": 0.9,
+        "observation": "The captain is the only person on the moving ferry; both oars pivot and no passenger occupies the seat."
+      },
+      {
+        "second": 15.06,
+        "observation": "The farmer pulls the rope and the orange cloth rises on the far pier without covering his face."
+      },
+      {
+        "second": 22.19,
+        "observation": "The same farmer reaches the ferry from the far pier with a visible pear basket, facing the captain."
+      }
+    ]
+  }
 }

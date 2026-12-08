@@ -1,5 +1,7 @@
 """Ten named actions for a scene-matched Ferry Kingdom episode."""
 import re
+import hashlib
+import json
 import subprocess
 from pathlib import Path
 from shots import look
@@ -79,3 +81,31 @@ def ensure_audio_headroom(path):
         return corrected
     finally:
         candidate.unlink(missing_ok=True)
+
+def recipe_digest(data):
+    recipe={k:data.get(k) for k in ("title","description","full_story","hero","scenes","kingdom_animation")}
+    return hashlib.sha256(json.dumps(recipe,sort_keys=True,ensure_ascii=False,separators=(",",":")).encode()).hexdigest()
+
+
+def review_ready(data):
+    if not isinstance(data,dict) or data.get("kingdom_animation")!="ferry_return_signal_v1":
+        return False
+    r=data.get("kingdom_review")
+    if not isinstance(r,dict) or r.get("story_sha256")!=recipe_digest(data):
+        return False
+    if not re.fullmatch(r"[a-f0-9]{64}",str(r.get("render_sha256",""))):
+        return False
+    if not re.fullmatch(r"https://github\.com/yusuffraht-hue/auto-shorts/actions/runs/[0-9]+",str(r.get("run_url",""))):
+        return False
+    scores=r.get("scores")
+    if not isinstance(scores,dict) or any(type(scores.get(c)) is not int or scores[c]!=5
+         for c in ("premise","hook","stakes","agency","payoff","renderability")):
+        return False
+    evidence=r.get("visual_evidence")
+    if not isinstance(evidence,list) or len(evidence)!=3:
+        return False
+    if any(not isinstance(e,dict) or type(e.get("second")) not in (int,float)
+         or not isinstance(e.get("observation"),str) or len(e["observation"])<8 for e in evidence):
+        return False
+    a,b,c=[e["second"] for e in evidence]
+    return 0<=a<=1 and a<b<c<=180
