@@ -109,6 +109,32 @@ jobs:
             out/coat/animation-spec.json
           retention-days: 2
           if-no-files-found: error
+      - name: Verify the named second Mystery draft without upload
+        if: matrix.format == 'mystery' && github.event_name == 'pull_request'
+        env:
+          MYSTERY_LETTERS_PREVIEW_TITLE: "The Letters That Never Got Wet"
+        run: |
+          set -o pipefail
+          node --test composition/animation/envelope-path.test.mjs
+          PYTHONPATH="$GITHUB_WORKSPACE" DRAFT_COMPOSITION_ONLY=1 LOCAL_MEDIA_ONLY=1 DRY_RUN=true \
+            SHORTS_OUTPUT="$GITHUB_WORKSPACE/out/letters" SERIES=town ORIGINAL_FORMAT=mystery \
+            python composition/preview_letters.py | tee "$RUNNER_TEMP/letters-preview.log"
+          test "$(grep -c '^Narration: Kokoro ' "$RUNNER_TEMP/letters-preview.log")" = 10
+          ! grep -q 'offline Flite fallback' "$RUNNER_TEMP/letters-preview.log"
+          test ! -e out/letters/youtube-pending.json
+          test ! -e out/letters/youtube-receipt.json
+      - uses: actions/upload-artifact@v7
+        if: matrix.format == 'mystery' && github.event_name == 'pull_request'
+        with:
+          name: render-mystery-letters-experiment
+          path: |
+            out/letters/final.mp4
+            out/letters/story.txt
+            out/letters/quality-report.json
+            out/letters/media-report.json
+            out/letters/animation-spec.json
+          retention-days: 2
+          if-no-files-found: error
       - uses: actions/upload-artifact@v7
         if: always()
         with:

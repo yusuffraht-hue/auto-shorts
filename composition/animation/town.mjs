@@ -1,3 +1,5 @@
+import { letterActors } from './letter-actors.mjs';
+import { letterStage } from './letter-stage.mjs';
 import { buttonStage } from './button-stage.mjs';
 import { worldStage } from './world-stage.mjs';
 import { mysteryStage } from './mystery-stage.mjs';
@@ -433,7 +435,7 @@ function roomDoorPair(parent, focusX) {
 const fog = new T.FogExp2(0x79a3cf, .05);
 scene.fog = fog;
 
-const episodeStages=[worldStage,mysteryStage,kingdomStage,buttonStage].map(make=>make({T,box,mesh,pool,circle}));
+const episodeStages=[worldStage,mysteryStage,kingdomStage,buttonStage,letterStage,letterActors].map(make=>make({T,box,mesh,pool,circle}));
 let episodeStage=null;
 
 function setup(next) {
@@ -1028,6 +1030,7 @@ function frame(next, u, seconds) {
     }
     prop.rotation.set(orb ? seconds*.61 : 0,orb ? seconds*1.66 : Math.sin(seconds)*.15,0);
   }
+  episodeStage?.afterActors?.(u,seconds);
   if (shot.prop === 'map' && !episodeStage) {
     prop.rotation.x = .45;
     details[0].position.x = -.48+.96*T.MathUtils.smoothstep(u,.15,.83);

@@ -472,9 +472,15 @@ def animate_town(data, audio, *, spec=None):
     return spec["shots"]
 
 
-def compose_named_experiment(animate):
-    return (animate and composition_mode() and editorial_preview()
-            and os.environ.get("TOWN_COAT_PREVIEW_TITLE")=="Grandma's Last Button")
+def compose_named_experiment(animate, title="Grandma's Last Button"):
+    keys = {
+        "Grandma's Last Button": "TOWN_COAT_PREVIEW_TITLE",
+        "The Letters That Never Got Wet": "MYSTERY_LETTERS_PREVIEW_TITLE",
+    }
+    key = keys.get(title)
+    return (key is not None and animate and composition_mode() and editorial_preview()
+            and os.environ.get(key)==title
+            and all(not os.environ.get(other) for other in keys.values() if other != key))
 
 
 def build_video(data, *, denoise=8, animate=False, authored_plan=None):
@@ -484,7 +490,7 @@ def build_video(data, *, denoise=8, animate=False, authored_plan=None):
     visual_requirements = shots.has_visual_requirements(data)
     plan = None
     if authored_plan is not None:
-        if not compose_named_experiment(animate):
+        if not compose_named_experiment(animate,data.get("title")):
             raise ValueError("Override plans require a named offline animation experiment")
         plan=authored_plan
     elif composed_kind and composed_kind!="analysis":

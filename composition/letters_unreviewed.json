@@ -1,0 +1,98 @@
+{
+  "title": "The Letters That Never Got Wet",
+  "description": "A postmaster blames her courier for three apparently rain-damaged letters until a dry repeat exposes her own date stamp.",
+  "full_story": "At closing, three envelopes came back with identical stripes, and Tariq's cuffs were wet from his route. The postmaster blamed the rain and took his route bag. Seeing the dry paper lying flat, she ran a blank through her closed-loop test lane. That test came through clean with the date stamp parked. Then she lowered its storage rack as she did every evening. A new blank brushed the ink pad and came out with the exact same stripe. She swung the pad out of the feed lane and made a final clean pass. She could have quietly blamed Tariq and put the stamp away. Instead, she set three fresh envelopes across the counter, and copied the three addresses. Then she gave Tariq his brown route bag back, and took the three redeliveries into the rain herself.",
+  "story_cast": {
+    "postmaster": "teal jacket brown pants black hair",
+    "tariq": "orange jacket navy pants brown hair"
+  },
+  "mystery_animation": "dry_letters_v1",
+  "scenes": [
+    {
+      "line": "All three letters looked soaked. They were dry.",
+      "image_prompt": "counter fan of three crisp envelopes with matching blue edge streaks and flat corners",
+      "cue": "hook",
+      "cast": [],
+      "rack": "used_mail"
+    },
+    {
+      "line": "I took Tariq's delivery bag.",
+      "image_prompt": "counter postmaster pulls Tariq\u2019s brown bag from his hand beside the rainy doorway",
+      "cue": "take_route_bag",
+      "cast": [
+        "postmaster",
+        "tariq"
+      ],
+      "rack": "used_mail"
+    },
+    {
+      "line": "My test envelope came out clean.",
+      "image_prompt": "counter locked overhead; clean test envelope through sorting rack with ink pad clear",
+      "cue": "clean_control",
+      "cast": [],
+      "rack": "raised_clear"
+    },
+    {
+      "line": "Then I lowered the stamp rack.",
+      "image_prompt": "counter low closeup hand lowers hinged rack until the dark pad reaches the paper lane",
+      "cue": "lower_rack",
+      "cast": [
+        "postmaster"
+      ],
+      "rack": "lowering"
+    },
+    {
+      "line": "The pad drew the exact same stripe.",
+      "image_prompt": "counter overhead pad touches envelope edge; a blue stripe follows the sliding paper",
+      "cue": "edge_smear",
+      "cast": [],
+      "rack": "lowered_contact"
+    },
+    {
+      "line": "The ink was mine, not his.",
+      "image_prompt": "counter blue stripe on three envelopes; postmaster swings her ink pad out of the paper lane",
+      "cue": "clear_rack",
+      "cast": [
+        "postmaster"
+      ],
+      "rack": "swung_clear"
+    },
+    {
+      "line": "I tried once more. Clean.",
+      "image_prompt": "counter same locked overhead; second clean test envelope passes clear with the pad parked clear",
+      "cue": "clean_after_fix",
+      "cast": [],
+      "rack": "swung_clear"
+    },
+    {
+      "line": "I could have let him take the blame.",
+      "image_prompt": "counter postmaster hesitates holding Tariq\u2019s brown bag; he watches her",
+      "cue": "before_return",
+      "cast": [
+        "postmaster",
+        "tariq"
+      ],
+      "rack": "swung_clear"
+    },
+    {
+      "line": "I handed Tariq his route back.",
+      "image_prompt": "counter postmaster returns the same brass-buckle brown bag to Tariq",
+      "cue": "return_route_bag",
+      "cast": [
+        "postmaster",
+        "tariq"
+      ],
+      "rack": "swung_clear"
+    },
+    {
+      "line": "I took the redeliveries into the rain myself.",
+      "image_prompt": "counter postmaster carries clean letters outside in teal bag; Tariq holds his brown bag",
+      "cue": "own_redelivery",
+      "cast": [
+        "postmaster",
+        "tariq"
+      ],
+      "rack": "swung_clear"
+    }
+  ]
+}
