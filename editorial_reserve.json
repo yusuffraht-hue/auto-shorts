@@ -2074,7 +2074,21 @@
           "analysis_visual_cue": "frame_as_door",
           "narration_pacing": "ending"
         }
-      ]
+      ],
+      "analysis_review": {
+        "story_sha256": "42a62991a123df9b93ba7fe8642f7df9a0887dc9efa67b827f0c2a986f946427",
+        "source_sha256": "fc23ce09e57f81f8c107ed9ecd0c002d83a6062e175e7998947e72b47887e496",
+        "source_url": "https://ridibooks.com/books/6305000001",
+        "render_run": "https://github.com/yusuffraht-hue/auto-shorts/actions/runs/48005831217",
+        "render_sha256": "c66685e39e6a6f8827ba3943fa0dd7efebc11b642ee01b5caf687b38c842ab9b",
+        "evidence": {
+          "source_facts": "RIDI's work synopsis confirms Seo Jio, fire, portrait, creating life, dimensional gates, helping others and an ongoing mystery about his death.",
+          "interpretation": "The relationship between world making and deciding what belongs is presented as commentary; no invented depicted actions are claimed as canon.",
+          "hook": "At 0.75 seconds an original framed landscape shows the portrait premise while the captions ask what happens if a portrait becomes a world.",
+          "visual_match": "At 10.90 seconds the original seed-to-sprout figure accompanies the statement about creating life. Audio was checked on the exact 23.46-second file; no decoded samples exceeded full scale.",
+          "payoff": "At 22.80 seconds the original gallery frame becomes an open doorway and path, completing the opening question without episode spoilers."
+        }
+      }
     }
   ]
 }

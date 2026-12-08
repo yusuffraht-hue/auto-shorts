@@ -25,9 +25,12 @@ class AnalysisReviewTests(unittest.TestCase):
         }
         return s
 
-    def test_actual_pending_draft_is_not_reviewed(self):
+    def test_exact_committed_review_and_missing_receipt(self):
         self.assertTrue(gate.authored(self.draft))
-        self.assertFalse(gate.review_ready(self.draft,[self.topic]))
+        self.assertTrue(gate.review_ready(self.draft,[self.topic]))
+        pending=deepcopy(self.draft)
+        pending.pop("analysis_review")
+        self.assertFalse(gate.review_ready(pending,[self.topic]))
 
     def test_changes_to_source_facts_or_rendered_scene_invalidate_review(self):
         s=self.approved_fixture()
