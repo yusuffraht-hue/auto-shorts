@@ -277,7 +277,42 @@ function makeLunchbox(parent, withCard) {
   return lid;
 }
 
-let actors = [], shot, prop, orb, lunchLid, details = [];
+const cartWheelRadius = .16;
+function floorCart(parent, carriesBooks) {
+  box(parent,0xa57863,[0,.30,0],[.87,.26,.54],true);
+  box(parent,0xc19877,[0,.44,0],[.84,.10,.55],true);
+  box(parent,0x765666,[-.36,.39,0],[.11,.23,.54],true);
+  const wheels = [];
+  for (const x of [-.30,.30]) for (const z of [-.29,.29]) {
+    const wheel = new T.Group();
+    wheel.position.set(x,cartWheelRadius,z);
+    parent.add(wheel);
+    mesh(circle,wheel,0x37364d,[0,0,0],[cartWheelRadius,.077,cartWheelRadius]).rotation.x = Math.PI/2;
+    mesh(circle,wheel,0xe2b084,[0,0,.047],[.049,.018,.049]).rotation.x = Math.PI/2;
+    box(wheel,0x978b9c,[.09,0,.051],[.06,.023,.014],true);
+    wheels.push(wheel);
+  }
+  if (carriesBooks) for (const [i,color] of [0xa95264,0x657d91,0x4e8e79].entries()) {
+    const y = .53+i*.072;
+    box(parent,color,[.04,y,0],[.52,.072,.32],true);
+    box(parent,0xf2dfc5,[.05,y,.157],[.44,.041,.015],true);
+  }
+  return wheels;
+}
+
+function tapeArrow(parent, x, z) {
+  const arrow = new T.Group();
+  parent.add(arrow);
+  arrow.position.set(x,.072,z);
+  box(arrow,0xf6ce69,[-.19,0,0],[.51,.012,.13],false,.15);
+  for (const sign of [-1,1])
+    box(arrow,0xf6ce69,[.103,.002,sign*.088],[.23,.011,.13],false,.15)
+      .rotation.y = sign*.67;
+  return arrow;
+}
+
+let actors = [], shot, prop, orb, lunchLid, details = [], cartWheels = [];
+let routeMarker, tapeFlap, routeHand;
 const fog = new T.FogExp2(0x79a3cf, .05);
 scene.fog = fog;
 
@@ -290,6 +325,8 @@ function setup(next) {
   moving.add(prop);
   orb = shot.prop === 'orb';
   lunchLid = null;
+  cartWheels = [];
+  routeMarker = tapeFlap = routeHand = null;
   if (orb) {
     mesh(new T.IcosahedronGeometry(1,1), prop, 0x81fff1, [0,0,0], [.23,.23,.23], 1);
     for (let i=0;i<7;i++) {
@@ -333,6 +370,43 @@ function setup(next) {
     const stem = box(prop,0xdd9f53,[0,0,0],[.41,.057,.060],true);
     stem.rotation.z = .16;
     mesh(new T.ConeGeometry(.043,.13,8),prop,0x845b56,[.24,.039,0],[1,1,1]).rotation.z = -1.43;
+  } else if (shot.prop === 'route_arrow') {
+    const x = zones[shot.setting];
+    actors.forEach(actor => actor.root.visible = false);
+    routeMarker = tapeArrow(moving,x+.04,.13);
+    box(moving,0x806055,[x-.015,.11,-.80],[.66,.10,.41],true);
+    const lunch = new T.Group();
+    moving.add(lunch);
+    lunch.position.set(x,.30,-.80);
+    makeLunchbox(lunch,false);
+    box(moving,0x806055,[x+.70,.11,.04],[.58,.10,.48],true);
+    for (const [i,color] of [0xa95264,0x657d91,0x4e8e79].entries())
+      box(moving,color,[x+.70,.20+i*.065,.04],[.42,.062,.34],true);
+    if (shot.effect === 'arrow_correct') {
+      routeHand = new T.Group();
+      moving.add(routeHand);
+      const shirt = new T.Color().setRGB(...shot.chars[0].shirt,T.SRGBColorSpace);
+      const skin = new T.Color().setRGB(...shot.chars[0].skin,T.SRGBColorSpace);
+      box(routeHand,shirt,[-.46,.08,.04],[.76,.20,.21],true);
+      box(routeHand,skin,[-.085,.022,0],[.195,.13,.177],true);
+    }
+  } else if (shot.prop === 'cart' && ['cart_route','cart_books','cart_tape'].includes(shot.effect)) {
+    const carriesBooks = shot.effect === 'cart_books';
+    cartWheels = floorCart(prop,carriesBooks);
+    if (shot.effect === 'cart_tape') {
+      actors.forEach(actor => actor.root.visible = false);
+      tapeFlap = new T.Group();
+      moving.add(tapeFlap);
+      tapeFlap.position.set(zones[shot.setting]-.02,.077,.88);
+      box(tapeFlap,0xf6ce69,[.13,0,0],[.29,.028,.14],true,.14);
+      tapeArrow(moving,zones[shot.setting]+.39,.88).scale.setScalar(.70);
+    } else if (!carriesBooks) for (const dx of [-.84,-.17,.50,1.17]) {
+      const x = zones[shot.setting]+dx;
+      box(moving,0xf6ce69,[x,.064,.82],[.28,.008,.075],false,.22);
+      for (const sign of [-1,1])
+        box(moving,0xf6ce69,[x+.12,.065,.82+sign*.055],[.14,.007,.074],false,.22)
+          .rotation.y = sign*.66;
+    }
   } else if (shot.prop === 'cart') {
     box(prop,0xa57863,[0,.07,0],[.82,.25,.62],true);
     box(prop,0xc19877,[0,.25,0],[.71,.12,.54],true);
@@ -397,7 +471,12 @@ function frame(next, u, seconds) {
   const opening = lunchLid && shot.effect === 'open_lid';
   const cardReveal = lunchLid && shot.effect === 'card_reveal';
   const openingProgress = opening ? T.MathUtils.smoothstep(u,.25,.69) : cardReveal ? 1 : 0;
-  const running = shot.pose === 'run' && !lunchLid;
+  const rollingCart = cartWheels.length !== 0;
+  const snag = shot.effect === 'cart_tape';
+  const cartTravel = snag
+    ? .69*T.MathUtils.smoothstep(u,.04,.44)-.13*T.MathUtils.smoothstep(u,.50,.83)
+    : 2.2*T.MathUtils.smoothstep(u,.03,.92);
+  const running = shot.pose === 'run' && !lunchLid && !rollingCart;
   const focusX = zones[shot.setting];
   const x = focusX + (running ? -1.25 + 2.5*u : 0);
   const z = -.47;
@@ -432,6 +511,13 @@ function frame(next, u, seconds) {
     prop.position.set(focusX+.48,1.205,.22);
     prop.rotation.set(0,0,0);
     lunchLid.rotation.x = -1.58*openingProgress;
+  } else if (rollingCart) {
+    // Library floor surface is at y=.06; the wheel radius sets the axle height.
+    const lift = snag ? .064*T.MathUtils.smoothstep(u,.37,.50)*(1-T.MathUtils.smoothstep(u,.54,.77)) : 0;
+    prop.position.set(focusX-1.0+cartTravel,.061+lift,.58);
+    prop.rotation.set(0,0,lift*1.46);
+    cartWheels.forEach(wheel => wheel.rotation.z = -cartTravel/cartWheelRadius);
+    if (tapeFlap) tapeFlap.rotation.z = .61+lift*8;
   } else if (shot.prop === 'door') {
     prop.position.set(focusX+1.03,0,-2.3);
     prop.rotation.set(0,-u*.42,0);
@@ -459,6 +545,15 @@ function frame(next, u, seconds) {
   lantern.position.copy(orbLamp.position);
   lantern.scale.setScalar(orb ? .83 : 1.8);
   lantern.material.uniforms.strength.value = spotlight ? .70 : reveal*(1-reveal);
+  if (routeMarker) {
+    const turn = routeHand ? T.MathUtils.smoothstep(u,.42,.72) : 0;
+    routeMarker.rotation.y = (1-turn)*Math.PI/2;
+    if (routeHand) {
+      const reach = T.MathUtils.smoothstep(u,.10,.40)*(1-T.MathUtils.smoothstep(u,.75,.92));
+      routeHand.position.set(focusX-1.34+reach*1.32,.173-.077*reach,.15);
+      routeHand.rotation.y = .11;
+    }
+  }
   const cameraKey = group && shot.camera === 'closeup' ? 'medium' : shot.camera;
   const [distance,height,target] = framing[cameraKey];
   const side = (shot.id % 2 ? -1 : 1);
@@ -474,6 +569,17 @@ function frame(next, u, seconds) {
   } else if (cardReveal) {
     camera.position.set(focusX+.63,3.10,1.21-u*.12);
     camera.lookAt(focusX+.46,1.21,.25);
+  } else if (routeMarker) {
+    camera.position.set(focusX+.22,3.65,1.64);
+    camera.lookAt(focusX+.22,.16,-.23);
+  } else if (snag) {
+    camera.position.set(focusX+.05,1.30,3.04);
+    camera.lookAt(focusX-.07,.36,.68);
+  } else if (rollingCart) {
+    // Track more slowly than the cart so its movement stays visible in frame.
+    const pathCenter = focusX-.86+cartTravel*.84;
+    camera.position.set(pathCenter+.09,1.94,4.48);
+    camera.lookAt(pathCenter,.91,.25);
   } else if (spec.colorStory && shot.id === 0 && u < .24) {
     camera.position.set(-.18,4.52,1.08-u*.63);
     camera.lookAt(-.9,4.29,-3.2);

@@ -50,6 +50,27 @@ class AnimationPlanTests(unittest.TestCase):
         for shot in plan(story, animation=True)["shots"]:
             self.assertNotEqual(shot.get("effect"), "return_slide")
 
+    def test_only_explicit_library_cart_directions_enable_grounded_route(self):
+        story = {"scenes": [
+            {"line": "It follows the route.", "image_prompt": "library a rolling cart follows bright arrows across tiles"},
+            {"line": "It takes the books.", "image_prompt": "library books ride a small cart toward wooden stairs"},
+            {"line": "A cart follows arrows.", "image_prompt": "market a stationary cart near arrows"},
+            {"line": "A cart follows arrows.", "image_prompt": "library a stationary cart beside a table"},
+        ]}
+        shots = plan(story, animation=True)["shots"]
+        self.assertEqual([x.get("effect") for x in shots], ["cart_route", "cart_books", None, None])
+
+    def test_library_cart_clues_select_explicit_cause_and_correction(self):
+        story = {"scenes": [
+            {"line": "A wheel slips.", "image_prompt": "library a cart wheel catches loose tape"},
+            {"line": "She traces it.", "image_prompt": "library Nora traces a crooked arrow toward stacked yellow lunchboxes"},
+            {"line": "She fixes it.", "image_prompt": "library Nora presses a painted arrow beneath the returns shelf"},
+            {"line": "A wheel catches tape.", "image_prompt": "library books on the shelf"},
+        ]}
+        actual = plan(story, animation=True)["shots"]
+        self.assertEqual([x.get("effect") for x in actual],
+                         ["cart_tape", "arrow_wrong", "arrow_correct", None])
+
     def test_google_feed_uses_only_reviewed_explainers(self):
         class Reply:
             content = (b"<rss><channel><item><title>Unrelated show</title></item>"

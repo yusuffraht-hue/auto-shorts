@@ -144,6 +144,18 @@ def animation_cue(setting, line, index, total, *, visual_prompt=""):
             return {"prop": "lunchbox", "effect": "card_reveal", "camera": "closeup"}
         if re.search(r"\bopens\b.*\b(?:lunch\s?box|sandwich box)\b", visual_prompt):
             return {"prop": "lunchbox", "effect": "open_lid", "camera": "medium"}
+    if setting == "library" and re.search(r"\bcart\b", visual_prompt):
+        if re.search(r"\b(?:follows?|following)\b.*\barrows?\b", visual_prompt):
+            return {"prop": "cart", "effect": "cart_route", "camera": "medium"}
+        if re.search(r"\bbooks?\b.*\bride\b", visual_prompt):
+            return {"prop": "cart", "effect": "cart_books", "camera": "medium"}
+    if setting == "library":
+        if re.search(r"\bwheel\b.*\b(?:catches?|snags?)\b.*\btape\b", visual_prompt):
+            return {"prop": "cart", "effect": "cart_tape", "camera": "closeup"}
+        if re.search(r"\bcrooked arrow\b.*\blunch\s?boxes\b", visual_prompt):
+            return {"prop": "route_arrow", "effect": "arrow_wrong", "camera": "closeup"}
+        if re.search(r"\bpress(?:es)?\b.*\barrow\b.*\breturns?\b", visual_prompt):
+            return {"prop": "route_arrow", "effect": "arrow_correct", "camera": "closeup"}
     cue = {}
     for prop, pattern in SCENE_PROPS:
         if re.search(pattern, line):
