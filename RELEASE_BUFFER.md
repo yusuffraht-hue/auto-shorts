@@ -79,3 +79,11 @@ A deployment must provide independently authenticated exact-scope owner approval
 a dedicated owner-managed encryption key, least-privilege Git access and confirmed
 zero-cost publisher capacity. No raw private receipts go in GitHub artifacts/logs,
 and no public line is written until the same due video is read back public.
+
+For any eventual protected runner, the owner-packet helper plans one reviewed file
+and calculates the earlier of artifact expiry and the 12-hour lead cutoff. The
+workflow review-history adapter only accepts the exact scope digest from one
+unambiguous protected reviewer decision on the pinned first run. The source
+adapter uses exact repository/run/attempt/job/commit/artifact identifiers, never
+a latest-render lookup. These adapters and owner packets are review-only; they
+are not a workflow, an enabled deployment, or a permission to use credentials.
