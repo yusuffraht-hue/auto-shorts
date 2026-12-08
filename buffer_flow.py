@@ -33,21 +33,21 @@ def seed_one(publisher, ledger, slot, candidate, workdir, *, zero_cost_confirmed
         now = clock()
         if now.tzinfo is None or when - now < MINIMUM_LEAD:
             raise RuntimeError("Too close to schedule ahead")
+        return now
 
-    lead()
+    now = lead()
     workdir = Path(workdir)
     if not workdir.is_dir():
         raise ValueError("An isolated run artifact directory is required")
     upload_receipt, attempt = workdir / "buffer-upload.json", workdir / "buffer-schedule.json"
     if upload_receipt.exists() or attempt.exists():
         raise RuntimeError("Prior attempt found: reconcile rather than reuse artifacts")
-    publisher.preflight()
-    lead()
-
     base = {"slot": slot, "day": day, "format": kind, "content_key": candidate["content_key"],
             "media_sha256": candidate["sha256"], "channel_id": publisher.channel_id, "publish_at": iso(when),
             "state": "reserved"}
-    ledger.reserve(base)
+    ledger.admit(base, now)
+    publisher.preflight()
+    ledger.reserve(base, now=lead())
     lead()
     metadata = deepcopy(candidate["metadata"])
     metadata["snippet"]["description"] = (metadata["snippet"].get("description", "")

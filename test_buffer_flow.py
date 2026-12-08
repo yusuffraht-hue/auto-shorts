@@ -17,7 +17,11 @@ class FakeLedger:
         self.row = None
         self.trace = []
 
-    def reserve(self, record):
+    def admit(self, row, now):
+        if self.row:
+            raise RuntimeError("Duplicate reservation; reconcile")
+
+    def reserve(self, record, *, now=None):
         if self.row:
             raise RuntimeError("Duplicate reservation")
         self.row = deepcopy(record)
@@ -122,6 +126,22 @@ class BufferFlowTest(unittest.TestCase):
         self.assertIsNone(self.ledger.row)
         self.provider.publish.assert_not_called()
         self.provider._proxy.assert_not_called()
+
+    def test_duplicate_and_active_quota_are_free_of_provider_calls(self):
+        self.ledger.admit = Mock(side_effect=RuntimeError("active quota"))
+        with self.assertRaisesRegex(RuntimeError, "active quota"):
+            self.seed()
+        self.provider.preflight.assert_not_called()
+        self.provider.publish.assert_not_called()
+        self.provider._proxy.assert_not_called()
+        self.assertIsNone(self.ledger.row)
+
+    def test_fresh_reserve_can_reject_change_after_read_only_admission(self):
+        self.ledger.reserve = Mock(side_effect=RuntimeError("quota became active"))
+        with self.assertRaisesRegex(RuntimeError, "quota became active"):
+            self.seed()
+        self.provider.preflight.assert_called_once()
+        self.provider.publish.assert_not_called()
 
     def test_expiry_during_private_processing_blocks_schedule_and_duplicate(self):
         slots = iter([self.clock()] * 3 + [datetime(2026, 12, 10, 14, tzinfo=timezone.utc)])

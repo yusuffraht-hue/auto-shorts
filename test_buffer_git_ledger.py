@@ -1,4 +1,6 @@
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -63,6 +65,35 @@ class GitBufferLedgerTests(unittest.TestCase):
             self.assertEqual(self.git(repo, "status", "--porcelain"), "")
         ledger = GitBufferLedger(self.repo)
         self.assertEqual(list(ledger.snapshot(ledger.fetch()).values()), [self.record])
+
+    def test_read_only_admission_denies_hold_and_reconciles_duplicates(self):
+        ledger = GitBufferLedger(self.other)
+        marker = self.repo / "history/youtube-quota.json"
+        marker.parent.mkdir()
+        marker.write_text(json.dumps({"state":"quota_exhausted","resume_at":"2026-12-10T08:00:00Z"}))
+        self.git(self.repo, "add", ".")
+        self.git(self.repo, "commit", "-m", "quota hold")
+        self.git(self.repo, "push", "origin", "main")
+        day = datetime(2026,12,10,7,tzinfo=timezone.utc)
+        with self.assertRaisesRegex(LedgerConflict, "hold is still active"):
+            ledger.admit(self.record, day)
+        self.assertEqual(ledger.snapshot(ledger.fetch()), {})
+        reset = datetime(2026,12,10,8,tzinfo=timezone.utc)
+        ledger.admit(self.record, reset)
+        self.assertEqual(ledger.snapshot(ledger.fetch()), {})
+        ledger.reserve(self.record, now=reset)
+        with self.assertRaisesRegex(LedgerConflict, "Duplicate"):
+            GitBufferLedger(self.repo).admit(self.record, reset)
+
+    def test_malformed_marker_fails_closed(self):
+        marker = self.repo / "history/youtube-quota.json"
+        marker.parent.mkdir()
+        marker.write_text('{"state":"quota_exhausted","resume_at":"2026-12-10T08:00"}')
+        self.git(self.repo, "add", ".")
+        self.git(self.repo, "commit", "-m", "invalid quota hold")
+        self.git(self.repo, "push", "origin", "main")
+        with self.assertRaisesRegex(LedgerConflict, "Cannot interpret"):
+            GitBufferLedger(self.other).admit(self.record,datetime.now(timezone.utc))
 
     def test_stale_transition_and_cross_slot_duplicate_are_blocked(self):
         a, b = GitBufferLedger(self.repo), GitBufferLedger(self.other)

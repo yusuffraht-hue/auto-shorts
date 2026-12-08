@@ -33,3 +33,17 @@ exclusive pilot job and the durable shared ledger. Save artifacts for reconcilia
 verify the same hosted ID is public after the target time. Keep the current publishing
 workflow authoritative until the pilot is proven. The read-only planner itself does not
 write reports or receipts, schedule uploads, change settings or touch credentials.
+
+### Draft intake before a pilot
+
+`pilot_intake.intake` accepts a downloaded, strictly identified and already reviewed
+Actions archive. It checks archive and MP4 digests, approved title and description,
+reported rendering checks and decoded media before producing a local private-only
+candidate. It verifies no provider identity, approval history or artifact provenance
+by itself; a later protected workflow must verify those independently. An expired
+artifact, missing receipt or changed checksum cannot be swapped for a re-render.
+
+The shared Git adapter now reads the newest duplicate and quota state before the
+provider preflight, then repeats both checks during the compare-and-swap reservation.
+An elapsed hold is only permission to consider a preflight, not evidence the quota is
+back. No additional call, retry, auto-reschedule, or production wiring is included.

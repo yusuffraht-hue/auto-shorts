@@ -3,7 +3,7 @@
 Use a temporary index and a normal fast-forward push; never change the caller's
 worktree or retry after a rejected/uncertain push. No live workflow imports this.
 """
-from datetime import date
+from datetime import date, datetime, timezone
 import json
 import os
 from pathlib import Path
@@ -74,16 +74,35 @@ class GitBufferLedger:
                           f"Shorts buffer ledger: {row['state']} {row['slot']}")
         self.push(commit)
 
-    def reserve(self, row):
+    def check_admission(self, base, row, now):
         path = self.path(row)
-        if row.get("state") != "reserved":
-            raise ValueError("A new reservation must start reserved")
-        base = self.fetch()
+        if row.get("state") != "reserved" or now.tzinfo is None:
+            raise ValueError("A new reservation must start reserved with an aware clock")
+        quota_path = "history/youtube-quota.json"
+        if self.run("ls-tree", "--name-only", base, "--", quota_path):
+            try:
+                quota = json.loads(self.run("show", f"{base}:{quota_path}"))
+                resume = datetime.fromisoformat(quota["resume_at"])
+                if quota.get("state") != "quota_exhausted" or resume.tzinfo is None:
+                    raise ValueError("Malformed quota hold")
+            except (AttributeError, KeyError, TypeError, ValueError) as error:
+                raise LedgerConflict("Cannot interpret the current YouTube quota hold") from error
+            if now < resume:
+                raise LedgerConflict("YouTube quota hold is still active")
         snapshot = self.snapshot(base)
         hashes = {r.get("media_sha256") for r in snapshot.values() if r.get("media_sha256")}
         if (path in snapshot or any(r.get("slot") == row["slot"] or r.get("content_key") == row["content_key"]
-                                   for r in snapshot.values()) or row.get("media_sha256") in hashes):
-            raise LedgerConflict("Duplicate slot, story or media")
+                                  for r in snapshot.values()) or row.get("media_sha256") in hashes):
+            raise LedgerConflict("Duplicate slot, story or media; reconcile before retrying")
+        return path
+
+    def admit(self, row, now):
+        """Read shared state before calling the provider. Reserve still repeats both checks."""
+        self.check_admission(self.fetch(), row, now)
+
+    def reserve(self, row, *, now=None):
+        base = self.fetch()
+        path = self.check_admission(base, row, now or datetime.now(timezone.utc))
         self.record(base, path, row)
 
     def transition(self, before, after):
