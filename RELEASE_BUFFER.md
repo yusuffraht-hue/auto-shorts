@@ -61,3 +61,21 @@ and verify it, not trust data supplied by archive or operator text alone.
 video account. It tests a single private upload and schedule in the simulation,
 expiration/duplicate blocking and lost-response reconciliation. No production
 workflow trigger, account ID, credentials, or provider network code is included.
+
+### Protected receipt and one-shot scope (unwired)
+
+The separate `pilot_guard/` prototype keeps private provider receipt fields in an
+authenticated encrypted envelope and keeps only duplicate-prevention fields public.
+The existing scheduler can see the reserved slot with no key. The protected
+pilot cannot disclose the private video ID in normal output or an error, preserves
+the encrypted ID before provider processing completes, and holds the attempt after
+an uncertain schedule write for read-back rather than repeating it. It is not
+invoked by any workflow or the standard tests.
+
+From an environment that already has `cryptography` (tested locally with 51.0.1):
+`PYTHONPATH="$(pwd):$(pwd)/pilot_guard" python -m unittest discover -s pilot_guard`.
+Tests use a temporary local Git remote and dummy provider, no configured account.
+A deployment must provide independently authenticated exact-scope owner approval,
+a dedicated owner-managed encryption key, least-privilege Git access and confirmed
+zero-cost publisher capacity. No raw private receipts go in GitHub artifacts/logs,
+and no public line is written until the same due video is read back public.
