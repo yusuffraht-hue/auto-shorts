@@ -1,4 +1,4 @@
-name: Seven-format production
+name: Six-format production
 run-name: Short ${{ github.event.schedule || inputs.recovery_slot || inputs.format }}
 
 on:
@@ -7,7 +7,6 @@ on:
     - cron: "0 14 * * *"
     - cron: "0 16 * * *"
     - cron: "0 18 * * *"
-    - cron: "0 20 * * *"
     - cron: "0 22 * * *"
     - cron: "0 0 * * *"
     - cron: "0 2 * * *"
@@ -15,7 +14,6 @@ on:
     - cron: "19 14 * * *"
     - cron: "19 16 * * *"
     - cron: "19 18 * * *"
-    - cron: "19 20 * * *"
     - cron: "19 22 * * *"
     - cron: "19 0 * * *"
     - cron: "19 2 * * *"
@@ -24,7 +22,7 @@ on:
       format:
         description: Episode format
         type: choice
-        options: [world, kingdom, town, power, mystery, analysis, showcase]
+        options: [world, kingdom, town, mystery, analysis, showcase]
         required: true
       recovery_slot:
         description: Recover a due Calgary slot using YYYY-MM-DD:format
@@ -46,7 +44,7 @@ concurrency:
 jobs:
   render:
     if: >-
-      inputs.format != 'trending' &&
+      inputs.format != 'trending' && inputs.format != 'power' &&
       ((github.event_name == 'workflow_dispatch' && !inputs.recovery_slot) ||
        (vars.SHORTS_DAILY_ENABLED == 'true' && github.ref == 'refs/heads/main' &&
         (github.event_name == 'schedule' ||

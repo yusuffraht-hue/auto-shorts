@@ -1,4 +1,4 @@
-name: Seven-format render check
+name: Six-format render check
 
 on:
   pull_request:
@@ -31,7 +31,7 @@ jobs:
       fail-fast: false
       max-parallel: 4
       matrix:
-        format: [world, kingdom, town, power, mystery, analysis, showcase]
+        format: [world, kingdom, town, mystery, analysis, showcase]
     env:
       FORMAT: ${{ matrix.format }}
       EDITORIAL_TEST_LATEST: "1"
