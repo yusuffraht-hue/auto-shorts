@@ -13,7 +13,7 @@ Open the production run and check its last failed step, then inspect the product
 
 ## Restore service
 
-1. Pause the Six-format production workflow in GitHub Actions if it is publishing incorrectly. The current workflow is named Eight-format production in Actions and uses `SHORTS_DAILY_ENABLED`. Check legacy workflow settings separately.
+1. Pause the Six-format production workflow in GitHub Actions if it is publishing incorrectly. The production workflow uses `SHORTS_DAILY_ENABLED`. Check legacy workflow settings separately.
 2. Revert the offending commit through a PR. Preserve newer history and publishing records.
 3. For a provider change, verify free usage, credentials and supported models, then run the offline checks and render-only workflow. Check the actual video before enabling the affected path.
 4. Resume the workflow and verify the first scheduled run's public receipt.

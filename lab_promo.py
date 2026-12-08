@@ -340,6 +340,13 @@ def render(app, raw, details=None):
     return final
 
 
+def showcase_skip_report(problems):
+    report = {"state": "skipped", "reasons": problems or ["No new eligible release"]}
+    if not problems:
+        report["outcome_code"] = "no_new_eligible_release"
+    return report
+
+
 def main():
     from playwright.sync_api import Error as BrowserError
 
@@ -365,8 +372,7 @@ def main():
         while True:
             item, reasons = select(feed, records, day, now)
             if not item:
-                report = {"state": "skipped", "reasons": skipped + reasons or ["No new eligible release"]}
-                (OUT / "report.json").write_text(json.dumps(report))
+                (OUT / "report.json").write_text(json.dumps(showcase_skip_report(skipped + reasons)))
                 return
             app = item["project"]
             path = release_demo(item)[0]

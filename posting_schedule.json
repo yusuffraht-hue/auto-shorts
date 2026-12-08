@@ -14,10 +14,6 @@
       "time": "12:00"
     },
     {
-      "format": "power",
-      "time": "14:00"
-    },
-    {
       "format": "mystery",
       "time": "16:00"
     },
@@ -28,10 +24,6 @@
     {
       "format": "showcase",
       "time": "20:00"
-    },
-    {
-      "format": "trending",
-      "time": "21:00"
     }
   ],
   "skip_if_quality_or_compliance_fails": true,

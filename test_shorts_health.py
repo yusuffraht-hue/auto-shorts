@@ -1,7 +1,9 @@
 from datetime import date, datetime, timezone
 import unittest
+from unittest.mock import patch
 
-from shorts_health import daily_report, one_run_per_slot, publishing_report, run_lookup_window
+from shorts_health import (SHOWCASE_SKIP_STEP, daily_report, expected_showcase_skips,
+                           has_expected_showcase_skip, one_run_per_slot, publishing_report, run_lookup_window)
 
 
 class ShortsHealthTests(unittest.TestCase):
@@ -54,6 +56,34 @@ class ShortsHealthTests(unittest.TestCase):
         self.assertFalse(publishing_report(day, slots, runs, {})[1])
         receipt = {"state": "published", "video_id": "verified-id"}
         self.assertTrue(publishing_report(day, slots, runs, {f"{day}:kingdom": receipt})[1])
+
+    def test_only_explicit_showcase_skip_is_healthy_without_a_receipt(self):
+        day = date(2026, 12, 6)
+        slots = [{"format": "showcase", "time": "20:00"}]
+        key = f"{day}:showcase"
+        run = {"id": 42, "conclusion": "success", "html_url": "https://example.org/run"}
+        self.assertFalse(publishing_report(day, slots, {key: run}, {})[1])
+        jobs = [{"name": "render", "conclusion": "success",
+                 "steps": [{"name": SHOWCASE_SKIP_STEP, "conclusion": "success"}]},
+                {"name": "publish", "conclusion": "skipped"}]
+        with patch("shorts_health.github_json", return_value={"jobs": jobs}) as api:
+            skips = expected_showcase_skips(day, {key: run}, {}, "example/repo")
+            api.assert_called_once_with("/repos/example/repo/actions/runs/42/jobs")
+        report, healthy = publishing_report(day, slots, {key: run}, {}, skips)
+        self.assertTrue(healthy)
+        self.assertIn("Expected skip: no new eligible release", report)
+        self.assertFalse(publishing_report(day, slots, {key: run},
+            {key: {"state": "needs_reconciliation", "video_id": "uncertain"}}, skips)[1])
+        self.assertFalse(has_expected_showcase_skip([*jobs, {"name": "publish", "conclusion": "failure"}]))
+        jobs[0]["steps"][0]["conclusion"] = "skipped"
+        self.assertFalse(has_expected_showcase_skip(jobs))
+
+    def test_expected_skip_never_applies_to_another_format(self):
+        day = date(2026, 12, 6)
+        key = f"{day}:town"
+        run = {"conclusion": "success", "html_url": "https://example.org/run"}
+        self.assertFalse(publishing_report(day, [{"format": "town", "time": "12:00"}],
+                                          {key: run}, {}, {key})[1])
 
     def test_query_includes_late_evening_slots_after_utc_midnight(self):
         day = date(2026, 12, 6)
