@@ -1,5 +1,6 @@
 """Exact cues for one original World storyline, not general text-to-animation."""
 import re
+import subprocess
 
 from shots import look
 
@@ -44,5 +45,19 @@ def plan(data):
                 or scene.get("visual_cast",[])!=list(identities)):
             raise ValueError(f"Scene {i+1}: missing or mismatched bridge action")
         shots.append({"id":i,"setting":"dock","time":time,"camera":"wide","prop":prop,"effect":effect,
-                      "pose":"idle","emotion":"neutral","chars":[looks[name] for name in identities]})
+                      "pose":"idle","emotion":"neutral","audio_profile":"world_bridge","chars":[looks[name] for name in identities]})
     return {"width":540,"height":960,"samples":32,"shots":shots}
+
+def verify_decoded_audio(path):
+    """Check the encoded AAC, not the safer intermediate narration."""
+    report = subprocess.run(
+        ["ffmpeg", "-nostats", "-hide_banner", "-i", str(path), "-vn",
+         "-af", "ebur128=peak=true", "-f", "null", "-"],
+        check=True, capture_output=True, text=True, timeout=40,
+    ).stderr
+    summary = report.rsplit("True peak:", 1)
+    reading = re.search(r"\bPeak:\s*(-?\d+(?:\.\d+)?) dBFS", summary[1]) if len(summary) == 2 else None
+    if reading is None or not -36.0 <= float(reading[1]) <= -.2:
+        value = f"{reading[1]} dBFS" if reading else "unavailable"
+        raise ValueError(f"Expected audible narration with AAC peak headroom, got {value}")
+    return float(reading[1])

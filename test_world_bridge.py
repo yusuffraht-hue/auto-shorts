@@ -3,6 +3,7 @@ import json
 import os
 from pathlib import Path
 import unittest
+from subprocess import CompletedProcess
 from unittest.mock import patch
 
 import generate
@@ -52,6 +53,24 @@ class BridgeTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,"cannot fall back"):
                 generate.build_video(self.story,animate=False)
             audio.assert_not_called()
+
+    def test_only_bridge_profile_limits_after_resampling(self):
+        shot=world_bridge_plan.plan(self.story)["shots"][0]
+        self.assertIn("aresample=44100,alimiter=limit=0.65",generate.action_audio(shot,65)[1][1])
+        self.assertNotIn("limit=0.65",generate.action_audio(None,65)[1][1])
+
+    def test_decoded_audio_rejects_clipping_and_missing_summary(self):
+        for report, expected in [("True peak:\n   Peak: -0.8 dBFS",-.8),
+                                 ("True peak:\n   Peak: 0.6 dBFS",None),
+                                 ("True peak:\n   Peak: -inf dBFS",None),
+                                 ("no summary",None)]:
+            with self.subTest(report=report), patch("world_bridge_plan.subprocess.run",
+                    return_value=CompletedProcess([],0,"",report)):
+                if expected is None:
+                    with self.assertRaisesRegex(ValueError,"AAC peak headroom"):
+                        world_bridge_plan.verify_decoded_audio("preview.mp4")
+                else:
+                    self.assertEqual(world_bridge_plan.verify_decoded_audio("preview.mp4"),expected)
 
     def test_review_fingerprint_covers_paced_script_and_cues(self):
         story=copy.deepcopy(self.story)

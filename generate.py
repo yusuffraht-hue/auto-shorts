@@ -305,6 +305,10 @@ def action_audio(shot, frames):
     voice_only = [], ["-af", "loudnorm=I=-16:TP=-1.5:LRA=11,alimiter=limit=0.82:level=0,apad"]
     if shot is None:
         return voice_only
+    if shot.get("audio_profile") == "world_bridge":
+        # Limit after resampling and leave headroom for AAC reconstruction.
+        return [], ["-af", "loudnorm=I=-16:TP=-2:LRA=11,aresample=44100,"
+                            "alimiter=limit=0.65:level=0:latency=1,apad"]
 
     motion_duration = (frames - 1) / 25
     if shot.get("colorReveal") or (shot.get("effect") == "lift" and shot["prop"] not in {"bench", "door"}):
@@ -454,6 +458,8 @@ def build_video(data, *, denoise=8, animate=False):
     final = OUT / "final.mp4"
     subprocess.run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", str(lst),
                     "-c", "copy", "-movflags", "+faststart", str(final)], check=True, capture_output=True)
+    if "world_animation" in data:
+        world_bridge_plan.verify_decoded_audio(final)
     return final
 
 
