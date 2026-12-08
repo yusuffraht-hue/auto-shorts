@@ -254,7 +254,30 @@ function character(c) {
   return {root,rig,head,eyes,mouth,arms,legs};
 }
 
-let actors = [], shot, prop, orb, details = [];
+function makeLunchbox(parent, withCard) {
+  box(parent,0xf7bb38,[0,-.10,0],[.54,.08,.40],true);
+  for (const side of [-1,1]) {
+    box(parent,0xf7bb38,[side*.238,.012,0],[.064,.20,.40],true);
+    box(parent,0xf7bb38,[0,.012,side*.174],[.48,.20,.052],true);
+  }
+  box(parent,0x403850,[0,.021,.207],[.127,.106,.034],true);
+  const lid = new T.Group();
+  parent.add(lid);
+  lid.position.set(0,.139,-.195);
+  box(lid,0xffdb62,[0,0,.195],[.55,.08,.41],true);
+  box(lid,0x9d6234,[0,.115,.195],[.24,.055,.082],true);
+  for (const side of [-1,1])
+    box(lid,0x9d6234,[side*.112,.074,.195],[.054,.084,.082],true);
+  if (withCard) {
+    box(parent,0xfbefe1,[0,-.038,.020],[.374,.018,.236],true);
+    box(parent,0x357f69,[0,-.026,-.063],[.344,.008,.057]);
+    box(parent,0x51475d,[-.097,-.026,.033],[.092,.007,.067],true);
+    for (const z of [.023,.057]) box(parent,0x667484,[.049,-.026,z],[.104,.007,.014]);
+  }
+  return lid;
+}
+
+let actors = [], shot, prop, orb, lunchLid, details = [];
 const fog = new T.FogExp2(0x79a3cf, .05);
 scene.fog = fog;
 
@@ -266,6 +289,7 @@ function setup(next) {
   details = [];
   moving.add(prop);
   orb = shot.prop === 'orb';
+  lunchLid = null;
   if (orb) {
     mesh(new T.IcosahedronGeometry(1,1), prop, 0x81fff1, [0,0,0], [.23,.23,.23], 1);
     for (let i=0;i<7;i++) {
@@ -275,22 +299,23 @@ function setup(next) {
     mesh(new T.TorusGeometry(.13,.04,8,18), prop, 0xffc969, [0,.18,0], [1,1,1], .17);
     box(prop,0xffc969,[0,-.08,0],[.08,.36,.07],true,.17);
     box(prop,0xffc969,[.067,-.23,0],[.16,.064,.07],true,.17);
-  } else if (shot.prop === 'lunchbox' && shot.effect === 'return_slide') {
-    const chute = new T.Group();
-    moving.add(chute);
-    chute.position.set(zones[shot.setting]+.49,0,-.85);
-    box(chute,0x43536d,[0,.52,0],[1.15,1.04,.66],true);
-    box(chute,0x73829a,[0,1.54,0],[1.15,.16,.66],true);
-    for (const side of [-1,1])
-      box(chute,0x73829a,[side*.50,1.281,0],[.16,.46,.66],true);
-    box(chute,0x24273c,[0,1.281,-.31],[.89,.51,.055]);
-    box(chute,0xbbc9d2,[0,1.004,.72],[.89,.12,1.74],true);
-    box(prop,0xf7bb38,[0,0,0],[.54,.28,.40],true);
-    box(prop,0xffdb62,[0,.139,0],[.55,.08,.41],true);
-    box(prop,0x403850,[0,.021,.207],[.127,.106,.034],true);
-    box(prop,0x9d6234,[0,.254,0],[.24,.055,.082],true);
-    for (const side of [-1,1])
-      box(prop,0x9d6234,[side*.112,.213,0],[.054,.084,.082],true);
+  } else if (shot.prop === 'lunchbox') {
+    lunchLid = makeLunchbox(prop, shot.effect === 'card_reveal');
+    if (shot.effect === 'return_slide') {
+      const chute = new T.Group();
+      moving.add(chute);
+      chute.position.set(zones[shot.setting]+.49,0,-.85);
+      box(chute,0x43536d,[0,.52,0],[1.15,1.04,.66],true);
+      box(chute,0x73829a,[0,1.54,0],[1.15,.16,.66],true);
+      for (const side of [-1,1])
+        box(chute,0x73829a,[side*.50,1.281,0],[.16,.46,.66],true);
+      box(chute,0x24273c,[0,1.281,-.31],[.89,.51,.055]);
+      box(chute,0xbbc9d2,[0,1.004,.72],[.89,.12,1.74],true);
+    } else {
+      box(moving,0x755368,[zones[shot.setting]+.32,1.015,.05],[1.66,.11,1.15],true);
+      for (const side of [-1,1])
+        box(moving,0x5c4359,[zones[shot.setting]+.32+side*.62,.49,.38],[.136,1.02,.15],true);
+    }
   } else if (shot.prop === 'book') {
     box(prop,0xac605b,[0,0,0],[.36,.46,.13],true);
     box(prop,0xf4dab4,[0,0,.018],[.31,.39,.13],true);
@@ -369,7 +394,10 @@ function frame(next, u, seconds) {
   hands.rotation.z = -reveal*1.04;
 
   const returning = shot.prop === 'lunchbox' && shot.effect === 'return_slide';
-  const running = shot.pose === 'run' && !returning;
+  const opening = lunchLid && shot.effect === 'open_lid';
+  const cardReveal = lunchLid && shot.effect === 'card_reveal';
+  const openingProgress = opening ? T.MathUtils.smoothstep(u,.25,.69) : cardReveal ? 1 : 0;
+  const running = shot.pose === 'run' && !lunchLid;
   const focusX = zones[shot.setting];
   const x = focusX + (running ? -1.25 + 2.5*u : 0);
   const z = -.47;
@@ -381,12 +409,14 @@ function frame(next, u, seconds) {
     const reaction = returning && index === 0 ? T.MathUtils.smoothstep(u,.23,.54) : 0;
     const startled = index === 0 && (shot.pose === 'surprised' || shot.emotion === 'shock' || reaction > .4);
     const stride = Math.sin(seconds*15);
-    actor.root.position.set(x+(returning ? -.73 : 0)+(index ? side*1.4 : 0),.028,z-index*.38);
+    actor.root.position.set(x+(lunchLid ? -.73 : 0)+(index ? side*1.4 : 0),.028,z-index*.38);
     actor.root.rotation.y = runningActor ? .73 : -.10-index*.22;
     actor.rig.position.y = runningActor ? Math.abs(stride)*.10 : Math.sin(seconds*4+index)*.02;
     actor.head.rotation.y = Math.sin(seconds*2.1+index)*.12 + reaction*.37;
     actor.arms[0].rotation.x = runningActor ? -.57*stride : (startled ? -1.22 : .09*Math.sin(seconds*4));
-    actor.arms[1].rotation.x = pointing ? -1.47 : orb && !index ? -1.02 : runningActor ? .57*stride : -.1*Math.sin(seconds*4);
+    const reach = opening && index === 0 ? T.MathUtils.smoothstep(u,.10,.29) : 0;
+    actor.arms[1].rotation.z = reach*.86;
+    actor.arms[1].rotation.x = reach ? -.82*reach-openingProgress*.52 : pointing ? -1.47 : orb && !index ? -1.02 : runningActor ? .57*stride : -.1*Math.sin(seconds*4);
     actor.legs[0].rotation.x = runningActor ? .65*stride : 0;
     actor.legs[1].rotation.x = -actor.legs[0].rotation.x;
     const blink = Math.abs((seconds+.15*index)%3.1-2.77)<.056;
@@ -398,6 +428,10 @@ function frame(next, u, seconds) {
     // A fixed tray and camera make the direction and landing legible on mute.
     prop.position.set(focusX+.49,1.211,-.85+1.30*T.MathUtils.smoothstep(u,.06,.77));
     prop.rotation.set(0,0,0);
+  } else if (opening || cardReveal) {
+    prop.position.set(focusX+.48,1.205,.22);
+    prop.rotation.set(0,0,0);
+    lunchLid.rotation.x = -1.58*openingProgress;
   } else if (shot.prop === 'door') {
     prop.position.set(focusX+1.03,0,-2.3);
     prop.rotation.set(0,-u*.42,0);
@@ -434,6 +468,12 @@ function frame(next, u, seconds) {
   if (returning) {
     camera.position.set(focusX+.34,2.42,5.62-u*.20);
     camera.lookAt(focusX-.10,1.28,-.34);
+  } else if (opening) {
+    camera.position.set(focusX+.49,2.61,4.88-u*.28);
+    camera.lookAt(focusX-.07,1.43,.01);
+  } else if (cardReveal) {
+    camera.position.set(focusX+.63,3.10,1.21-u*.12);
+    camera.lookAt(focusX+.46,1.21,.25);
   } else if (spec.colorStory && shot.id === 0 && u < .24) {
     camera.position.set(-.18,4.52,1.08-u*.63);
     camera.lookAt(-.9,4.29,-3.2);

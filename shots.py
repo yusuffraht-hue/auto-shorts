@@ -137,10 +137,13 @@ SCENE_PROPS = (
 def animation_cue(setting, line, index, total, *, visual_prompt=""):
     # Use the authored shot direction, not a broad topic match: a mention of
     # lunch or books in narration is not evidence that this action belongs here.
-    if setting == "library" and re.search(r"\b(?:lunchbox|lunch box)\b", visual_prompt) and re.search(
-        r"\b(?:slides?|emerges?)\s+(?:out\s+)?from\b.*\breturn slot\b", visual_prompt
-    ):
-        return {"prop": "lunchbox", "effect": "return_slide", "camera": "medium"}
+    if setting == "library" and re.search(r"\b(?:lunch\s?box|sandwich box)\b", visual_prompt):
+        if re.search(r"\b(?:slides?|emerges?)\s+(?:out\s+)?from\b.*\breturn slot\b", visual_prompt):
+            return {"prop": "lunchbox", "effect": "return_slide", "camera": "medium"}
+        if re.search(r"\blibrary card\b.*\binside\b", visual_prompt):
+            return {"prop": "lunchbox", "effect": "card_reveal", "camera": "closeup"}
+        if re.search(r"\bopens\b.*\b(?:lunch\s?box|sandwich box)\b", visual_prompt):
+            return {"prop": "lunchbox", "effect": "open_lid", "camera": "medium"}
     cue = {}
     for prop, pattern in SCENE_PROPS:
         if re.search(pattern, line):

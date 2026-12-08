@@ -30,6 +30,17 @@ class AnimationPlanTests(unittest.TestCase):
         self.assertNotIn("effect", actual[-1])
         self.assertEqual(plan(story)["shots"][0]["camera"], "wide")
 
+    def test_lunchbox_opening_and_card_reveal_preserve_continuity(self):
+        story = {"scenes": [
+            {"line": "She opens her sandwich box beside returned books.",
+             "image_prompt": "library Nora opens a yellow sandwich box beside books"},
+            {"line": "Inside waited yesterday's missing library card.",
+             "image_prompt": "library a missing library card rests inside the yellow lunchbox"},
+        ]}
+        result = plan(story, animation=True)["shots"]
+        self.assertEqual([(x["prop"], x["effect"], x["camera"]) for x in result],
+                         [("lunchbox", "open_lid", "medium"), ("lunchbox", "card_reveal", "closeup")])
+
     def test_return_staging_requires_explicit_visual_action(self):
         story = {"scenes": [
             {"line": "A lunchbox slides from the return slot.", "image_prompt": "library open books"},
