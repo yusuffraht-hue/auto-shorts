@@ -1,5 +1,8 @@
 import copy
+import json
 import unittest
+from pathlib import Path
+from unittest.mock import patch
 
 from town_story_gate import BEATS, CRITERIA, fingerprint, review_ready
 
@@ -48,6 +51,39 @@ class TownStoryGateTest(unittest.TestCase):
         self.approve()
         self.story["town_review"]["visual_evidence"]["ending"]["second"] = 9
         self.assertFalse(review_ready(self.story))
+
+    def test_malformed_review_url_does_not_block_next_reserve_story(self):
+        import generate
+
+        self.approve()
+        bad = copy.deepcopy(self.story)
+        bad["title"] = "A Weather Balloon in Every Pocket"
+        bad["town_review"]["story_sha256"] = fingerprint(bad)
+        self.assertTrue(review_ready(bad))
+        bad["town_review"]["render_run"] = (
+            "https://[github.com/yusuffraht-hue/auto-shorts/actions/runs/123"
+        )
+        hist = {"episodes": []}
+        meta = {"kind": "town", "series": "town"}
+
+        def accept(meta, story, history, report):
+            history["episodes"].append({"title": story["title"]})
+            return story
+
+        with (patch.dict("os.environ", {"ORIGINAL_FORMAT": "town",
+                                        "EDITORIAL_RESERVE_ONLY": "1"}, clear=True),
+              patch.object(Path, "read_text", return_value=json.dumps({"town": [bad, self.story]})),
+              patch.object(generate.shorts_release, "production_records", return_value=[]),
+              patch.object(generate.quality, "check", return_value={"passed": True}) as quality_check,
+              patch.object(generate, "accepted_script", side_effect=accept)):
+            result = generate.reserve_script(hist, meta)
+
+        self.assertEqual(result, self.story)
+        quality_check.assert_called_once()
+        self.assertEqual(quality_check.call_args.args[0]["title"], self.story["title"])
+        self.assertEqual(hist["episodes"], [
+            {"title": self.story["title"], "reserve_id": self.story["title"]},
+        ])
 
 
 if __name__ == "__main__":

@@ -39,7 +39,10 @@ def review_ready(story):
     url = review.get("render_run")
     if not isinstance(url, str):
         return False
-    parsed = urlparse(url)
+    try:
+        parsed = urlparse(url)
+    except ValueError:
+        return False
     root = "/yusuffraht-hue/auto-shorts/actions/runs/"
     run = parsed.path.removeprefix(root)
     if (parsed.scheme != "https" or parsed.netloc != "github.com"
