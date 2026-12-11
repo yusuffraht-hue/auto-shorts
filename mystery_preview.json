@@ -1,0 +1,85 @@
+{
+  "title": "The Bell That Rang After Closing",
+  "description": "Two clues explain a bell that seemed to ring on its own.",
+  "full_story": "The librarian heard her counter bell after locking the library. Kai looked at the counter before breakfast and found a paper ring around the bell. One edge of the ring leaned upward. Above it, a pencil balanced on the edge of a small shelf.\n\nKai asked when the heating switched on. It began just after closing. He opened the vent below the counter and held a sample strip of the same paper in the warm current. The strip rose and bent like the ring. It was too light to press the button by itself, but it could nudge the pencil.\n\nHe set the pencil back and waited by the vent. As the ring curled, it pushed the pencil over the shelf edge. The pencil landed on the bell and made the sound. The librarian put the pencil in a cup. Nobody heard the counter bell after closing the next day.",
+  "scenes": [
+    {
+      "line": "Who rang the bell after closing?",
+      "image_prompt": "Library the unattended counter bell rings after closing",
+      "mystery_cue": "bell_after_hours"
+    },
+    {
+      "line": "A paper loop leaned against the shelf.",
+      "image_prompt": "Library a pale paper loop leans against the shelf",
+      "mystery_cue": "paper_loop_evidence"
+    },
+    {
+      "line": "One edge rose when the heat started.",
+      "image_prompt": "Library a paper edge slowly rises in warm air",
+      "mystery_cue": "paper_rises"
+    },
+    {
+      "line": "I opened the vent under the counter.",
+      "image_prompt": "Library Kai opens the heater vent under the counter",
+      "mystery_cue": "open_heater_vent"
+    },
+    {
+      "line": "A scrap lifted the same way.",
+      "image_prompt": "Library a small scrap of paper lifts over the vent",
+      "mystery_cue": "scrap_lifts"
+    },
+    {
+      "line": "Paper couldn't press the bell button.",
+      "image_prompt": "Library Kai presses paper as the bell button stays up",
+      "mystery_cue": "pressure_test"
+    },
+    {
+      "line": "But a pencil balanced right above it.",
+      "image_prompt": "Library a yellow pencil balances on a shelf above the bell",
+      "mystery_cue": "pencil_balanced"
+    },
+    {
+      "line": "The curling ring nudged the pencil.",
+      "image_prompt": "Library the curling paper ring nudges a pencil above the bell",
+      "mystery_cue": "paper_tips_pencil"
+    },
+    {
+      "line": "Its tip rang the bell.",
+      "image_prompt": "Library a wooden pencil presses the bell button on the counter",
+      "mystery_cue": "pencil_rings_bell"
+    },
+    {
+      "line": "Pencil in a cup. No more ringing.",
+      "image_prompt": "Library the pencil rests inside a cup as the bell stays still",
+      "mystery_cue": "quiet_cup"
+    }
+  ],
+  "mystery_animation": "library_bell_v1",
+  "mystery_review": {
+    "story_sha256": "17da0f761bd285bdd206d2dc2164525b762557d59e5ce45dca5f917a2ae1ec92",
+    "render_sha256": "bcf1c46037494692b1e9abca18f98dee3e6e31eb1acecc70fff5e33bbf473e3e",
+    "run_url": "https://github.com/yusuffraht-hue/auto-shorts/actions/runs/48023752793",
+    "scores": {
+      "premise": 5,
+      "hook": 5,
+      "clues": 5,
+      "reveal": 5,
+      "ending": 5,
+      "renderability": 5
+    },
+    "visual_evidence": [
+      {
+        "second": 0.84,
+        "observation": "Night library, unattended brass bell moves and rings, without showing what pressed it."
+      },
+      {
+        "second": 18.72,
+        "observation": "The same pencil pivots from the shelf and presses the brass plunger; the second chime lands on the resulting motion."
+      },
+      {
+        "second": 21.12,
+        "observation": "Same night lighting and bell at rest; the pencil is visibly upright in the cup, out of reach."
+      }
+    ]
+  }
+}
