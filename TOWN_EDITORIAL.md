@@ -14,12 +14,14 @@ power at the end.
 
 1. Append the script to the Town reserve on a review branch. Run the existing
    render-only check on that exact candidate and inspect the resulting Short.
-   A preview is not authorization to upload.
+   Town review previews use production animation dimensions and cannot
+   produce an upload manifest or save episode history.
 2. Verify the first second, decision/action and ending with sound muted.
    Prefer a real gesture or prop state change over zooming an idle avatar.
    If any beat fails, keep it out of production and fix or reject it.
 3. Add a `town_review` object to the candidate. Fill `story_sha256` via
-   `town_story_gate.fingerprint(candidate)`; `scores` with integer scores 4–5
+   `town_story_gate.fingerprint(candidate)`; `render_sha256` from the
+   `town_render_sha256` in that run’s reviewed `quality-report.json`; `scores` with integer scores 4–5
    in premise, hook, stakes, agency, payoff and renderability; `beats` with
    specific setup, problem, choice, consequence and ending summaries;
    `render_run` with the actual GitHub Actions run; and `visual_evidence` with
@@ -29,5 +31,7 @@ power at the end.
    qualifies, skip. The Town slot must not fall back to stills. All existing
    quota, channel, ledger and publishing checks remain in place.
 
-The gate checks the record and detects a changed script. It cannot judge
-whether a story is entertaining or prove retention.
+The gate checks raw story identity and the prepared narration, voice and shot
+inputs before accepting a candidate. Upload-description boilerplate is not a
+render input. This does not prove two re-renders produce the same MP4. Review
+the production-equivalent artifact while it is still available.

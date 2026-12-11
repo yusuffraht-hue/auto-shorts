@@ -1,5 +1,6 @@
 import copy
 import json
+import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
@@ -56,6 +57,7 @@ class TownStoryGateTest(unittest.TestCase):
         import generate
 
         self.approve()
+        self.story["town_review"]["render_sha256"] = generate.town_prepared_fingerprint(self.story)
         bad = copy.deepcopy(self.story)
         bad["title"] = "A Weather Balloon in Every Pocket"
         bad["town_review"]["story_sha256"] = fingerprint(bad)
@@ -84,6 +86,68 @@ class TownStoryGateTest(unittest.TestCase):
         self.assertEqual(hist["episodes"], [
             {"title": self.story["title"], "reserve_id": self.story["title"]},
         ])
+
+    def test_stale_prepared_digest_skips_without_consuming_history(self):
+        import generate
+
+        self.story["scenes"][0]["line"] = "The bell rang — then it stopped."
+        self.approve()
+        hist = {"episodes": []}
+        meta = generate.series.build("town", hist)
+        stale = copy.deepcopy(self.story)
+        stale["title"] = "The Stale Bell"
+        stale["town_review"]["story_sha256"] = fingerprint(stale)
+        stale["town_review"]["render_sha256"] = generate.town_prepared_fingerprint(
+            {**stale, "voice": meta["voice"], "style": meta["style"]})
+        prepared = generate.accepted_script(meta, copy.deepcopy(self.story), copy.deepcopy(hist), {"passed": True})
+        self.assertNotEqual(prepared["scenes"][0]["line"], self.story["scenes"][0]["line"])
+        expected = generate.town_prepared_fingerprint(prepared)
+        self.assertEqual(expected, generate.town_prepared_fingerprint({**prepared, "description": "Upload only"}))
+        with patch("shots.plan", return_value={"shots": [{"action": "different"}]}):
+            self.assertNotEqual(expected, generate.town_prepared_fingerprint(prepared))
+        self.story["town_review"]["render_sha256"] = expected
+
+        with (patch.dict("os.environ", {"ORIGINAL_FORMAT": "town",
+                                        "EDITORIAL_RESERVE_ONLY": "1"}, clear=True),
+              patch.object(Path, "read_text", return_value=json.dumps({"town": [stale, self.story]})),
+              patch.object(generate.shorts_release, "production_records", return_value=[]),
+              patch.object(generate.quality, "check", return_value={"passed": True})):
+            result = generate.reserve_script(hist, meta)
+
+        self.assertEqual(result["title"], self.story["title"])
+        self.assertEqual([e["reserve_id"] for e in hist["episodes"]], [self.story["title"]])
+        self.assertEqual(hist["recent_stories"], [result["full_story"]])
+
+    def test_unreviewed_town_preview_never_writes_upload_manifest_or_history(self):
+        import generate
+
+        self.story.update(tags=[], voice="test", quality_report={"passed": True})
+        for queue in ("true", "false"):
+            with self.subTest(queue=queue), tempfile.TemporaryDirectory() as tmp:
+                out = Path(tmp)
+                env = {"SERIES": "town", "ORIGINAL_FORMAT": "town", "EDITORIAL_RESERVE_ONLY": "1",
+                       "EDITORIAL_TEST_LATEST": "1", "RENDER_CHECK": "1", "GITHUB_EVENT_NAME": "pull_request",
+                       "DRY_RUN": "false", "YOUTUBE_QUEUE_ONLY": queue, "YOUTUBE_PROVIDER": "composio",
+                       "SHORTS_ANIMATION": "1", "VOICE": "test"}
+                def render(*args, **kwargs):
+                    (out / "final.mp4").write_bytes(b"mock-render")
+                    return out / "final.mp4"
+                with (patch.dict("os.environ", env, clear=True),
+                      patch.object(generate, "OUT", out),
+                      patch.object(generate, "write_script", return_value=copy.deepcopy(self.story)),
+                      patch.object(generate, "build_video", side_effect=render),
+                      patch.object(generate, "upload_youtube") as upload,
+                      patch("post_youtube.publisher_from_env") as publisher,
+                      patch.object(generate.series, "save") as save):
+                    generate.main()
+
+                upload.assert_not_called()
+                publisher.assert_not_called()
+                save.assert_not_called()
+                self.assertTrue((out / "final.mp4").exists())
+                self.assertFalse((out / "youtube-pending.json").exists())
+                report = json.loads((out / "quality-report.json").read_text())
+                self.assertRegex(report["town_render_sha256"], r"^[0-9a-f]{64}$")
 
 
 if __name__ == "__main__":

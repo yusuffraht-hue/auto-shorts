@@ -53,6 +53,15 @@ def editorial_preview():
     return os.environ.get("EDITORIAL_TEST_LATEST") == "1" and os.environ.get("RENDER_CHECK") == "1"
 
 
+def town_prepared_fingerprint(data):
+    return town_story_gate.render_fingerprint(
+        data, voice=os.environ.get("VOICE") or data.get("voice"), rate=RATE)
+
+
+def town_review_preview():
+    return os.environ.get("ORIGINAL_FORMAT") == "town" and editorial_preview()
+
+
 class NoEditorialReserve(RuntimeError):
     """A production slot has no unused, eligible story."""
 
@@ -64,6 +73,7 @@ def reserve_script(hist, meta):
     if isinstance(scripts, dict):
         scripts = [scripts]
     preview = editorial_preview()
+    review_required = town_release_gate() and not preview
     reserved_keys = set()
     if preview:
         scripts = reversed(scripts)
@@ -74,7 +84,7 @@ def reserve_script(hist, meta):
         reserve_id = data["title"]
         if reserve_id in used:
             continue
-        if town_release_gate() and not preview and not town_story_gate.review_ready(data):
+        if review_required and not town_story_gate.review_ready(data):
             print("Skipping Town story without matching visual review:", reserve_id)
             continue
         chosen_meta = meta
@@ -92,8 +102,12 @@ def reserve_script(hist, meta):
             print("Editorial reserve failed quality checks:", report["issues"])
             continue
         # A prepared upload can be reserved in the ledger without having entered episode history.
-        candidate_history = deepcopy(hist) if reserved_keys else hist
+        candidate_history = deepcopy(hist) if reserved_keys or review_required else hist
+        expected_render = data["town_review"].get("render_sha256") if review_required else None
         result = accepted_script(chosen_meta, data, candidate_history, report)
+        if review_required and expected_render != town_prepared_fingerprint(result):
+            print("Skipping Town story with changed or unreviewed prepared inputs:", reserve_id)
+            continue
         if reserved_keys and shorts_release.identity({"metadata": _youtube_upload_body(result)}) in reserved_keys:
             print("Skipping reserved editorial script:", reserve_id)
             continue
@@ -391,7 +405,7 @@ def animate_town(data, audio):
     import shots
 
     spec = shots.plan(data, animation=True)
-    preview = os.environ.get("RENDER_CHECK") == "1"
+    preview = os.environ.get("RENDER_CHECK") == "1" and not town_review_preview()
     spec.update(width=360 if preview else 540, height=640 if preview else 960)
     story = " ".join(scene["line"] for scene in data["scenes"]).casefold()
     spec["colorStory"] = ("clock" in story and "color" in story and "orb" in story
@@ -479,8 +493,9 @@ def upload_youtube(path, data, creds=None):
     print("uploaded:", f"https://www.youtube.com/watch?v={res['id']}", PRIVACY)
 
 
-if __name__ == "__main__":
-    dry_run = os.environ.get("DRY_RUN", "false").lower() == "true"
+def main():
+    global VOICE
+    dry_run = town_review_preview() or os.environ.get("DRY_RUN", "false").lower() == "true"
     queue_only = os.environ.get("YOUTUBE_QUEUE_ONLY", "false").lower() == "true"
     creds = publisher = None
     if not dry_run and not queue_only and os.environ.get("YOUTUBE_PROVIDER") == "composio":
@@ -507,6 +522,8 @@ if __name__ == "__main__":
     if not os.environ.get("VOICE"):
         VOICE = data["voice"]
     print(json.dumps({k: v for k, v in data.items() if k != "full_story"}, indent=2))
+    if os.environ.get("ORIGINAL_FORMAT") == "town":
+        data["quality_report"]["town_render_sha256"] = town_prepared_fingerprint(data)
     (OUT / "quality-report.json").write_text(json.dumps(data["quality_report"], indent=2))
     (OUT / "story.txt").write_text(data["title"] + "\n\n" + data["full_story"] + "\n\n"
                                    + " ".join("#" + t.replace(" ", "") for t in data["tags"]))
@@ -528,7 +545,6 @@ if __name__ == "__main__":
                 raise SystemExit(0)
             blender_stills(data)
         video = build_video(data, denoise=24, animate=animate)
-    dry_run = os.environ.get("DRY_RUN", "false").lower() == "true"
     if dry_run:
         print("DRY RUN: video generated but not uploaded; history was not changed.")
     elif queue_only:
@@ -551,3 +567,7 @@ if __name__ == "__main__":
     elif creds is not None:
         upload_youtube(video, data, creds)
         series.save(SERIES, hist)
+
+
+if __name__ == "__main__":
+    main()

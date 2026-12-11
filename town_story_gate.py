@@ -12,12 +12,27 @@ BEATS = ("setup", "problem", "choice", "consequence", "ending")
 VISUALS = ("hook", "action", "ending")
 
 
+def _digest(payload):
+    return hashlib.sha256(json.dumps(
+        payload, ensure_ascii=False, sort_keys=True, separators=(",", ":"),
+    ).encode()).hexdigest()
+
+
 def fingerprint(story):
     attrs = ("title", "description", "full_story", "hero", "scenes")
-    source = {key: story.get(key) for key in attrs}
-    return hashlib.sha256(json.dumps(
-        source, ensure_ascii=False, sort_keys=True, separators=(",", ":"),
-    ).encode()).hexdigest()
+    return _digest({key: story.get(key) for key in attrs})
+
+
+def render_fingerprint(prepared, *, voice, rate):
+    from shots import plan
+
+    return _digest({
+        "schema": 1,
+        "story": {key: prepared.get(key) for key in ("title", "full_story", "hero", "scenes", "style")},
+        "shots": plan(prepared, animation=True)["shots"],
+        "voice": voice,
+        "rate": rate,
+    })
 
 
 def text(value):
