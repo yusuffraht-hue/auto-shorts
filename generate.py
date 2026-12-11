@@ -8,6 +8,7 @@ import edge_tts
 import requests
 from llm import call_llm
 import editorial
+import analysis_review_gate
 import series
 import quality
 import shorts_release
@@ -35,8 +36,12 @@ SHOT_COMPOSITIONS = (
 )
 
 
-def accepted_script(meta, data, hist, report):
+def accepted_script(meta, data, hist, report, *, reviewed_analysis=False):
+    # This is a derived flag from the committed reserve, not a model field.
+    data.pop("_verified_analysis_reserve", None)
     data = series.finish(meta, data, hist)
+    if reviewed_analysis:
+        data["_verified_analysis_reserve"] = True
     data["quality_report"] = report
     data["style"], data["voice"] = meta["style"], meta["voice"]
     data["hero"] = data.get("hero") or meta["hero_default"]
@@ -61,6 +66,11 @@ def reserve_script(hist, meta):
         reserved_keys = {record.get("content_key") for record in shorts_release.production_records()}
     used = {episode.get("reserve_id") for episode in hist["episodes"]}
     for data in scripts:
+        authored_analysis = analysis_review_gate.authored(data)
+        reviewed_analysis = authored_analysis and analysis_review_gate.review_ready(data, editorial.load_topics())
+        if authored_analysis and not preview and not reviewed_analysis:
+            print("Skipping new Analysis illustration draft pending its exact review")
+            continue
         reserve_id = data["title"]
         if reserve_id in used:
             continue
@@ -80,7 +90,7 @@ def reserve_script(hist, meta):
             continue
         # A prepared upload can be reserved in the ledger without having entered episode history.
         candidate_history = deepcopy(hist) if reserved_keys else hist
-        result = accepted_script(chosen_meta, data, candidate_history, report)
+        result = accepted_script(chosen_meta, data, candidate_history, report, reviewed_analysis=reviewed_analysis)
         if reserved_keys and shorts_release.identity({"metadata": _youtube_upload_body(result)}) in reserved_keys:
             print("Skipping reserved editorial script:", reserve_id)
             continue
@@ -258,13 +268,27 @@ def scene_audio(i, scene):
     path = OUT / f"s{i}.mp3"
     words = asyncio.run(tts_words(scene["line"], path))
     spoken = duration(path)
+    padding = .35
+    pace = scene.get("narration_pacing")
+    if (isinstance(pace, str) and pace in {"tight", "action", "ending"} and not words
+            and os.environ.get("LOCAL_MEDIA_ONLY") == "1"):
+        from narration_pacing import trim_edges
+
+        try:
+            paced_path = trim_edges(path, spoken)
+        except (OSError, subprocess.SubprocessError, ValueError):
+            paced_path = path
+        if paced_path != path:
+            path = paced_path
+            spoken = duration(path)
+        padding = {"tight": .16, "action": .28, "ending": .41}[pace]
     if not words and os.environ.get("SHORTS_CAPTION_ALIGNMENT") == "1":
         from caption_timing import timings
 
         words = timings(path, scene["line"], spoken)
     if not words:
         words = even_words(scene["line"], spoken)
-    return path, spoken + .35, words
+    return path, spoken + padding, words
 
 
 def action_audio(shot, frames):
@@ -342,6 +366,10 @@ def make_clip(i, scene, hero, seed, style, *, denoise=8, audio=None, animated_sh
                f"x=(w-text_w)/2-36:y=h*0.71-text_h/2:"
                f"enable='gte(t,{s:.4f})*lt(t,{e:.4f})'")
     cue_input, audio_filter = action_audio(animated_shot, frames)
+    if animated_shot is None and scene.get("analysis_visual_cue"):
+        # Constrain the final 44.1 kHz signal, leaving room for AAC peak overshoot.
+        audio_filter = ["-af", "loudnorm=I=-16:TP=-2:LRA=11,aresample=44100,"
+                                 "alimiter=limit=0.65:level=0:latency=1,apad"]
     subprocess.run(
         ["ffmpeg", "-y", "-filter_threads", "2", "-filter_complex_threads", "2",
          "-i", str(img), "-i", str(aud), *cue_input, "-vf", vf, *audio_filter,
@@ -464,6 +492,25 @@ def upload_youtube(path, data, creds=None):
     print("uploaded:", f"https://www.youtube.com/watch?v={res['id']}", PRIVACY)
 
 
+def analysis_images(data):
+    scenes = data["scenes"]
+    cues = [scene.get("analysis_visual_cue") for scene in scenes]
+    authored = any("analysis_visual_cue" in scene for scene in scenes)
+    if authored:
+        from analysis_cards import CUES, draw_card
+
+        if len(cues) != 10 or any(not isinstance(cue, str) or cue not in CUES for cue in cues):
+            raise ValueError("Every authored Analysis beat needs a supported visual cue")
+        for index, cue in enumerate(cues):
+            draw_card(OUT / f"shot_{index}.png", cue)
+        return
+    from trend_video import illustrate
+    for index, scene in enumerate(scenes):
+        illustrate(OUT / f"shot_{index}.png", ("QUESTION" if index == 0 else
+                   "TAKEAWAY" if index + 1 == len(scenes) else "ANIME & NOVEL STORIES"),
+                   data["title"], scene["line"], index, visual="analysis")
+
+
 if __name__ == "__main__":
     dry_run = os.environ.get("DRY_RUN", "false").lower() == "true"
     queue_only = os.environ.get("YOUTUBE_QUEUE_ONLY", "false").lower() == "true"
@@ -495,12 +542,15 @@ if __name__ == "__main__":
     (OUT / "quality-report.json").write_text(json.dumps(data["quality_report"], indent=2))
     (OUT / "story.txt").write_text(data["title"] + "\n\n" + data["full_story"] + "\n\n"
                                    + " ".join("#" + t.replace(" ", "") for t in data["tags"]))
+    if SERIES == "anime" and analysis_review_gate.authored(data):
+        if os.environ.get("LOCAL_MEDIA_ONLY") != "1":
+            raise ValueError("Authored analysis diagrams require the offline renderer")
+        if not (os.environ.get("EDITORIAL_TEST_LATEST") == "1" and os.environ.get("RENDER_CHECK") == "1"
+                and os.environ.get("GITHUB_EVENT_NAME") != "schedule"
+        ) and data.get("_verified_analysis_reserve") is not True:
+            raise ValueError("Authored analysis diagrams require a review of this exact script and source")
     if os.environ.get("LOCAL_MEDIA_ONLY") == "1" and SERIES == "anime":
-        from trend_video import illustrate
-        for index, scene in enumerate(data["scenes"]):
-            illustrate(OUT / f"shot_{index}.png", ("QUESTION" if index == 0 else
-                       "TAKEAWAY" if index + 1 == len(data["scenes"]) else "ANIME & NOVEL STORIES"),
-                       data["title"], scene["line"], index, visual="analysis")
+        analysis_images(data)
         video = build_video(data)
     else:
         animate = SERIES == "town" and os.environ.get("SHORTS_ANIMATION") == "1"

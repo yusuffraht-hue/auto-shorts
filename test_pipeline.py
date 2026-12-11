@@ -94,7 +94,9 @@ class EditorialReserveTests(unittest.TestCase):
                 scripts = reserves[kind]
                 if isinstance(scripts, dict):
                     scripts = [scripts]
-                titles = [script["title"] for script in scripts]
+                titles = [script["title"] for script in scripts if
+                          not generate.analysis_review_gate.authored(script) or
+                          generate.analysis_review_gate.review_ready(script, generate.editorial.load_topics())]
                 self.assertEqual(len(titles), len(set(titles)))
                 with (patch.object(generate, "SERIES", "anime" if kind == "analysis" else "town"),
                       patch.dict(os.environ, {"ORIGINAL_FORMAT": kind, "FORMAT": "auto", "WORK": "auto"}),
