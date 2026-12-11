@@ -1,0 +1,86 @@
+{
+  "title": "The Ferry With No Return Bell",
+  "description": "People could call the ferry from only one bank.",
+  "full_story": "My dad rowed whenever someone rang a pier bell. The flood tore the far bell off its post. The council made him cross every hour anyway, in case somebody was waiting. By the third evening he left his soup untouched because his hands shook too hard to hold the spoon. I saw a farmer waving across the water. Dad squinted, and still couldn't see him. But he could see the lamp on the ferry’s high pole. I asked him to carry a second pole on his next crossing. We stood the pole on the far landing and ran a rope through its top. We tied an orange cloth to the rope. The farmer could haul it all the way up. Dad waited at our pier instead of rowing an empty trip. When the orange cloth rose above the water, he crossed. The farmer came aboard with pears and set the basket right beside Dad's oar.",
+  "scenes": [
+    {
+      "line": "My dad was rowing for no one.",
+      "image_prompt": "Ferry captain rows an empty wooden ferry past the pier",
+      "kingdom_cue": "ferry_empty_trip"
+    },
+    {
+      "line": "The flood took the far pier’s bell.",
+      "image_prompt": "Ferry floodwater pulls the far pier bell into the river",
+      "kingdom_cue": "ferry_bell_lost"
+    },
+    {
+      "line": "By dusk, Dad could barely lift his oar.",
+      "image_prompt": "Ferry exhausted captain lowers an oar beside his moored ferry",
+      "kingdom_cue": "ferry_tired"
+    },
+    {
+      "line": "A farmer waved. Dad couldn't see him.",
+      "image_prompt": "Ferry farmer waves on far pier while the captain squints",
+      "kingdom_cue": "ferry_far_wave"
+    },
+    {
+      "line": "But Dad could see the ferry’s lamp.",
+      "image_prompt": "Ferry Nessa points at the lit boat lamp above the deck",
+      "kingdom_cue": "ferry_lamp"
+    },
+    {
+      "line": "We set a pole on his dock.",
+      "image_prompt": "Ferry Nessa and captain raise a pole on the far pier",
+      "kingdom_cue": "ferry_pole_install"
+    },
+    {
+      "line": "The farmer pulled the orange flag up.",
+      "image_prompt": "Ferry far pier farmer pulls a rope to raise bright orange cloth",
+      "kingdom_cue": "ferry_signal_raise"
+    },
+    {
+      "line": "This time, Dad crossed for someone.",
+      "image_prompt": "Ferry captain rows toward the raised orange flag",
+      "kingdom_cue": "ferry_answer_signal"
+    },
+    {
+      "line": "The farmer lowered it as Dad docked.",
+      "image_prompt": "Ferry farmer lowers the flag as the ferry docks",
+      "kingdom_cue": "ferry_signal_lower"
+    },
+    {
+      "line": "Dad’s first passenger brought him pears.",
+      "image_prompt": "Ferry farmer steps onto the ferry holding a wicker pear basket",
+      "kingdom_cue": "ferry_boards"
+    }
+  ],
+  "hero": "blocky young ferryman's daughter, blue jacket, brown pants, black hair",
+  "kingdom_animation": "ferry_return_signal_v1",
+  "kingdom_review": {
+    "story_sha256": "efdfc3c3fbd2dfcd538210b782a48b68de4581b1f0007a671d61659da5ee86f2",
+    "render_sha256": "2411b234dba1e696a877fa0382de1254ccb8e8f3113e0cd787bd19650bb3d858",
+    "run_url": "https://github.com/yusuffraht-hue/auto-shorts/actions/runs/48032146032",
+    "scores": {
+      "premise": 5,
+      "hook": 5,
+      "stakes": 5,
+      "agency": 5,
+      "payoff": 5,
+      "renderability": 5
+    },
+    "visual_evidence": [
+      {
+        "second": 0.9,
+        "observation": "The captain is the only person on the moving ferry; both oars pivot and no passenger occupies the seat."
+      },
+      {
+        "second": 15.06,
+        "observation": "The farmer pulls the rope and the orange cloth rises on the far pier without covering his face."
+      },
+      {
+        "second": 22.19,
+        "observation": "The same farmer reaches the ferry from the far pier with a visible pear basket, facing the captain."
+      }
+    ]
+  }
+}
