@@ -25,6 +25,9 @@ jobs:
     timeout-minutes: 50
     env:
       SERIES: town
+      ORIGINAL_FORMAT: town
+      EDITORIAL_RESERVE_ONLY: ${{ inputs.dry_run && '0' || '1' }}
+      SHORTS_ANIMATION: ${{ !inputs.dry_run && vars.SHORTS_ANIMATION_ENABLED == 'true' && '1' || '0' }}
       COMPOSIO_API_KEY: ${{ secrets.COMPOSIO_API_KEY }}
     steps:
       - uses: actions/checkout@v7
@@ -35,6 +38,13 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core blender
       - name: Install Python deps
         run: pip install -r requirements.txt
+      - uses: actions/setup-node@v5
+        if: env.SHORTS_ANIMATION == '1'
+        with:
+          node-version: "24"
+      - name: Install Town animation dependencies
+        if: env.SHORTS_ANIMATION == '1'
+        run: npm ci --prefix animation
       - name: Make and upload the short
         run: python generate.py
         env:
@@ -64,7 +74,7 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
       - name: Save episode history
-        if: ${{ success() && vars.YOUTUBE_QUEUE_ONLY != 'true' }}
+        if: ${{ success() && vars.YOUTUBE_QUEUE_ONLY != 'true' && !inputs.dry_run && hashFiles('out/final.mp4') != '' }}
         run: |
           git config user.name "auto-shorts-bot"
           git config user.email "bot@users.noreply.github.com"
@@ -73,7 +83,7 @@ jobs:
           git commit -m "history: ${SERIES}"
           for i in 1 2 3 4; do git pull --rebase origin main && git push origin HEAD:main && break || sleep 5; done
       - name: Host the video for Instagram
-        if: ${{ success() && vars.YOUTUBE_QUEUE_ONLY != 'true' && !inputs.dry_run && env.COMPOSIO_API_KEY != '' && vars.INSTAGRAM_POST != '0' }}
+        if: ${{ success() && vars.YOUTUBE_QUEUE_ONLY != 'true' && !inputs.dry_run && hashFiles('out/final.mp4') != '' && env.COMPOSIO_API_KEY != '' && vars.INSTAGRAM_POST != '0' }}
         continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
