@@ -7,6 +7,7 @@ on:
       - ".github/workflows/six-format-*.yml"
       - "blender/**"
       - "animation/**"
+      - "composition/**"
       - "caption_timing.py"
       - "shots.py"
       - "editorial*.json"
@@ -65,13 +66,127 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
-          python shorts_release.py render "$FORMAT"
+          if [[ "$FORMAT" == showcase ]]; then
+            python shorts_release.py render "$FORMAT"
+          else
+            ln -s "$GITHUB_WORKSPACE/animation/node_modules" composition/animation/node_modules
+            preview_series=town
+            if [[ "$FORMAT" == analysis ]]; then preview_series=anime; fi
+            if [[ "$FORMAT" == world ]]; then
+              (cd composition && PYTHONPATH="$GITHUB_WORKSPACE" python -m unittest discover)
+            fi
+            PYTHONPATH="$GITHUB_WORKSPACE" DRAFT_COMPOSITION_ONLY=1 LOCAL_MEDIA_ONLY=1 DRY_RUN=true \
+              SHORTS_OUTPUT="$GITHUB_WORKSPACE/out" SERIES="$preview_series" ORIGINAL_FORMAT="$FORMAT" \
+              EDITORIAL_RESERVE_ONLY=1 python composition/preview_engine.py
+            test ! -e out/youtube-pending.json
+            test ! -e out/youtube-receipt.json
+          fi
           if [[ "$FORMAT" == showcase && ! -s out/final.mp4 ]]; then
             python lab_promo.py --sample screenshot-cleaner
             cp out/lab-promo/final.mp4 out/final.mp4
             python -c 'from pathlib import Path; from shorts_release import verify_media; verify_media(Path("out/final.mp4"))'
           fi
           test -s out/final.mp4 && test -s out/media-report.json
+      - name: Verify the named second Town preview without upload
+        if: matrix.format == 'town'
+        env:
+          TOWN_COAT_PREVIEW_TITLE: "Grandma's Last Button"
+        run: |
+          PYTHONPATH="$GITHUB_WORKSPACE" DRAFT_COMPOSITION_ONLY=1 LOCAL_MEDIA_ONLY=1 DRY_RUN=true \
+            SHORTS_OUTPUT="$GITHUB_WORKSPACE/out/coat" SERIES=town ORIGINAL_FORMAT=town \
+            python composition/preview_coat.py
+          test ! -e out/coat/youtube-pending.json
+          test ! -e out/coat/youtube-receipt.json
+      - uses: actions/upload-artifact@v7
+        if: matrix.format == 'town'
+        with:
+          name: render-town-coat-experiment
+          path: |
+            out/coat/final.mp4
+            out/coat/story.txt
+            out/coat/quality-report.json
+            out/coat/media-report.json
+            out/coat/animation-spec.json
+          retention-days: 2
+          if-no-files-found: error
+      - name: Verify the named second Mystery draft without upload
+        if: matrix.format == 'mystery' && github.event_name == 'pull_request'
+        env:
+          MYSTERY_LETTERS_PREVIEW_TITLE: "The Letters That Never Got Wet"
+        run: |
+          set -o pipefail
+          node --test composition/animation/envelope-path.test.mjs
+          PYTHONPATH="$GITHUB_WORKSPACE" DRAFT_COMPOSITION_ONLY=1 LOCAL_MEDIA_ONLY=1 DRY_RUN=true \
+            SHORTS_OUTPUT="$GITHUB_WORKSPACE/out/letters" SERIES=town ORIGINAL_FORMAT=mystery \
+            python composition/preview_letters.py | tee "$RUNNER_TEMP/letters-preview.log"
+          test "$(grep -c '^Narration: Kokoro ' "$RUNNER_TEMP/letters-preview.log")" = 10
+          ! grep -q 'offline Flite fallback' "$RUNNER_TEMP/letters-preview.log"
+          test ! -e out/letters/youtube-pending.json
+          test ! -e out/letters/youtube-receipt.json
+      - uses: actions/upload-artifact@v7
+        if: matrix.format == 'mystery' && github.event_name == 'pull_request'
+        with:
+          name: render-mystery-letters-experiment
+          path: |
+            out/letters/final.mp4
+            out/letters/story.txt
+            out/letters/quality-report.json
+            out/letters/media-report.json
+            out/letters/animation-spec.json
+          retention-days: 2
+          if-no-files-found: error
+      - name: Verify the named second Kingdom draft without upload
+        if: matrix.format == 'kingdom' && github.event_name == 'pull_request'
+        env:
+          KINGDOM_MARKET_PREVIEW_TITLE: "The Queen Who Moved Market Day"
+        run: |
+          set -o pipefail
+          node --test composition/animation/wagon-state.test.mjs
+          PYTHONPATH="$GITHUB_WORKSPACE" DRAFT_COMPOSITION_ONLY=1 LOCAL_MEDIA_ONLY=1 DRY_RUN=true \
+            SHORTS_OUTPUT="$GITHUB_WORKSPACE/out/market" SERIES=town ORIGINAL_FORMAT=kingdom \
+            python composition/preview_market.py | tee "$RUNNER_TEMP/market-preview.log"
+          test "$(grep -c '^Narration: Kokoro ' "$RUNNER_TEMP/market-preview.log")" = 10
+          ! grep -q 'offline Flite fallback' "$RUNNER_TEMP/market-preview.log"
+          test ! -e out/market/youtube-pending.json
+          test ! -e out/market/youtube-receipt.json
+      - uses: actions/upload-artifact@v7
+        if: matrix.format == 'kingdom' && github.event_name == 'pull_request'
+        with:
+          name: render-kingdom-market-experiment
+          path: |
+            out/market/final.mp4
+            out/market/story.txt
+            out/market/quality-report.json
+            out/market/media-report.json
+            out/market/animation-spec.json
+          retention-days: 2
+          if-no-files-found: error
+      - name: Verify the named second World draft without upload
+        if: matrix.format == 'world' && github.event_name == 'pull_request'
+        env:
+          WORLD_SHADOW_PREVIEW_TITLE: "The Park Where Shadows Stayed"
+        run: |
+          set -o pipefail
+          node --test composition/animation/shadow-state.test.mjs
+          PYTHONPATH="$GITHUB_WORKSPACE" DRAFT_COMPOSITION_ONLY=1 LOCAL_MEDIA_ONLY=1 DRY_RUN=true \
+            SHORTS_OUTPUT="$GITHUB_WORKSPACE/out/shadow" SERIES=town ORIGINAL_FORMAT=world \
+            python composition/preview_shadow.py | tee "$RUNNER_TEMP/shadow-preview.log"
+          test "$(grep -c '^Narration: Kokoro ' "$RUNNER_TEMP/shadow-preview.log")" = 10
+          ! grep -q 'offline Flite fallback' "$RUNNER_TEMP/shadow-preview.log"
+          test ! -e out/shadow/youtube-pending.json
+          test ! -e out/shadow/youtube-receipt.json
+      - uses: actions/upload-artifact@v7
+        if: matrix.format == 'world' && github.event_name == 'pull_request'
+        with:
+          name: render-world-shadow-experiment
+          path: |
+            out/shadow/final.mp4
+            out/shadow/story.txt
+            out/shadow/quality-report.json
+            out/shadow/media-report.json
+            out/shadow/animation-spec.json
+          retention-days: 2
+          if-no-files-found: error
       - uses: actions/upload-artifact@v7
         if: always()
         with:

@@ -1,0 +1,63 @@
+{
+  "title": "Grandma's Last Button",
+  "description": "My ancestor had one chance to touch the living. She kept undoing the last stitch.",
+  "hero": "blocky girl with dark brown hair and pale green jacket",
+  "story_cast": {
+    "narrator": "green jacket, charcoal pants, dark brown hair",
+    "father": "navy coat, brown trousers, dark brown hair",
+    "grandmother": "pale lilac sweater, white skirt and white hair"
+  },
+  "full_story": "In this town, everyone grows up with an ancestor’s ghost. Their fingers pass through everything except the thing they left unfinished. Finish it, and they get one touch that can reach the living. Mine sat by the sewing table. Every night Grandma stitched a brass button onto the same blue coat. Every night she pulled the knot back out.\n\nOne night I turned the coat inside out. My dad’s name, Malik, was sewn into the lining. He’d left after a fight, and came home only after the funeral. He still thought she’d made the coat for someone else. I carried it to his apartment and asked him to come sit at her old table.\n\nHe sat by the unfinished coat and held still. Grandma tied the knot she’d been undoing as long as I could remember. Dad held out his hand, the way he used to before he left for school. Grandma used her one touch to squeeze it. Then Dad buttoned the coat himself. Dad wore the coat all winter.",
+  "scenes": [
+    {
+      "line": "Grandma unpicked the same button every night.",
+      "image_prompt": "House ghost grandma unpicks a brass button on a blue coat",
+      "coat_cue": "coat_unpick"
+    },
+    {
+      "line": "Ghosts can touch only their unfinished work.",
+      "image_prompt": "House ghost hand passes through a cup beside her blue coat",
+      "coat_cue": "coat_rule"
+    },
+    {
+      "line": "Finish it, and they get one touch.",
+      "image_prompt": "House ghost finger stops just short of a living finger",
+      "coat_cue": "coat_touch_rule"
+    },
+    {
+      "line": "She always pulled out the last stitch.",
+      "image_prompt": "House ghost hand pulls last stitch out of the loose button",
+      "coat_cue": "coat_unpick_close"
+    },
+    {
+      "line": "Then I found Dad’s name inside.",
+      "image_prompt": "House narrator turns coat lining to reveal stitched name tag",
+      "coat_cue": "coat_name"
+    },
+    {
+      "line": "Dad hadn’t been home since that fight.",
+      "image_prompt": "House father opens door and recognizes the unfinished blue coat",
+      "coat_cue": "coat_father"
+    },
+    {
+      "line": "I brought Dad to the sewing table.",
+      "image_prompt": "House father leans over unfinished blue coat beside sewing table",
+      "coat_cue": "coat_return"
+    },
+    {
+      "line": "This time, she tied the final knot.",
+      "image_prompt": "House ghost grandma ties a brass button firmly to the blue coat",
+      "coat_cue": "coat_last_knot"
+    },
+    {
+      "line": "She spent her touch squeezing Dad’s hand.",
+      "image_prompt": "House ghost fingers squeeze father’s hand beside his brass button",
+      "coat_cue": "coat_last_touch"
+    },
+    {
+      "line": "Dad didn’t take it off all winter.",
+      "image_prompt": "House father wears buttoned blue coat at a frosted window",
+      "coat_cue": "coat_winter"
+    }
+  ]
+}
