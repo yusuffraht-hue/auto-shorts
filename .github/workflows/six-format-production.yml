@@ -116,7 +116,13 @@ jobs:
             echo 'eligible=true' >> "$GITHUB_OUTPUT"
           else
             echo 'eligible=false' >> "$GITHUB_OUTPUT"
+            if [[ "$FORMAT" == showcase ]] && python -c 'import json; p=json.load(open("out/quality-report.json")); raise SystemExit(not (p.get("state") == "skipped" and p.get("outcome_code") == "no_new_eligible_release"))'; then
+              echo 'expected_showcase_skip=true' >> "$GITHUB_OUTPUT"
+            fi
           fi
+      - name: Record no eligible Showcase release
+        if: steps.route.outputs.format == 'showcase' && steps.render.outputs.expected_showcase_skip == 'true'
+        run: echo 'No new eligible Showcase release; no upload was attempted.'
       - uses: actions/upload-artifact@v7
         if: always()
         with:

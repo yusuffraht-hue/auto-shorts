@@ -2,7 +2,8 @@ name: Shorts daily health
 
 on:
   schedule:
-    - cron: "23 7 * * *"
+    # After the latest slot’s 12-hour window and the job timeouts.
+    - cron: "43 16 * * *"
   workflow_dispatch:
 
 permissions:
