@@ -10,7 +10,9 @@ from llm import call_llm
 import editorial
 import series
 import quality
+import shots
 import shorts_release
+import town_story_gate
 
 OUT = pathlib.Path(os.environ.get("SHORTS_OUTPUT", "out"))
 OUT.mkdir(parents=True, exist_ok=True)
@@ -43,6 +45,15 @@ def accepted_script(meta, data, hist, report):
     return data
 
 
+def town_release_gate():
+    return (os.environ.get("ORIGINAL_FORMAT") == "town"
+            and os.environ.get("EDITORIAL_RESERVE_ONLY") == "1")
+
+
+def editorial_preview():
+    return os.environ.get("EDITORIAL_TEST_LATEST") == "1" and os.environ.get("RENDER_CHECK") == "1"
+
+
 class NoEditorialReserve(RuntimeError):
     """A production slot has no unused, eligible story."""
 
@@ -53,16 +64,24 @@ def reserve_script(hist, meta):
     scripts = entries.get(meta["kind"], [])
     if isinstance(scripts, dict):
         scripts = [scripts]
-    preview = os.environ.get("EDITORIAL_TEST_LATEST") == "1" and os.environ.get("RENDER_CHECK") == "1"
+    preview = editorial_preview()
     reserved_keys = set()
     if preview:
-        scripts = reversed(scripts)
+        title = os.environ.get("EDITORIAL_PREVIEW_TITLE")
+        scripts = (item for item in reversed(scripts) if not title or
+                   (isinstance(item, dict) and item.get("title") == title))
     elif os.environ.get("EDITORIAL_RESERVE_ONLY") == "1":
         reserved_keys = {record.get("content_key") for record in shorts_release.production_records()}
     used = {episode.get("reserve_id") for episode in hist["episodes"]}
     for data in scripts:
+        if not isinstance(data, dict) or not isinstance(data.get("title"), str) or not data["title"].strip():
+            print("Skipping malformed editorial reserve entry")
+            continue
         reserve_id = data["title"]
         if reserve_id in used:
+            continue
+        if town_release_gate() and not preview and not town_story_gate.review_ready(data):
+            print("Skipping Town story without matching visual review:", reserve_id)
             continue
         chosen_meta = meta
         if meta["series"] == "anime":
@@ -78,6 +97,15 @@ def reserve_script(hist, meta):
         if not report["passed"]:
             print("Editorial reserve failed quality checks:", report["issues"])
             continue
+        if shots.has_visual_requirements(data):
+            if chosen_meta["series"] != "town" or os.environ.get("SHORTS_ANIMATION") != "1":
+                print("Skipping editorial script requiring the town animation renderer:", reserve_id)
+                continue
+            try:
+                shots.verify_visual_requirements(data, shots.plan(data, animation=True)["shots"])
+            except ValueError as error:
+                print("Skipping editorial script with unsupported visual beat:", reserve_id, error)
+                continue
         # A prepared upload can be reserved in the ledger without having entered episode history.
         candidate_history = deepcopy(hist) if reserved_keys else hist
         result = accepted_script(chosen_meta, data, candidate_history, report)
@@ -100,6 +128,8 @@ def write_script(hist):
             raise NoEditorialReserve(str(error)) from error
         if data := reserve_script(hist, meta):
             return data
+        if town_release_gate():
+            raise NoEditorialReserve("No unused Town story passed the story and visual review")
         raise NoEditorialReserve("No unused editorial reserve passed the quality gate")
     avoid = set()
     last_provider_error = None
@@ -258,13 +288,27 @@ def scene_audio(i, scene):
     path = OUT / f"s{i}.mp3"
     words = asyncio.run(tts_words(scene["line"], path))
     spoken = duration(path)
+    padding = .35
+    pace = scene.get("narration_pacing")
+    if (isinstance(pace, str) and pace in {"tight", "action", "ending"} and not words
+            and os.environ.get("LOCAL_MEDIA_ONLY") == "1"):
+        from narration_pacing import trim_edges
+
+        try:
+            paced_path = trim_edges(path, spoken)
+        except (OSError, subprocess.SubprocessError, ValueError):
+            paced_path = path
+        if paced_path != path:
+            path = paced_path
+            spoken = duration(path)
+        padding = {"tight": .16, "action": .28, "ending": .41}[pace]
     if not words and os.environ.get("SHORTS_CAPTION_ALIGNMENT") == "1":
         from caption_timing import timings
 
         words = timings(path, scene["line"], spoken)
     if not words:
         words = even_words(scene["line"], spoken)
-    return path, spoken + .35, words
+    return path, spoken + padding, words
 
 
 def action_audio(shot, frames):
@@ -372,10 +416,9 @@ def blender_stills(data):
         print("blender stills failed, using AI images:", repr(e)[:200])
 
 
-def animate_town(data, audio):
-    import shots
-
-    spec = shots.plan(data, animation=True)
+def animate_town(data, audio, *, spec=None):
+    if spec is None:
+        spec = shots.plan(data, animation=True)
     preview = os.environ.get("RENDER_CHECK") == "1"
     spec.update(width=360 if preview else 540, height=640 if preview else 960)
     story = " ".join(scene["line"] for scene in data["scenes"]).casefold()
@@ -398,14 +441,21 @@ def animate_town(data, audio):
 def build_video(data, *, denoise=8, animate=False):
     hero = data.get("hero") or "a friendly blocky toy character with a bright jacket"
     seed = random.randint(1, 10**6)  # one seed for the whole video keeps the look consistent
+    visual_requirements = shots.has_visual_requirements(data)
+    plan = None
+    if visual_requirements:
+        if not animate:
+            raise ValueError("Required visual beats need the town animation renderer")
+        plan = shots.plan(data, seed=seed, animation=True)
+        shots.verify_visual_requirements(data, plan["shots"])
     audio = [scene_audio(i, scene) for i, scene in enumerate(data["scenes"])] if animate else None
     animated_shots = [None] * len(data["scenes"])
     if animate:
         try:
-            animated_shots = animate_town(data, audio)
+            animated_shots = animate_town(data, audio, spec=plan) if plan else animate_town(data, audio)
         except (OSError, ValueError, subprocess.SubprocessError) as error:
             print(f"Animation failed ({type(error).__name__})")
-            if os.environ.get("RENDER_CHECK") == "1":
+            if visual_requirements or os.environ.get("RENDER_CHECK") == "1" or town_release_gate():
                 raise
             blender_stills(data)
     clips = [make_clip(i, scene, hero, seed, data["style"], denoise=denoise,
@@ -505,6 +555,12 @@ if __name__ == "__main__":
     else:
         animate = SERIES == "town" and os.environ.get("SHORTS_ANIMATION") == "1"
         if not animate:
+            if town_release_gate():
+                print("Skipping Town: verified animation renderer is disabled")
+                (OUT / "quality-report.json").write_text(json.dumps({
+                    "passed": False, "state": "skipped", "reason": "town_animation_disabled",
+                }))
+                raise SystemExit(0)
             blender_stills(data)
         video = build_video(data, denoise=24, animate=animate)
     dry_run = os.environ.get("DRY_RUN", "false").lower() == "true"
