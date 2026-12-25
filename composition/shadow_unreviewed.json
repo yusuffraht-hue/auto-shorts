@@ -1,0 +1,92 @@
+{
+  "title": "The Park Where Shadows Stayed",
+  "description": "Mina can keep the last shadow her father left behind or spend its one replay so her little brother can see him fly a kite.",
+  "full_story": "At noon, Mina opened the park gate. The metal bars swung aside, but their closed shadow stayed across the pavement. Everything in the park left a shadow that could replay its owner’s last movement once. Mina tapped an old stool’s shadow, watched it tip sideways and disappear, then led her little brother to a larger shadow on the path. It was their father, hand raised around the spool of his favorite kite. Mina had never touched it. Her brother tried launching the same orange kite into the wind, but the paper dropped onto the grass. He was too young to remember Dad doing it. Rather than keep the shadow waiting for herself, Mina put her fingers on its dark hand. It took three running steps, let out its string, and faded. Her brother tried again. This time the real orange kite rose above the blank pavement.",
+  "story_cast": {
+    "mina": "yellow jacket black pants brown hair",
+    "brother": "teal jacket gray pants black hair"
+  },
+  "world_animation": "park_shadow_replay_v1",
+  "scenes": [
+    {
+      "cue": "gate_hook",
+      "line": "The gate opened. Its shadow stayed shut.",
+      "image_prompt": "park noon gate swings open beside its dark closed silhouette fixed on pale pavement",
+      "cast": []
+    },
+    {
+      "cue": "one_replay",
+      "line": "Touch one, and it moves just once.",
+      "image_prompt": "park Mina taps stool shadow then it tips without stool and vanishes",
+      "cast": [
+        "mina"
+      ]
+    },
+    {
+      "cue": "father_shadow",
+      "line": "Dad left his right here.",
+      "image_prompt": "park Mina kneels beside father-shaped shadow with raised hand and dark kite string",
+      "cast": [
+        "mina"
+      ]
+    },
+    {
+      "cue": "brother_falls",
+      "line": "My brother never saw Dad fly it.",
+      "image_prompt": "park little brother holds orange kite spool while orange kite drops onto grass",
+      "cast": [
+        "brother"
+      ]
+    },
+    {
+      "cue": "hold_back",
+      "line": "I could keep his shadow forever.",
+      "image_prompt": "park Mina stops her hovering hand above father’s shadow while little brother watches",
+      "cast": [
+        "mina",
+        "brother"
+      ]
+    },
+    {
+      "cue": "choose_touch",
+      "line": "Or let my brother see Dad fly.",
+      "image_prompt": "park Mina presses fingertips onto the shadow’s open palm beside her brother",
+      "cast": [
+        "mina",
+        "brother"
+      ]
+    },
+    {
+      "cue": "replay_run",
+      "line": "Dad’s shadow took three running steps.",
+      "image_prompt": "park detached father-shaped shadow runs along pavement as both children watch",
+      "cast": [
+        "mina",
+        "brother"
+      ]
+    },
+    {
+      "cue": "replay_lift",
+      "line": "Then it let out the string.",
+      "image_prompt": "park father-shaped shadow loosens the spool and a dark kite rises on pavement",
+      "cast": []
+    },
+    {
+      "cue": "shadow_gone",
+      "line": "His shadow didn’t come back.",
+      "image_prompt": "park father-shaped shadow fades off the path with both children beside it",
+      "cast": [
+        "mina",
+        "brother"
+      ]
+    },
+    {
+      "cue": "real_kite",
+      "line": "My brother runs just like him now.",
+      "image_prompt": "park little brother runs three steps and flies the real orange kite above the empty path",
+      "cast": [
+        "brother"
+      ]
+    }
+  ]
+}

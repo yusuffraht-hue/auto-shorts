@@ -1,0 +1,650 @@
+{
+  "world": {
+    "title": "I Drew a Bridge and Lost Mine",
+    "description": "Every new bridge drawn on the town map erases the oldest. When the island flooded, Jun's only way home was first in line.",
+    "hero": "blocky teen in a purple jacket with gray pants and black hair",
+    "story_cast": {
+      "jun": "purple jacket, gray pants and black hair",
+      "neighbor": "yellow jacket, dark blue pants and brown hair",
+      "islander": "green jacket, black pants and black hair"
+    },
+    "full_story": "In our world, every line drawn on the town map becomes a bridge. In exchange, the oldest bridge crumples, as though it was made of paper. The first bridge my grandfather drew still led to my house. He made it crooked so the railing would miss an apple tree. I knew exactly which bridge would go.\n\nOne morning the river flooded the island. I could still see people at the top of the stone steps, but the next wave covered the step below them. The map only took one new line each sunrise. I held the pencil over the river. I could keep the road to my house, or give those people a road out.\n\nI drew to the island. My bridge folded in half and sank. Across the water, planks unrolled to meet the steps, and the two islanders ran over them. Then I looked back. Our kitchen light was still on. The crooked railing was gone. I could draw mine again tomorrow. But someone else would be left staring across the water.",
+    "scenes": [
+      {
+        "line": "Draw a bridge, and an old one dies.",
+        "image_prompt": "Dock a pencil draws a bridge as its miniature bends upward",
+        "visual_time": "day",
+        "visual_requirements": {
+          "setting": "dock",
+          "prop": "map",
+          "effect": "bridge_rule_reveal",
+          "time": "day",
+          "lead": "jun"
+        },
+        "visual_cast": [
+          "jun"
+        ],
+        "narration_pacing": "action"
+      },
+      {
+        "line": "Our town map always takes the oldest.",
+        "image_prompt": "Dock the oldest bridge line disappears when another line is drawn",
+        "visual_time": "day",
+        "visual_requirements": {
+          "setting": "dock",
+          "prop": "map",
+          "effect": "bridge_exchange_diagram",
+          "time": "day"
+        },
+        "narration_pacing": "tight"
+      },
+      {
+        "line": "Grandpa built my only bridge home.",
+        "image_prompt": "Dock Jun points across crooked bridge toward house with lit window",
+        "visual_time": "day",
+        "visual_requirements": {
+          "setting": "dock",
+          "prop": "bridge",
+          "effect": "old_bridge_home",
+          "time": "day",
+          "lead": "jun"
+        },
+        "visual_cast": [
+          "jun"
+        ],
+        "narration_pacing": "tight"
+      },
+      {
+        "line": "Then floodwater trapped two on the island.",
+        "image_prompt": "Dock floodwater surrounds the isolated island with nowhere to cross",
+        "visual_time": "day",
+        "visual_requirements": {
+          "setting": "dock",
+          "prop": "bridge",
+          "effect": "flood_island",
+          "time": "day",
+          "lead": "neighbor",
+          "partner": "islander"
+        },
+        "visual_cast": [
+          "neighbor",
+          "islander"
+        ],
+        "narration_pacing": "tight"
+      },
+      {
+        "line": "The water climbed their last dry steps.",
+        "image_prompt": "Dock yellow neighbor retreats as water covers the next stone step",
+        "visual_time": "day",
+        "visual_requirements": {
+          "setting": "dock",
+          "prop": "bridge",
+          "effect": "rising_steps",
+          "time": "day",
+          "lead": "neighbor"
+        },
+        "visual_cast": [
+          "neighbor"
+        ],
+        "narration_pacing": "action"
+      },
+      {
+        "line": "One line a day. Them or home.",
+        "image_prompt": "Dock Jun pauses with pencil over map beside a drying inkwell",
+        "visual_time": "day",
+        "visual_requirements": {
+          "setting": "dock",
+          "prop": "map",
+          "effect": "bridge_choice_pause",
+          "time": "day",
+          "lead": "jun"
+        },
+        "visual_cast": [
+          "jun"
+        ],
+        "narration_pacing": "tight"
+      },
+      {
+        "line": "I drew a bridge to the island.",
+        "image_prompt": "Dock Jun draws pencil line from safe shore to flooded island",
+        "visual_time": "day",
+        "visual_requirements": {
+          "setting": "dock",
+          "prop": "map",
+          "effect": "draw_island_bridge",
+          "time": "day",
+          "lead": "jun"
+        },
+        "visual_cast": [
+          "jun"
+        ],
+        "narration_pacing": "action"
+      },
+      {
+        "line": "Grandpa's bridge folded like wet paper.",
+        "image_prompt": "Dock old crooked home bridge folds into the river and sinks",
+        "visual_time": "day",
+        "visual_requirements": {
+          "setting": "dock",
+          "prop": "bridge",
+          "effect": "old_bridge_folds",
+          "time": "day"
+        },
+        "narration_pacing": "action"
+      },
+      {
+        "line": "They ran across the bridge I drew.",
+        "image_prompt": "Dock new planks unroll then yellow neighbor runs from island across",
+        "visual_time": "day",
+        "visual_requirements": {
+          "setting": "dock",
+          "prop": "bridge",
+          "effect": "new_bridge_crossing",
+          "time": "day",
+          "lead": "neighbor",
+          "partner": "islander"
+        },
+        "visual_cast": [
+          "neighbor",
+          "islander"
+        ],
+        "narration_pacing": "action"
+      },
+      {
+        "line": "My kitchen light burned across the river.",
+        "image_prompt": "Dock Jun watches warm house window where crooked bridge once stood",
+        "visual_time": "dusk",
+        "visual_requirements": {
+          "setting": "dock",
+          "prop": "bridge",
+          "effect": "home_isolated",
+          "time": "dusk",
+          "lead": "jun"
+        },
+        "visual_cast": [
+          "jun"
+        ],
+        "narration_pacing": "ending"
+      }
+    ],
+    "world_animation": "bridge_exchange_v1",
+    "world_review": {
+      "story_sha256": "573774a12b7e4ec0baa6ed453e8e1986081ff1590fd6c8ba1f8537b8e89643b1",
+      "render_sha256": "11765fc7b3fec5987978439b4628869b3b298019e8e59030926fcaabbb736293",
+      "render_run": "https://github.com/yusuffraht-hue/auto-shorts/actions/runs/48017412431",
+      "scores": {
+        "premise": 5,
+        "hook": 5,
+        "stakes": 5,
+        "agency": 5,
+        "payoff": 5,
+        "renderability": 5
+      },
+      "beats": {
+        "setup": "The town map produces a new bridge, but always erases the oldest one.",
+        "problem": "Water climbs the steps where two neighbors are stranded; the oldest crossing is Jun’s only bridge to Grandpa’s house.",
+        "choice": "Jun puts the only daily pencil line on the island crossing instead of preserving his own route.",
+        "consequence": "The orange home crossing physically collapses, while the two islanders escape over the new turquoise footbridge.",
+        "ending": "The warm kitchen light remains visible behind an empty span of river where his grandpa’s railing used to be."
+      },
+      "visual_evidence": {
+        "hook": {
+          "second": 0.82,
+          "observed": "The first caption says DRAW A BRIDGE as the pencil and first turquoise panels appear next to the older orange path."
+        },
+        "action": {
+          "second": 18.19,
+          "observed": "Grandpa’s crooked bridge bends into the river; there is a visible gap between the house and the near shore."
+        },
+        "ending": {
+          "second": 23.85,
+          "observed": "Jun stands on the bank facing the same lit kitchen and tree. There is no bridge between them."
+        }
+      }
+    }
+  },
+  "kingdom": {
+    "title": "The Ferry With No Return Bell",
+    "description": "People could call the ferry from only one bank.",
+    "full_story": "My dad rowed whenever someone rang a pier bell. The flood tore the far bell off its post. The council made him cross every hour anyway, in case somebody was waiting. By the third evening he left his soup untouched because his hands shook too hard to hold the spoon. I saw a farmer waving across the water. Dad squinted, and still couldn't see him. But he could see the lamp on the ferry’s high pole. I asked him to carry a second pole on his next crossing. We stood the pole on the far landing and ran a rope through its top. We tied an orange cloth to the rope. The farmer could haul it all the way up. Dad waited at our pier instead of rowing an empty trip. When the orange cloth rose above the water, he crossed. The farmer came aboard with pears and set the basket right beside Dad's oar.",
+    "scenes": [
+      {
+        "line": "My dad was rowing for no one.",
+        "image_prompt": "Ferry captain rows an empty wooden ferry past the pier",
+        "kingdom_cue": "ferry_empty_trip"
+      },
+      {
+        "line": "The flood took the far pier’s bell.",
+        "image_prompt": "Ferry floodwater pulls the far pier bell into the river",
+        "kingdom_cue": "ferry_bell_lost"
+      },
+      {
+        "line": "By dusk, Dad could barely lift his oar.",
+        "image_prompt": "Ferry exhausted captain lowers an oar beside his moored ferry",
+        "kingdom_cue": "ferry_tired"
+      },
+      {
+        "line": "A farmer waved. Dad couldn't see him.",
+        "image_prompt": "Ferry farmer waves on far pier while the captain squints",
+        "kingdom_cue": "ferry_far_wave"
+      },
+      {
+        "line": "But Dad could see the ferry’s lamp.",
+        "image_prompt": "Ferry Nessa points at the lit boat lamp above the deck",
+        "kingdom_cue": "ferry_lamp"
+      },
+      {
+        "line": "We set a pole on his dock.",
+        "image_prompt": "Ferry Nessa and captain raise a pole on the far pier",
+        "kingdom_cue": "ferry_pole_install"
+      },
+      {
+        "line": "The farmer pulled the orange flag up.",
+        "image_prompt": "Ferry far pier farmer pulls a rope to raise bright orange cloth",
+        "kingdom_cue": "ferry_signal_raise"
+      },
+      {
+        "line": "This time, Dad crossed for someone.",
+        "image_prompt": "Ferry captain rows toward the raised orange flag",
+        "kingdom_cue": "ferry_answer_signal"
+      },
+      {
+        "line": "The farmer lowered it as Dad docked.",
+        "image_prompt": "Ferry farmer lowers the flag as the ferry docks",
+        "kingdom_cue": "ferry_signal_lower"
+      },
+      {
+        "line": "Dad’s first passenger brought him pears.",
+        "image_prompt": "Ferry farmer steps onto the ferry holding a wicker pear basket",
+        "kingdom_cue": "ferry_boards"
+      }
+    ],
+    "hero": "blocky young ferryman's daughter, blue jacket, brown pants, black hair",
+    "kingdom_animation": "ferry_return_signal_v1",
+    "kingdom_review": {
+      "story_sha256": "efdfc3c3fbd2dfcd538210b782a48b68de4581b1f0007a671d61659da5ee86f2",
+      "render_sha256": "2411b234dba1e696a877fa0382de1254ccb8e8f3113e0cd787bd19650bb3d858",
+      "run_url": "https://github.com/yusuffraht-hue/auto-shorts/actions/runs/48032146032",
+      "scores": {
+        "premise": 5,
+        "hook": 5,
+        "stakes": 5,
+        "agency": 5,
+        "payoff": 5,
+        "renderability": 5
+      },
+      "visual_evidence": [
+        {
+          "second": 0.9,
+          "observation": "The captain is the only person on the moving ferry; both oars pivot and no passenger occupies the seat."
+        },
+        {
+          "second": 15.06,
+          "observation": "The farmer pulls the rope and the orange cloth rises on the far pier without covering his face."
+        },
+        {
+          "second": 22.19,
+          "observation": "The same farmer reaches the ferry from the far pier with a visible pear basket, facing the captain."
+        }
+      ]
+    }
+  },
+  "town": {
+    "title": "The World My Sister Picked",
+    "description": "At sixteen, you pick one dream world forever. I chose the one my sister never woke from.",
+    "hero": "a blocky teenager wearing a teal jacket, gray trousers, and black hair",
+    "full_story": "On your sixteenth birthday, two doors appear. The world you step into will be there every night you fall asleep. There is no switching. My sister chose blue last winter and never woke. On my birthday, my friend held open the gold door. I nearly followed him. Then I touched blue.\n\nI found her on a drowned street where a dock was all that stuck out of the water. She was holding our red scarf. Behind me, the blue door opened onto my actual bedroom. It was only there because this was my first night. My sister grabbed my hand. One person could use the door before sunrise. Then it would vanish.\n\nI could wake up and tell everyone I'd finally found her. Or she could wake up herself. I held the door open and sent her through. On the other side she sat up. On this side I heard the lock click.",
+    "scenes": [
+      {
+        "line": "At sixteen, you pick one dream world.",
+        "image_prompt": "house a birthday candle glows before two gold and blue doors",
+        "visual_cast": [
+          "hero"
+        ],
+        "visual_requirements": {
+          "prop": "door_pair",
+          "effect": "door_birthday",
+          "lead": "hero"
+        },
+        "narration_pacing": "action"
+      },
+      {
+        "line": "And you're stuck with it forever.",
+        "image_prompt": "house two doors gold and blue stand at the choosing ceremony",
+        "visual_requirements": {
+          "effect": "door_choice"
+        },
+        "visual_cast": [
+          "hero"
+        ],
+        "narration_pacing": "tight"
+      },
+      {
+        "line": "My sister picked blue last winter.",
+        "image_prompt": "house an older sister touches the blue door handle at night",
+        "visual_requirements": {
+          "effect": "choose_blue_door",
+          "lead": "sister"
+        },
+        "visual_cast": [
+          "sister"
+        ],
+        "narration_pacing": "tight"
+      },
+      {
+        "line": "She never woke up after that.",
+        "image_prompt": "house her red scarf lies on the empty winter bed",
+        "visual_cast": [
+          "hero"
+        ],
+        "visual_requirements": {
+          "prop": "empty_bed",
+          "effect": "sleep_absence",
+          "lead": "hero",
+          "time": "night"
+        },
+        "visual_time": "night",
+        "narration_pacing": "tight"
+      },
+      {
+        "line": "My friend held the safe door.",
+        "image_prompt": "house a friend holds the gold door open toward a warm room",
+        "visual_requirements": {
+          "effect": "offer_gold_door",
+          "partner": "friend"
+        },
+        "visual_cast": [
+          "hero",
+          "friend"
+        ],
+        "narration_pacing": "tight"
+      },
+      {
+        "line": "I picked blue to find her.",
+        "image_prompt": "house two doors the hero chooses the blue door handle instead",
+        "visual_requirements": {
+          "effect": "choose_blue_door",
+          "lead": "hero"
+        },
+        "visual_cast": [
+          "hero"
+        ],
+        "narration_pacing": "action"
+      },
+      {
+        "line": "I found her holding our red scarf.",
+        "image_prompt": "dock two different hands grab the same red scarf by a lantern",
+        "visual_requirements": {
+          "setting": "dock",
+          "effect": "shared_scarf",
+          "lead": "hero",
+          "partner": "sister",
+          "time": "night"
+        },
+        "visual_cast": [
+          "hero",
+          "sister"
+        ],
+        "visual_time": "night",
+        "narration_pacing": "tight"
+      },
+      {
+        "line": "My birthday door could send one back.",
+        "image_prompt": "dock one blue return door lights up at sunrise facing the siblings",
+        "visual_cast": [
+          "hero",
+          "sister"
+        ],
+        "visual_time": "dusk",
+        "visual_requirements": {
+          "setting": "dock",
+          "prop": "door",
+          "effect": "return_door_dawn",
+          "lead": "hero",
+          "partner": "sister",
+          "time": "dusk"
+        },
+        "narration_pacing": "tight"
+      },
+      {
+        "line": "I held it open for her.",
+        "image_prompt": "dock hero holds blue return door while sister crosses into the bedroom",
+        "visual_cast": [
+          "hero",
+          "sister"
+        ],
+        "visual_time": "dusk",
+        "visual_requirements": {
+          "setting": "dock",
+          "prop": "door",
+          "effect": "return_door_release",
+          "lead": "hero",
+          "partner": "sister",
+          "time": "dusk"
+        },
+        "narration_pacing": "action"
+      },
+      {
+        "line": "She woke up. The door locked.",
+        "image_prompt": "house sister sits up clutching red scarf as blue bedroom doorway shuts",
+        "visual_cast": [
+          "sister"
+        ],
+        "visual_time": "dusk",
+        "visual_requirements": {
+          "setting": "house",
+          "prop": "door",
+          "effect": "dream_return_ending",
+          "lead": "sister",
+          "time": "dusk"
+        },
+        "narration_pacing": "ending"
+      }
+    ],
+    "story_cast": {
+      "sister": "yellow jacket, blue pants and brown hair",
+      "friend": "orange jacket, gray jeans and black hair"
+    },
+    "town_review": {
+      "story_sha256": "400fe9a3347dc1701e3186b677de641cb7fd97f11bcb958fb1a5d2c53618aee3",
+      "scores": {
+        "premise": 5,
+        "hook": 5,
+        "stakes": 5,
+        "agency": 5,
+        "payoff": 5,
+        "renderability": 5
+      },
+      "beats": {
+        "setup": "At sixteen, choosing a door permanently chooses the world visited in sleep.",
+        "problem": "The sister chose blue and did not wake after winter, and the first-dawn return door only carries one person.",
+        "choice": "The narrator turns away from the safe gold door, then holds the only return door for the sister instead of using it.",
+        "consequence": "The sister crosses; the one-use light goes out and the narrator remains at the dock.",
+        "ending": "The sister sits up awake holding the red scarf, while the blue door closes and latches; the rescue completed at a real price."
+      },
+      "render_run": "https://github.com/yusuffraht-hue/auto-shorts/actions/runs/47996298436",
+      "render_sha256": "6f9037706db38f8df1cbb179ea1fe915ce944690542e54736dcb3c44d7498cd2",
+      "visual_evidence": {
+        "hook": {
+          "second": 0.76,
+          "observed": "A birthday candle sits in front of two distinct gold and blue doors during the first line."
+        },
+        "action": {
+          "second": 18.0,
+          "observed": "The teal sibling stands by the open doorway as the sister in yellow physically steps through it."
+        },
+        "ending": {
+          "second": 21.03,
+          "observed": "The yellow sister has sat up in bed still holding the red scarf, beside the now-closed blue door with its latch visible."
+        }
+      }
+    }
+  },
+  "mystery": {
+    "title": "The Bell That Rang After Closing",
+    "description": "Two clues explain a bell that seemed to ring on its own.",
+    "full_story": "The librarian heard her counter bell after locking the library. Kai looked at the counter before breakfast and found a paper ring around the bell. One edge of the ring leaned upward. Above it, a pencil balanced on the edge of a small shelf.\n\nKai asked when the heating switched on. It began just after closing. He opened the vent below the counter and held a sample strip of the same paper in the warm current. The strip rose and bent like the ring. It was too light to press the button by itself, but it could nudge the pencil.\n\nHe set the pencil back and waited by the vent. As the ring curled, it pushed the pencil over the shelf edge. The pencil landed on the bell and made the sound. The librarian put the pencil in a cup. Nobody heard the counter bell after closing the next day.",
+    "scenes": [
+      {
+        "line": "Who rang the bell after closing?",
+        "image_prompt": "Library the unattended counter bell rings after closing",
+        "mystery_cue": "bell_after_hours"
+      },
+      {
+        "line": "A paper loop leaned against the shelf.",
+        "image_prompt": "Library a pale paper loop leans against the shelf",
+        "mystery_cue": "paper_loop_evidence"
+      },
+      {
+        "line": "One edge rose when the heat started.",
+        "image_prompt": "Library a paper edge slowly rises in warm air",
+        "mystery_cue": "paper_rises"
+      },
+      {
+        "line": "I opened the vent under the counter.",
+        "image_prompt": "Library Kai opens the heater vent under the counter",
+        "mystery_cue": "open_heater_vent"
+      },
+      {
+        "line": "A scrap lifted the same way.",
+        "image_prompt": "Library a small scrap of paper lifts over the vent",
+        "mystery_cue": "scrap_lifts"
+      },
+      {
+        "line": "Paper couldn't press the bell button.",
+        "image_prompt": "Library Kai presses paper as the bell button stays up",
+        "mystery_cue": "pressure_test"
+      },
+      {
+        "line": "But a pencil balanced right above it.",
+        "image_prompt": "Library a yellow pencil balances on a shelf above the bell",
+        "mystery_cue": "pencil_balanced"
+      },
+      {
+        "line": "The curling ring nudged the pencil.",
+        "image_prompt": "Library the curling paper ring nudges a pencil above the bell",
+        "mystery_cue": "paper_tips_pencil"
+      },
+      {
+        "line": "Its tip rang the bell.",
+        "image_prompt": "Library a wooden pencil presses the bell button on the counter",
+        "mystery_cue": "pencil_rings_bell"
+      },
+      {
+        "line": "Pencil in a cup. No more ringing.",
+        "image_prompt": "Library the pencil rests inside a cup as the bell stays still",
+        "mystery_cue": "quiet_cup"
+      }
+    ],
+    "mystery_animation": "library_bell_v1",
+    "mystery_review": {
+      "story_sha256": "17da0f761bd285bdd206d2dc2164525b762557d59e5ce45dca5f917a2ae1ec92",
+      "render_sha256": "bcf1c46037494692b1e9abca18f98dee3e6e31eb1acecc70fff5e33bbf473e3e",
+      "run_url": "https://github.com/yusuffraht-hue/auto-shorts/actions/runs/48023752793",
+      "scores": {
+        "premise": 5,
+        "hook": 5,
+        "clues": 5,
+        "reveal": 5,
+        "ending": 5,
+        "renderability": 5
+      },
+      "visual_evidence": [
+        {
+          "second": 0.84,
+          "observation": "Night library, unattended brass bell moves and rings, without showing what pressed it."
+        },
+        {
+          "second": 18.72,
+          "observation": "The same pencil pivots from the shelf and presses the brass plunger; the second chime lands on the resulting motion."
+        },
+        {
+          "second": 21.12,
+          "observation": "Same night lighting and bell at rest; the pencil is visibly upright in the cup, out of reach."
+        }
+      ]
+    }
+  },
+  "analysis": {
+    "title": "When a Painting Becomes a World",
+    "description": "A spoiler-light take on The Artist Who Paints Dungeons. Official Korean synopsis: https://ridibooks.com/books/6305000001",
+    "topic_id": "painter-frame-world",
+    "full_story": "In The Artist Who Paints Dungeons, the hook isn't a stronger sword. It's a blank canvas big enough to live in. The publisher's synopsis starts with Seo Jio, an art teacher who dies in a fire and is pulled into a portrait. Inside it he can create life and open doors to other dimensions. Helping the people he meets gradually brings him closer to the truth about his death.\n\nWhat interests me is how that power changes the question a fantasy hero asks. Winning a fight is usually about beating whatever's in front of you. An artist has to decide what deserves the space and what should stay empty. For a world maker, that choice matters even more: what lives here, and who gets a way out? That's my reading of the premise, not a scene from the comic. The frame doesn't just contain the world. It changes where the story can go.",
+    "scenes": [
+      {
+        "line": "What if a portrait became a world?",
+        "image_prompt": "Original gallery frame contains a small blue horizon and sun",
+        "analysis_visual_cue": "frame_world",
+        "narration_pacing": "action"
+      },
+      {
+        "line": "Seo Jio starts as an art teacher.",
+        "image_prompt": "Abstract art classroom with easel and lit drawing board",
+        "analysis_visual_cue": "art_class",
+        "narration_pacing": "tight"
+      },
+      {
+        "line": "A fire ends his ordinary life.",
+        "image_prompt": "Illustrated orange flame silhouette with smoke and no human figure",
+        "analysis_visual_cue": "fire_smoke",
+        "narration_pacing": "tight"
+      },
+      {
+        "line": "He gets pulled into a portrait.",
+        "image_prompt": "Anonymous figure moves toward frame shown as a simple diagram",
+        "analysis_visual_cue": "inside_portrait",
+        "narration_pacing": "action"
+      },
+      {
+        "line": "Inside it, he can create life.",
+        "image_prompt": "Original seed and sprout linked by a clear directional arrow",
+        "analysis_visual_cue": "make_life",
+        "narration_pacing": "tight"
+      },
+      {
+        "line": "He can open doors between dimensions.",
+        "image_prompt": "Two illustrated doorways joined with an arc between colors",
+        "analysis_visual_cue": "linked_portals",
+        "narration_pacing": "tight"
+      },
+      {
+        "line": "Creation is the power I’m watching.",
+        "image_prompt": "Original oval palette with colored paints and diagonal brush",
+        "analysis_visual_cue": "paint_to_build",
+        "narration_pacing": "tight"
+      },
+      {
+        "line": "An artist decides what gets space.",
+        "image_prompt": "Two distinct paths end inside the same painted landscape",
+        "analysis_visual_cue": "choose_paths",
+        "narration_pacing": "tight"
+      },
+      {
+        "line": "His power helps people he meets.",
+        "image_prompt": "Two anonymous figures meet along a single illustrated path",
+        "analysis_visual_cue": "meeting_paths",
+        "narration_pacing": "tight"
+      },
+      {
+        "line": "To me, the frame becomes a door.",
+        "image_prompt": "Gallery frame opens onto an original landscape with a walkway",
+        "analysis_visual_cue": "frame_as_door",
+        "narration_pacing": "ending"
+      }
+    ],
+    "analysis_review": {
+      "story_sha256": "42a62991a123df9b93ba7fe8642f7df9a0887dc9efa67b827f0c2a986f946427",
+      "source_sha256": "fc23ce09e57f81f8c107ed9ecd0c002d83a6062e175e7998947e72b47887e496",
+      "source_url": "https://ridibooks.com/books/6305000001",
+      "render_run": "https://github.com/yusuffraht-hue/auto-shorts/actions/runs/48005831217",
+      "render_sha256": "c66685e39e6a6f8827ba3943fa0dd7efebc11b642ee01b5caf687b38c842ab9b",
+      "evidence": {
+        "source_facts": "RIDI's work synopsis confirms Seo Jio, fire, portrait, creating life, dimensional gates, helping others and an ongoing mystery about his death.",
+        "interpretation": "The relationship between world making and deciding what belongs is presented as commentary; no invented depicted actions are claimed as canon.",
+        "hook": "At 0.75 seconds an original framed landscape shows the portrait premise while the captions ask what happens if a portrait becomes a world.",
+        "visual_match": "At 10.90 seconds the original seed-to-sprout figure accompanies the statement about creating life. Audio was checked on the exact 23.46-second file; no decoded samples exceeded full scale.",
+        "payoff": "At 22.80 seconds the original gallery frame becomes an open doorway and path, completing the opening question without episode spoilers."
+      }
+    }
+  }
+}

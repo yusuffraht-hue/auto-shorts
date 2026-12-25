@@ -1,0 +1,109 @@
+{
+  "title": "The Queen Who Moved Market Day",
+  "description": "When a flood watch empties market day, Nera makes room for the growers by taking her own parade off the calendar.",
+  "full_story": "Every market morning, the whole square stood ready before the ferry gate opened. This time the vegetable tables stayed empty. Growers had spent the day packing wet earth into the leaking riverbank beside their lower fields. They finished too late to return before the river gate closed for the night. Tomorrow morning was their last chance to sell to the island buyers, whose boat would leave at noon and would not return for another week. But that morning the market square was booked for Nera’s one coronation parade. Merchants wanted her to keep the parade and fine the growers for missing market day. Instead Nera lifted the gold crown crest off her own parade wagon, opened the square to the growers, and offered the wagon as a stall. At noon they sold cabbages from the same wagon with four gold wheels. Nera paid for the last cabbage instead of riding past a crowd.",
+  "story_cast": {
+    "nera": "purple coat brown pants black hair",
+    "grower": "green coat black pants brown hair",
+    "second_grower": "orange coat gray pants black hair",
+    "shopper": "teal coat gray pants blonde hair"
+  },
+  "kingdom_animation": "market_charter_v1",
+  "scenes": [
+    {
+      "cue": "parade_wagon_hook",
+      "line": "The queen sold cabbage from her coronation float.",
+      "image_prompt": "market closeup Nera passes cabbage across a gold wagon with purple trim",
+      "wagon": "market",
+      "cast": [
+        "nera",
+        "shopper"
+      ]
+    },
+    {
+      "cue": "empty_stalls",
+      "line": "But market day began with empty stalls.",
+      "image_prompt": "market empty produce counters flank the gold royal wagon",
+      "wagon": "parade",
+      "cast": []
+    },
+    {
+      "cue": "open_water",
+      "line": "The growers were holding back the river.",
+      "image_prompt": "park two growers pack a leaking earth bank beside water spilling below fields",
+      "wagon": "away",
+      "cast": [
+        "grower",
+        "second_grower"
+      ]
+    },
+    {
+      "cue": "evening_gate",
+      "line": "Gate shut. Buyers would leave at noon.",
+      "image_prompt": "market shutters close beside a noon departures sign while growers wait",
+      "wagon": "away",
+      "cast": [
+        "grower"
+      ]
+    },
+    {
+      "cue": "only_square",
+      "line": "Tomorrow, her parade would take the square.",
+      "image_prompt": "market queen faces gold parade wagon between rows of purple banners",
+      "wagon": "parade",
+      "cast": [
+        "nera"
+      ]
+    },
+    {
+      "cue": "remove_crest",
+      "line": "Nera pulled the crown off the wagon.",
+      "image_prompt": "market queen unhooks the gold crown crest from the same parade wagon",
+      "wagon": "undressing",
+      "cast": [
+        "nera"
+      ]
+    },
+    {
+      "cue": "make_space",
+      "line": "She offered her parade day to them.",
+      "image_prompt": "market queen hands the cleared gold wagon’s shafts to the two growers",
+      "wagon": "bare",
+      "cast": [
+        "nera",
+        "grower",
+        "second_grower"
+      ]
+    },
+    {
+      "cue": "turn_float",
+      "line": "They filled her wagon with cabbages.",
+      "image_prompt": "market two growers place cabbage crates in the same gold wagon",
+      "wagon": "loading",
+      "cast": [
+        "grower",
+        "second_grower"
+      ]
+    },
+    {
+      "cue": "farmer_trade",
+      "line": "By noon, the square had a market.",
+      "image_prompt": "market shopper trades a coin for cabbage from the repurposed gold wagon",
+      "wagon": "market",
+      "cast": [
+        "grower",
+        "shopper"
+      ]
+    },
+    {
+      "cue": "nera_buys",
+      "line": "Nera bought the last cabbage herself.",
+      "image_prompt": "market queen exchanges a coin for final cabbage inside the same gold wagon",
+      "wagon": "single_sale",
+      "cast": [
+        "nera",
+        "grower"
+      ]
+    }
+  ]
+}
