@@ -97,7 +97,8 @@ class EditorialReserveTests(unittest.TestCase):
                 titles = [script["title"] for script in scripts]
                 self.assertEqual(len(titles), len(set(titles)))
                 with (patch.object(generate, "SERIES", "anime" if kind == "analysis" else "town"),
-                      patch.dict(os.environ, {"ORIGINAL_FORMAT": kind, "FORMAT": "auto", "WORK": "auto"}),
+                      patch.dict(os.environ, {"ORIGINAL_FORMAT": kind, "FORMAT": "auto", "WORK": "auto",
+                                      "SHORTS_ANIMATION": "1"}),
                       patch.object(generate, "call_llm", side_effect=RuntimeError("provider unavailable"))):
                     for title in titles:
                         story = generate.write_script(history)

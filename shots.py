@@ -1,4 +1,5 @@
 """Turn story scenes into Blender shot specs using simple keyword rules (no extra LLM calls)."""
+import hashlib
 import random
 import re
 
@@ -34,6 +35,32 @@ def look(hero_text, seed):
     pants = pants or rnd.choice([(0.15, 0.2, 0.5), (0.2, 0.2, 0.25), (0.35, 0.3, 0.25)])
     return {"role": "hero", "shirt": shirt, "pants": pants, "skin": rnd.choice(SKINS),
             "hair": hair or rnd.choice(HAIRS)}
+
+
+def _authored_look(identity, description):
+    material = f"{identity}\0{description}".encode()
+    seed = int.from_bytes(hashlib.blake2b(material, digest_size=8).digest(), "big")
+    return {**look(description, seed), "identity": identity}
+
+
+def _authored_cast(data, scene, number):
+    if "visual_cast" not in scene:
+        return None
+    identities = scene["visual_cast"]
+    cast = data.get("story_cast", {})
+    if not isinstance(cast, dict) or not isinstance(identities, list) or not 1 <= len(identities) <= 2:
+        raise ValueError(f"Scene {number}: invalid visual_cast")
+    result = []
+    for identity in identities:
+        if not isinstance(identity, str) or not re.fullmatch(r"[a-z][a-z0-9_]{0,31}", identity):
+            raise ValueError(f"Scene {number}: invalid character identity")
+        description = data.get("hero") if identity == "hero" else cast.get(identity)
+        if not isinstance(description, str) or not description.strip():
+            raise ValueError(f"Scene {number}: missing look for {identity}")
+        result.append(_authored_look(identity, description))
+    if len({actor["identity"] for actor in result}) != len(result):
+        raise ValueError(f"Scene {number}: duplicate visual_cast identity")
+    return result
 
 
 def plan(data, seed=1, *, animation=False):
@@ -72,7 +99,7 @@ def plan(data, seed=1, *, animation=False):
         else:
             setting = "street"
         if animation and first and first[0] in (
-            "street", "park", "classroom", "house", "market", "underground", "library"
+            "street", "park", "classroom", "house", "market", "underground", "library", "dock"
         ):
             setting = first[0]
             inside_underground = setting == "underground"
@@ -120,7 +147,26 @@ def plan(data, seed=1, *, animation=False):
         shots.append({"id": i, "setting": setting, "time": tm, "camera": CAMS[i % len(CAMS)],
                       "pose": pose, "emotion": emo, "prop": prop, "chars": chars})
         if animation:
-            shots[-1].update(animation_cue(setting, line, i, len(data["scenes"])))
+            shot = shots[-1]
+            if "visual_time" in sc:
+                if sc["visual_time"] not in ("day", "dusk", "night"):
+                    raise ValueError(f"Scene {i+1}: invalid visual_time")
+                shot["time"] = sc["visual_time"]
+            shot.update(animation_cue(setting, line, i, len(data["scenes"]), visual_prompt=prompt))
+            authored = _authored_cast(data, sc, i+1)
+            if shot.get("effect") in {"key_handoff", "key_handoff_red", "key_through_gate"} and len(authored or ()) != 2:
+                shot.pop("effect")
+            if shot.get("effect") in {"tagged_key_open","gate_rattle","empty_key_hook","gold_key_palm","home_locked_out"} and len(authored or ()) != 1:
+                shot.pop("effect")
+            if shot.get("effect") in {"return_door_dawn", "return_door_release"} and len(authored or ()) != 2:
+                shot.pop("effect")
+            if shot.get("effect") == "dream_return_ending" and len(authored or ()) != 1:
+                shot.pop("effect")
+            if authored:
+                shot["chars"] = authored
+                shot["lead"] = authored[0]["identity"]
+                if len(authored) == 2:
+                    shot["partner"] = authored[1]["identity"]
     return {"width": 720, "height": 1280, "samples": 32, "shots": shots}
 
 
@@ -134,7 +180,107 @@ SCENE_PROPS = (
 )
 
 
-def animation_cue(setting, line, index, total):
+def animation_cue(setting, line, index, total, *, visual_prompt=""):
+    # Use the authored shot direction, not a broad topic match: a mention of
+    # lunch or books in narration is not evidence that this action belongs here.
+    if setting == "library" and re.search(
+        r"\bpasses?\b.*\bred-tagged key\b.*\bthrough\b.*\bgate bars\b",
+        visual_prompt,
+    ):
+        return {"prop": "key", "effect": "key_through_gate", "camera": "medium"}
+    if setting == "library" and re.search(r"\bgold key\b.*\bopen palm\b", visual_prompt):
+        return {"prop": "key", "effect": "gold_key_palm", "camera": "medium"}
+    if setting == "house" and re.search(
+        r"\bsits?\b.*\blocked front door\b.*\bempty palm\b", visual_prompt,
+    ):
+        return {"prop": "door", "effect": "home_locked_out", "camera": "medium"}
+    if (
+        setting in {"library", "classroom", "house", "market"}
+        and re.search(r"\b(?:hands?|passes?|gives?)\b.*\bkey\b.*\bto\b", visual_prompt)
+    ):
+        effect = "key_handoff_red" if re.search(r"\bred-tagged key\b", visual_prompt) else "key_handoff"
+        return {"prop": "key", "effect": effect, "camera": "medium"}
+    if setting == "library":
+        gate = (
+            ("gate_rattle", r"\bshakes?\b.*\bclosed gate bars\b"),
+            ("empty_key_hook", r"\bpoints?\b.*\bempty red hook\b.*\block\b"),
+        )
+        for effect, pattern in gate:
+            if re.search(pattern, visual_prompt):
+                return {"prop": "locked_gate", "effect": effect, "camera": "medium"}
+    if setting == "library" and re.search(
+        r"\bred-tagged key\b.*\bturns?\b.*\block\b.*\bgate\b.*\bopens?\b",
+        visual_prompt,
+    ):
+        return {"prop": "locked_gate", "effect": "tagged_key_open", "camera": "medium"}
+    if setting == "library":
+        cabinet = (
+            ("key_paid", r"\bred-tagged key\b.*\brests\b.*\b(?:bottom|lower) tray\b"),
+            ("trade_wait", r"\btop slot\b.*\bglows? gold\b.*\bbottom\b.*\bdark\b"),
+            ("tomorrow_label", r"\bmachin(?:e|ery)\b.*\btomorrow\b.*\bl(?:ower|ow)\b.*\bslot\b"),
+        )
+        for effect, pattern in cabinet:
+            if re.search(pattern, visual_prompt):
+                return {"prop": "key_exchange", "effect": effect, "camera": "closeup"}
+    if setting == "library" and re.search(
+        r"\bgold key\b.*\binto\b.*\bslot\b.*\bred(?:-tagged)? key\b.*\bout\b",
+        visual_prompt,
+    ):
+        return {"prop": "key_exchange", "effect": "key_swap", "camera": "closeup"}
+    if setting == "library" and re.search(r"\b(?:lunch\s?box|sandwich box)\b", visual_prompt):
+        if re.search(r"\b(?:slides?|emerges?)\s+(?:out\s+)?from\b.*\breturn slot\b", visual_prompt):
+            return {"prop": "lunchbox", "effect": "return_slide", "camera": "medium"}
+        if re.search(r"\blibrary card\b.*\binside\b", visual_prompt):
+            return {"prop": "lunchbox", "effect": "card_reveal", "camera": "closeup"}
+        if re.search(r"\bopens\b.*\b(?:lunch\s?box|sandwich box)\b", visual_prompt):
+            return {"prop": "lunchbox", "effect": "open_lid", "camera": "medium"}
+    if setting == "library" and re.search(r"\bcart\b", visual_prompt):
+        if re.search(r"\b(?:follows?|following)\b.*\barrows?\b", visual_prompt):
+            return {"prop": "cart", "effect": "cart_route", "camera": "medium"}
+        if re.search(r"\bbooks?\b.*\bride\b", visual_prompt):
+            return {"prop": "cart", "effect": "cart_books", "camera": "medium"}
+    if setting == "library":
+        if re.search(r"\bwheel\b.*\b(?:catches?|snags?)\b.*\btape\b", visual_prompt):
+            return {"prop": "cart", "effect": "cart_tape", "camera": "closeup"}
+        if re.search(r"\bcrooked arrow\b.*\blunch\s?boxes\b", visual_prompt):
+            return {"prop": "route_arrow", "effect": "arrow_wrong", "camera": "closeup"}
+        if re.search(r"\bpress(?:es)?\b.*\barrow\b.*\breturns?\b", visual_prompt):
+            return {"prop": "route_arrow", "effect": "arrow_correct", "camera": "closeup"}
+    if setting == "dock":
+        if re.search(r"\bblue return door\b.*\blights? up\b.*\bsunrise\b", visual_prompt):
+            return {"prop": "door", "effect": "return_door_dawn", "camera": "medium"}
+        if re.search(r"\bholds?\b.*\bblue return door\b.*\bcrosses?\b", visual_prompt):
+            return {"prop": "door", "effect": "return_door_release", "camera": "medium"}
+    if setting == "dock":
+        if re.search(r"\b(?:finger|hand)\b.*\blips\b", visual_prompt):
+            return {"prop": "none", "effect": "sibling_hush", "camera": "medium"}
+        if re.search(r"\bpoints?\b.*\bbell\b", visual_prompt):
+            return {"prop": "bell", "effect": "dock_bell_warning", "pose": "point", "camera": "medium"}
+    if setting == "dock" and re.search(r"\bhands?\b.*\bgrab\b.*\bscarf\b", visual_prompt):
+        return {"prop": "scarf", "effect": "shared_scarf", "camera": "medium"}
+    if setting == "dock" and re.search(r"\bscarf\b", visual_prompt) and re.search(
+        r"\b(?:tied|knots?|knotted)\b.*\bpost\b", visual_prompt
+    ):
+        return {"prop": "scarf", "effect": "dock_scarf", "camera": "medium"}
+    if setting == "house" and re.search(
+        r"\bsits? up\b.*\bred scarf\b.*\bblue bedroom doorway\b.*\bshuts?\b", visual_prompt
+    ):
+        return {"prop": "door", "effect": "dream_return_ending", "camera": "medium"}
+    if setting == "house" and re.search(r"\bbirthday candle\b.*\bdoors\b", visual_prompt):
+        return {"prop": "door_pair", "effect": "door_birthday", "camera": "medium"}
+    if setting == "house" and re.search(r"\bempty\b.*\bbed\b", visual_prompt) and re.search(
+        r"\bscarf\b", visual_prompt
+    ):
+        return {"prop": "empty_bed", "effect": "sleep_absence", "camera": "medium"}
+    if setting == "house" and re.search(r"\bdoor\b", visual_prompt):
+        if re.search(r"\b(?:touches|chooses)\b.*\bblue door\b", visual_prompt):
+            return {"prop": "door_pair", "effect": "choose_blue_door", "camera": "medium"}
+        if re.search(r"\bholds\b.*\bgold door open\b", visual_prompt):
+            return {"prop": "door_pair", "effect": "offer_gold_door", "camera": "medium"}
+    if setting == "house" and re.search(r"\btwo doors\b", visual_prompt) and re.search(
+        r"\bgold\b.*\bblue\b", visual_prompt
+    ):
+        return {"prop": "door_pair", "effect": "door_choice", "camera": "wide"}
     cue = {}
     for prop, pattern in SCENE_PROPS:
         if re.search(pattern, line):
@@ -151,3 +297,26 @@ def animation_cue(setting, line, index, total):
     if index == 0 or index == total-1:
         cue.setdefault("camera", "wide")
     return cue
+
+
+VISUAL_REQUIREMENT_FIELDS = frozenset({"setting", "prop", "effect", "pose", "camera", "lead", "partner", "time"})
+
+
+def has_visual_requirements(story):
+    return any("visual_requirements" in scene for scene in story["scenes"])
+
+
+def verify_visual_requirements(story, storyboard):
+    """Check declared beats against a shot plan, not the rendered pixels."""
+    for number, (scene, shot) in enumerate(zip(story["scenes"], storyboard, strict=True), 1):
+        if "visual_requirements" not in scene:
+            continue
+        required = scene["visual_requirements"]
+        if not isinstance(required, dict) or not required or not all(
+            key in VISUAL_REQUIREMENT_FIELDS and isinstance(value, str) and value.strip()
+            for key, value in required.items()
+        ):
+            raise ValueError(f"Scene {number}: invalid visual_requirements")
+        for key, value in sorted(required.items()):
+            if shot.get(key) != value:
+                raise ValueError(f"Scene {number}: expected {key}={value}, planned {shot.get(key)}")
