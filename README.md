@@ -12,7 +12,7 @@ The pipeline creates a script, narration, scene images, captions and a vertical 
 ## GitHub Actions workflows
 
 - **Six-format render check** makes and decodes one MP4 per format and saves each video, story and probe report as a short-lived artifact.
-- **Six-format production** has daily start slots at 08:00, 10:00, 12:00, 16:00, 18:00 and 20:00 Alberta Time. Enable the schedule after upload verification by setting the repository variable `YOUTUBE_SIX_FORMATS=true`. This also turns off the two legacy schedules and their legacy OAuth retry job. GitHub may start a slot late.
+- **Six-format production** has daily start slots at 08:00, 10:00, 12:00, 16:00, 18:00 and 20:00 Alberta Time. Scheduled jobs use `SHORTS_DAILY_ENABLED=true`; public publishing has separate verification gates below. GitHub may start a slot late.
 - Manual production runs default to render-only. Select **Upload and verify one private YouTube video** to test Composio. Manual uploads stay private and leave episode history alone.
 - **Pipeline checks** runs Python syntax checks and offline unit tests.
 
@@ -49,7 +49,7 @@ python -m unittest discover -v
 ## Operating the schedule
 
 - [Recovery and rollback](RECOVERY.md) explains how to reconcile failed uploads and restore service.
-- **Shorts daily health** reports missing and failed scheduled runs in its GitHub Actions summary. Scheduled production retains publishing outcomes in `history/publishing/`.
+- **Shorts daily health** reports missing or failed runs and unverified public uploads in its GitHub Actions summary. Six-format production stores durable upload reservations and outcomes in `history/production/`.
 - [Editorial experiments](EDITORIAL_EXPERIMENT.md) documents how to measure changes before rollout.
 
 ## Important limitations
@@ -77,11 +77,11 @@ Power Archive and Trending Topics are not scheduled. Adapt strong power ideas in
 
 Render tests exercise local speech, FFmpeg, Blender or illustrated explainers, and the real Web Lab demo in an isolated browser. The showcase verifies a production deployment against the public release manifest and skips projects without a verified demo.
 
-Production jobs run when `SHORTS_DAILY_ENABLED=true`. Public publishing additionally requires `SHORTS_PUBLIC_VERIFIED=true` after a successful private canary from this workflow, and `COMPOSIO_ZERO_COST_CONFIRMED=true` after verifying that the Composio project has a hard $0 limit. Use the manual production dispatch with `upload=true` for the canary. Check the processed private video ID and disclosure in the workflow receipt. Showcase public publishing also requires the verified channel profile link flag. Keep Cloudflare inference disabled while free usage is unverified. The production renderer uses local media and one unused, reviewed script per story slot. Append new scripts to each format's ordered list in `editorial_reserve.json`. Anime and novel scripts need a matching reviewed topic and primary source in `editorial_topics.json`. The render check previews the newest entry in each list. If a list is exhausted, the production slot records a skip.
+Production jobs run when `SHORTS_DAILY_ENABLED=true`. Both private canaries and public publishing require `COMPOSIO_ZERO_COST_CONFIRMED=true` after verifying that the Composio project has a hard $0 limit. Public publishing also requires `SHORTS_PUBLIC_VERIFIED=true` after a successful private canary from this workflow. Use the manual production dispatch with `upload=true` for the canary. Check the processed private video ID and disclosure in the workflow receipt. Showcase public publishing also requires the verified channel profile link flag. Keep Cloudflare inference disabled while free usage is unverified. The production renderer uses local media and one unused, reviewed script per story slot. Append new scripts to each format's ordered list in `editorial_reserve.json`. Anime and novel scripts need a matching reviewed topic and primary source in `editorial_topics.json`. The render check previews the newest entry in each list. If a list is exhausted, the production slot records a skip.
 
 Each public attempt reserves its slot and content in `history/production` before upload. A failed preflight changes no reservation. After submission, check the receipt and match the release marker in YouTube Studio before making any recovery decision. An ambiguous attempt holds its slot and content key to prevent duplicates. Other eligible slots can still run.
 
-Each scheduled slot has a backup trigger at minute 19 for a missing or failed start. It uses the original slot key and skips any slot with an upload reservation, including an ambiguous attempt. A delayed GitHub trigger can use the original Calgary slot for up to 12 hours after its scheduled time. An explicit YouTube daily quota error pauses scheduled uploads until midnight Pacific time. Rendering and artifact downloads stay available during the pause. The health report counts a primary and its backup as one slot and shows how many public uploads were verified.
+Each scheduled slot has a backup trigger at minute 19 for a missing or failed start. It uses the original slot key and skips any slot with an upload reservation, including an ambiguous attempt. A delayed GitHub trigger can use the original Calgary slot for up to 12 hours after its scheduled time. An explicit YouTube daily quota error pauses scheduled uploads until midnight Pacific time. Rendering and artifact downloads stay available during the pause. The health report counts a primary and its backup as one slot, prefers the run named in the ledger, and fails if anything lacks a verified public upload. A blocked publisher can still leave a receipt stating that no upload was attempted.
 
 If neither GitHub cron starts, an external scheduler can request the original slot using the production workflow's `recovery_slot` input. The request must come from the repository owner on `main`, 30 to 119 minutes after the Calgary slot, with the matching format and the private canary option off. It uses the same render checks, ledger, quota pause, and upload gates. Ordinary manual runs are previews or private canaries.
 

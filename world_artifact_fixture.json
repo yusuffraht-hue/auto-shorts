@@ -1,0 +1,100 @@
+{
+  "pin": {
+    "repo": "yusuffraht-hue/auto-shorts",
+    "repo_id": 1458272815,
+    "workflow_id": 430509724,
+    "run_id": 48078649695,
+    "attempt": 1,
+    "pr_number": 48,
+    "job_id": 147520356289,
+    "artifact_id": 16176590554,
+    "pr_head": "47a349956540f56feff925978f733691c820c6d3",
+    "pr_base": "639947ef24ee375d71ec8b476d8f1832ad943a17",
+    "checkout": "c862d431cd2dad58e34a753d723e55472d664abf",
+    "job_name": "render (world)",
+    "artifact_name": "render-world-shadow-experiment",
+    "archive_sha256": "ca3c34db88f5a27b8a54777e7028c966c2f5869ab4f6de73f30e8e5f1d35bea6",
+    "render_step": "Verify the named second World draft without upload"
+  },
+  "run": {
+    "id": 48078649695,
+    "run_attempt": 1,
+    "workflow_id": 430509724,
+    "event": "pull_request",
+    "path": ".github/workflows/six-format-render-check.yml",
+    "status": "completed",
+    "conclusion": "success",
+    "head_sha": "47a349956540f56feff925978f733691c820c6d3",
+    "repository": {
+      "id": 1458272815,
+      "full_name": "yusuffraht-hue/auto-shorts"
+    },
+    "head_repository": {
+      "id": 1458272815
+    },
+    "pull_requests": [
+      {
+        "number": 48,
+        "base": {
+          "sha": "639947ef24ee375d71ec8b476d8f1832ad943a17"
+        },
+        "head": {
+          "sha": "47a349956540f56feff925978f733691c820c6d3"
+        }
+      }
+    ]
+  },
+  "job": {
+    "id": 147520356289,
+    "run_id": 48078649695,
+    "name": "render (world)",
+    "status": "completed",
+    "conclusion": "success",
+    "steps": [
+      {
+        "name": "Verify the named second World draft without upload",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "artifact": {
+    "id": 16176590554,
+    "name": "render-world-shadow-experiment",
+    "digest": "sha256:ca3c34db88f5a27b8a54777e7028c966c2f5869ab4f6de73f30e8e5f1d35bea6",
+    "expired": false,
+    "expires_at": "2026-12-10T14:15:38Z",
+    "workflow_run": {
+      "id": 48078649695,
+      "repository_id": 1458272815,
+      "head_repository_id": 1458272815,
+      "head_branch": "draft/combined-reviewed-preview",
+      "head_sha": "47a349956540f56feff925978f733691c820c6d3"
+    }
+  },
+  "generic": {
+    "id": 16173979505,
+    "name": "render-world",
+    "digest": "sha256:622efab72ca01ffeb49366405896c8ee00806f3db5bbc4be4d88c435d8adb1af",
+    "expired": false,
+    "expires_at": "2026-12-10T14:15:39Z",
+    "workflow_run": {
+      "id": 48078649695,
+      "repository_id": 1458272815,
+      "head_repository_id": 1458272815,
+      "head_branch": "draft/combined-reviewed-preview",
+      "head_sha": "47a349956540f56feff925978f733691c820c6d3"
+    }
+  },
+  "checkout": {
+    "sha": "c862d431cd2dad58e34a753d723e55472d664abf",
+    "parents": [
+      {
+        "sha": "639947ef24ee375d71ec8b476d8f1832ad943a17"
+      },
+      {
+        "sha": "47a349956540f56feff925978f733691c820c6d3"
+      }
+    ]
+  },
+  "job_log": "2026-12-08T14:12:23.5993586Z [command]/usr/bin/git log -1 --format=%H\n2026-12-08T14:12:23.6032379Z c862d431cd2dad58e34a753d723e55472d664abf\n2026-12-08T14:15:38.3182922Z Uploading artifact: render-world-shadow-experiment.zip\n2026-12-08T14:15:38.8528403Z SHA256 digest of uploaded artifact is ca3c34db88f5a27b8a54777e7028c966c2f5869ab4f6de73f30e8e5f1d35bea6\n2026-12-08T14:15:39.2841910Z Artifact render-world-shadow-experiment successfully finalized. Artifact ID 16176590554\n2026-12-08T14:15:39.6643399Z Uploading artifact: render-world.zip\n2026-12-08T14:15:40.8435631Z SHA256 digest of uploaded artifact is 622efab72ca01ffeb49366405896c8ee00806f3db5bbc4be4d88c435d8adb1af\n2026-12-08T14:15:41.2989438Z Artifact render-world successfully finalized. Artifact ID 16173979505"
+}

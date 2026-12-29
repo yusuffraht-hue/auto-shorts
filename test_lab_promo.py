@@ -6,7 +6,7 @@ from pathlib import Path
 from unittest.mock import patch
 from urllib.error import HTTPError
 
-from lab_promo import SITE, check_profile_destination, deployment_launches, live_release, select
+from lab_promo import SITE, check_profile_destination, deployment_launches, live_release, select, showcase_skip_report
 from lab_promo_publish import reconcile
 
 NOW = datetime(2026, 11, 26, 20, tzinfo=timezone.utc)
@@ -17,6 +17,11 @@ RELEASE = {"project": "screenshot-cleaner", "sha256": SHA, "kind": "launch",
 
 
 class LabPromoTests(unittest.TestCase):
+    def test_no_promo_release_is_explicit_but_real_failures_are_not(self):
+        self.assertEqual(showcase_skip_report([])["outcome_code"], "no_new_eligible_release")
+        for reason in ("Invalid release entry", "Daily promo upload already reserved", "Demo rendering failed"):
+            self.assertNotIn("outcome_code", showcase_skip_report([reason]))
+
     def candidate(self, releases, records=None):
         return select({"version": 1, "releases": releases}, records or {}, DAY, NOW)[0]
 
